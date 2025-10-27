@@ -1,0 +1,162 @@
+/* Signup Page Styles */
+body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: sans-serif;
+    line-height: 1.5;
+    min-height: 100vh;
+    background: #f3f3f3;
+    flex-direction: column;
+    margin: 0;
+}
+
+/* Container */
+.main {
+    background-color: white;
+    border-radius: 15px;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.2);
+    padding: 20px;
+    width: 450px;
+    max-width: 90%;  /* ✅ Improves mobile responsiveness */
+    text-align: center;
+    transition: transform 0.2s;
+}
+
+/* Form Layout */
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;  /* ✅ Better spacing */
+}
+
+/* Headings */
+h1 {
+    color: black;
+    font-size: 24px;
+    margin-bottom: 10px;
+}
+
+/* Input fields */
+label {
+    display: block;
+    width: 100%;
+    text-align: left;
+    color: #333;
+    font-weight: bold;
+}
+
+input {
+    display: block;
+    width: 100%;
+    margin-bottom: 10px;
+    padding: 10px;
+    box-sizing: border-box;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    background: #f9f9f9;
+    font-size: 14px;
+    transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+/* Improve focus effect for input fields */
+input:focus {
+    border-color: #007BFF;
+    box-shadow: 0 0 5px rgba(0, 123, 255, 0.5);
+    outline: none;
+}
+
+/* Button */
+button {
+    padding: 12px;
+    border-radius: 10px;
+    margin-top: 15px;
+    border: none;
+    color: black;
+    cursor: pointer;
+    font-weight: 600;
+    background-color: gold;
+    width: 100%;
+    font-size: 16px;
+    transition: 0.3s ease-in-out;
+}
+
+/* Button hover effect */
+button:hover {
+    background-color: #ffcc00;
+}
+
+/* Disabled button style */
+button:disabled {
+    background-color: #ccc;
+    cursor: not-allowed;
+}
+
+/* Centering */
+.wrap {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Login link */
+p {
+    margin-top: 15px;
+    font-size: 14px;
+}
+
+.login-link {
+    color: #007BFF;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.login-link:hover {
+    text-decoration: underline;
+}
+
+
+/* Chat wrapper position */
+.support-chat-wrapper {
+  position: fixed;
+  bottom: 20px;       /* distance from bottom */
+  right: 20px;        /* distance from right edge */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 1000;      /* keep it on top of other elements */
+}
+
+/* Chat button style */
+.support-chat {
+  background-color: #FFD700;
+  color: #333;
+  border: 3px solid white;
+  border-radius: 50%;
+  width: 60px;
+  height: 60px;
+  font-size: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  transition: all 0.3s ease;
+  text-decoration: none;
+}
+
+/* Hover effect */
+.support-chat:hover {
+  background-color: #FFC107;
+  transform: scale(1.1);
+  box-shadow: 0 6px 15px rgba(255, 193, 7, 0.5);
+}
+
+/* Label under button */
+.support-text {
+  color: black;
+  font-size: 12px;
+  margin-top: 6px;
+  font-family: Arial, sans-serif;
+  text-align: center;
+}

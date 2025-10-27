@@ -1,0 +1,195 @@
+/*style.css*/
+
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@600&family=Orbitron:wght@600&display=swap');
+body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: sans-serif;
+    line-height: 1.5;
+    min-height: 100vh;
+    background: #f3f3f3;
+    flex-direction: column;
+    margin: 0;
+}
+
+.main {
+    background-color: #fff;
+    border-radius: 15px;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.2);
+    padding: 10px 20px;
+    transition: transform 0.2s;
+    width: 500px;
+    text-align: center;
+}
+
+h1 {
+    color: black;
+}
+
+label {
+    display: block;
+    width: 100%;
+    margin-top: 10px;
+    margin-bottom: 5px;
+    text-align: left;
+    color: #555;
+    font-weight: bold;
+}
+
+input {
+    display: block;
+    width: 100%;
+    margin-bottom: 15px;
+    padding: 10px;
+    box-sizing: border-box;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+}
+
+button {
+    padding: 15px;
+    border-radius: 10px;
+    margin-top: 15px;
+    margin-bottom: 15px;
+    border: none;
+    color: black;
+    cursor: pointer;
+    font-weight: 600;
+    background-color: gold;
+    width: 100%;
+    font-size: 16px;
+}
+
+.wrap {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+
+.password-container {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.password-container input[type="password"],
+.password-container input[type="text"] {
+    width: 100%;
+    padding-right: 30px; /* space for the icon */
+}
+
+.toggle-password {
+    position: absolute;
+    right: 10px;
+    cursor: pointer;
+    user-select: none;
+    top: -6px;
+    font-size: 2rem; 
+}
+
+.admin-option {
+    display: flex;
+    align-items: center;
+    margin: 15px 0;
+    font-size: 16px;
+    color: #333;
+}
+
+.admin-option input[type="checkbox"] {
+    margin-right: 10px;
+    width: 18px;
+    height: 18px;
+    accent-color: #007BFF; /* Customize checkbox color */
+}
+
+.admin-option label {
+    cursor: pointer;
+    user-select: none;
+}
+
+/* CSS for loading spinner */
+#loading-spinner {
+    display: none;
+    border: 4px solid rgba(255, 255, 255, 0.3);
+    border-top: 4px solid #3498db;
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    animation: spin 1s linear infinite;
+    margin: 0 auto;
+}
+
+/* Keyframes for the spinner animation */
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Wrapper to hold both button and label */
+.support-chat-wrapper {
+    position: fixed;
+    bottom: 60px;   /* distance from bottom */
+    right: 80px;    /* distance from right */
+    text-align: center;
+    z-index: 1000;
+}
+
+/* Chat button style */
+.support-chat {
+    background-color: #FFD700;
+    color: #333;
+    border: 3px solid white;
+    border-radius: 50%;
+    width: 60px;
+    height: 60px;
+    font-size: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    transition: all 0.3s ease;
+    text-decoration: none;
+}
+
+/* Hover effect */
+.support-chat:hover {
+    background-color: #FFC107;
+    transform: scale(1.1);
+    box-shadow: 0 6px 15px rgba(255, 193, 7, 0.5);
+}
+
+/* Label under button */
+.support-text {
+    color:Black ;
+    font-size: 12px;
+    margin-top: 6px;
+    font-family: Arial, sans-serif;
+}
+
+
+.title {
+    font-family: 'Playfair Display', serif;  /* elegant royal-style font */
+    font-size: 2.8rem;
+    text-align: center;
+    margin-top: 50px;
+    text-transform: uppercase;
+    background: linear-gradient(90deg, #b8860b, #ffd700, #ffec8b);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: 3px;
+    text-shadow: 2px 2px 8px rgba(255, 215, 0, 0.4);
+    animation: goldGlow 2.5s ease-in-out infinite alternate;
+}
+
+/* glowing gold effect */
+@keyframes goldGlow {
+    from {
+        text-shadow: 0 0 5px #b8860b, 0 0 10px #ffd700, 0 0 15px #ffec8b;
+    }
+    to {
+        text-shadow: 0 0 15px #ffd700, 0 0 25px #fff8dc, 0 0 35px #ffec8b;
+    }
+}

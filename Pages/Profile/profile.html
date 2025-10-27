@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile</title>
+    <link rel="stylesheet" href="profile.css">
+</head>
+<body>
+    <div class="profile-container">
+        <!-- Profile Picture Upload -->
+        <div class="profile-pic-section">
+            <img id="profileImage" src="/images/img.jpg">
+            <input type="file" id="uploadImage" accept="image/*">
+            <label for="uploadImage">Upload New Image</label>
+        </div>
+
+        <!-- Left Column: Personal Info -->
+        <form id="updateProfileForm">
+            <h3>Update Info</h3>
+            <label>Full Name</label>
+            <input type="text" id="fullName" placeholder="Enter your name" required>
+
+            <label>Email</label>
+            <input type="email" id="email" placeholder="Enter your email" required>
+
+            <label>Phone</label>
+            <input type="tel" id="phone" placeholder="Enter your phone number">
+
+            <button type="submit">Update Info</button>
+        </form>
+
+        <!-- Right Column: Change Password -->
+        <form id="changePasswordForm">
+            <h3>Change Password</h3>
+            <label>Current Password</label>
+            <input type="password" id="currentPassword" required>
+
+            <label>New Password</label>
+            <input type="password" id="newPassword" required>
+
+            <label>Confirm New Password</label>
+            <input type="password" id="confirmPassword" required>
+
+            <button type="submit">Change Password</button>
+        </form>
+
+        <!-- Two-Factor Authentication (2FA) -->
+        <div class="two-factor-section">
+            <h3>Two-Factor Authentication</h3>
+            <label class="switch">
+                <input type="checkbox" id="toggle2FA">
+                <span class="slider round"></span>
+            </label>
+            <span id="2faStatus">Disabled</span>
+        </div>
+
+        <!-- Sign Out -->
+        <button class="sign-out-btn" onclick="logout()">Sign Out</button>
+    </div>
+
+    <script src="/Pages/Profile/profile.js"></script>
+</body>
+</html>
