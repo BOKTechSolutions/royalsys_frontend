@@ -16,6 +16,10 @@
 
   <!-- Stylesheet -->
   <link rel="stylesheet" href="signup.css" />
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.6.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.6.0/firebase-auth-compat.js"></script>
 </head>
 <body>
   <div class="main">
@@ -23,42 +27,17 @@
 
     <form id="signup-form">
       <label for="full-name">Full Name:</label>
-      <input
-        type="text"
-        id="full-name"
-        name="full-name"
-        placeholder="Enter your Full Name"
-        required
-      />
+      <input type="text" id="full-name" name="full-name" placeholder="Enter your Full Name" required />
 
       <label for="email">Email:</label>
-      <input
-        type="email"
-        id="email"
-        name="email"
-        placeholder="Enter your Email"
-        required
-      />
+      <input type="email" id="email" name="email" placeholder="Enter your Email" required />
 
       <label for="password">Password:</label>
-      <input
-        type="password"
-        id="password"
-        name="password"
-        placeholder="Create a Password"
-        required
-      />
+      <input type="password" id="password" name="password" placeholder="Create a Password" required />
 
       <label for="confirm-password">Confirm Password:</label>
-      <input
-        type="password"
-        id="confirm-password"
-        name="confirm-password"
-        placeholder="Confirm Password"
-        required
-      />
+      <input type="password" id="confirm-password" name="confirm-password" placeholder="Confirm Password" required />
 
-      <!-- Message Box to Show Feedback -->
       <div id="message-box" aria-live="polite"></div>
 
       <div class="wrap">
@@ -68,7 +47,7 @@
 
     <p>
       Already have an account?
-      <a href="/index.html" class="login-link">Login</a>
+      <a href="../index.html" class="login-link">Login</a>
     </p>
   </div>
 
@@ -85,4 +64,79 @@
     <p class="support-text">Contact Support</p>
   </div>
 
-  <!-- Script --
+  <!-- Firebase + Signup Script -->
+  <script>
+    // 🔹 Firebase config (replace with your config)
+const firebaseConfig = {
+  apiKey: "AIzaSyD5efuC4av40xKD7muPW_4GCwyEIZT8_g0",
+  authDomain: "staffslogin2025.firebaseapp.com",
+  databaseURL: "https://staffslogin2025-default-rtdb.firebaseio.com",
+  projectId: "staffslogin2025",
+  storageBucket: "staffslogin2025.firebasestorage.app",
+  messagingSenderId: "604839934385",
+  appId: "1:604839934385:web:57f4bb7aaa785ad2682590",
+  measurementId: "G-RR2F584X2V"
+};
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+
+    const signupForm = document.getElementById("signup-form");
+    const messageBox = document.getElementById("message-box");
+
+    signupForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      messageBox.textContent = "";
+
+      const fullName = document.getElementById("full-name").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      const confirmPassword = document.getElementById("confirm-password").value;
+
+      if (password !== confirmPassword) {
+        messageBox.textContent = "Passwords do not match!";
+        messageBox.style.color = "red";
+        return;
+      }
+
+      try {
+        // 🔹 1. Create user in Firebase
+        const userCredential = await auth.createUserWithEmailAndPassword(email, password);
+        const firebaseUser = userCredential.user;
+        const firebaseUid = firebaseUser.uid;
+
+        // 🔹 2. Get Firebase ID token
+        const idToken = await firebaseUser.getIdToken();
+
+        // 🔹 3. Send data to backend to store in MongoDB
+        const res = await fetch("https://your-backend.com/api/auth/signup", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ fullName, email, firebaseUid })
+        });
+
+        const data = await res.json();
+
+        if (res.ok) {
+          messageBox.textContent = "Signup successful! Redirecting...";
+          messageBox.style.color = "green";
+
+          // Optional: store token locally
+          localStorage.setItem("userId", data.user._id);
+
+          setTimeout(() => {
+            window.location.href = "../dashboard/dashboard.html";
+          }, 1500);
+        } else {
+          messageBox.textContent = data.error || "Signup failed";
+          messageBox.style.color = "red";
+        }
+
+      } catch (err) {
+        console.error(err);
+        messageBox.textContent = err.message || "Signup failed";
+        messageBox.style.color = "red";
+      }
+    });
+  </script>
+</body>
+</html>
