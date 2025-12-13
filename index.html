@@ -45,7 +45,7 @@
       const isAdmin = document.getElementById("admin-check").checked;
 
       try {
-        const response = await fetch("https://rg-backend-qp5h.onrender.com/api/auth/signup", {
+        const response = await fetch("https://rg-backend-iinternal.onrender.com/api/auth/signup", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ email, password, isAdmin })

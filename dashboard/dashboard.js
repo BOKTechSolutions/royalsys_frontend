@@ -332,7 +332,7 @@ content.innerHTML = sections[section] || "<h3>Section not found</h3>";
     try {
       const token = localStorage.getItem('token'); // ✅ Add this
       const response = await fetch(
-        `https://rg-backend-qp5h.onrender.com/api/${endpoint}`,
+        `https://rg-backend-iinternal.onrender.com/api/${endpoint}`,
         {
           method: "POST",
           headers: {
@@ -568,7 +568,7 @@ content.innerHTML = sections[section] || "<h3>Section not found</h3>";
     
           try {
             const response = await fetch(
-              `https://rg-backend-qp5h.onrender.com/api/bookings/search?clientName=${encodeURIComponent(searchQuery)}`,
+              `https://rg-backend-iinternal.onrender.com/api/bookings/search?clientName=${encodeURIComponent(searchQuery)}`,
               {
                 method: "GET",
                 headers: {
