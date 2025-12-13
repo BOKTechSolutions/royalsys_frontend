@@ -10,7 +10,7 @@ document.addEventListener("DOMContentLoaded", () => {
         setTimeout(() => {
             messageBox.innerHTML = "";
             messageBox.className = "";
-        }, 3000); // Message clears after 3 seconds
+        }, 3000);
     }
 
     signupForm.addEventListener("submit", async (e) => {
@@ -35,12 +35,10 @@ document.addEventListener("DOMContentLoaded", () => {
         showMessage("⏳ Creating account...", "loading");
 
         try {
-            const response = await fetch("https://rg-backend-pllp.onrender.com/api/auth/signup", {
+            const response = await fetch("https://rg-backend-qp5h.onrender.com/api/auth/signup", {
                 method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({ fullName, email, password }) // Send fullName along with email and password
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ fullName, email, password })
             });
 
             const result = await response.json();
@@ -48,11 +46,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
             if (response.ok) {
                 showMessage("✅ Account created successfully!", "success");
+                localStorage.setItem("userToken", result.token);
+                localStorage.setItem("userId", result.user._id);
 
-                localStorage.setItem("token", result.token);
-                window.location.href = "/index.html";
+                // Redirect to dashboard
+                setTimeout(() => {
+                    window.location.href = "/dashboard/dashboard.html";
+                }, 1500);
             } else {
-                showMessage(result.message || "❌ Error creating account.", "error");
+                showMessage(result.error || "❌ Error creating account.", "error");
             }
 
         } catch (error) {
