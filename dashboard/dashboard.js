@@ -568,7 +568,7 @@ content.innerHTML = sections[section] || "<h3>Section not found</h3>";
     
           try {
             const response = await fetch(
-              `https://rg-backend-pllp.onrender.com/api/bookings/search?clientName=${encodeURIComponent(searchQuery)}`,
+              `https://rg-backend-qp5h.onrender.com/api/bookings/search?clientName=${encodeURIComponent(searchQuery)}`,
               {
                 method: "GET",
                 headers: {
