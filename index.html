@@ -1,158 +1,76 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>ROYAL GEORGE GUESTHOUSE - Staff Login</title>
-    <link rel="icon" type="image/png" href="/images/favicon.ico">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    <link rel="stylesheet" href="index.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
-
-    <!-- 🔥 FIREBASE SDK -->
-    <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-auth-compat.js"></script>
-
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - ROYAL GEORGE GUESTHOUSE</title>
+  <link rel="stylesheet" href="index.css">
+  <link rel="icon" href="/images/favicon.ico">
 </head>
 <body>
-    <div class="main">
-        <h1 class="title">ROYALSYS LOGIN</h1>
-        <h3>Enter your login</h3>
+  <div class="main">
+    <h1>Staff Login</h1>
 
-        <form id="login-form">
-            <label for="email">Email:</label>
-            <input type="email" id="email" name="email" placeholder="Enter your Email" required>
-        
-            <label for="password">Password:</label>
-            <div class="password-container">
-                <input type="password" id="password" name="password" placeholder="Enter your Password" required>
-                <span id="toggle-password" class="toggle-password">&#128065;</span>
-            </div>
+    <form id="login-form">
+      <label for="email">Email:</label>
+      <input type="email" id="email" placeholder="Enter your Email" required>
 
-            <div class="admin-option">
-                <input type="checkbox" id="admin-check" name="adminCheck">
-                <label for="admin-check">Log in as Admin</label>
-            </div>
-        
-            <div class="wrap">
-                <button type="submit">Submit</button>
-            </div>
-        </form>
-        
-        <p>Forgot Password? 
-            <a href="/Pages/forgotpassword/forgot_password.html" style="text-decoration: none;">Click here</a>
-        </p>
+      <label for="password">Password:</label>
+      <input type="password" id="password" placeholder="Enter your Password" required>
 
-        <p>New User? 
-            <a href="signup/signup.html" style="text-decoration: none;">Sign Up</a>
-        </p>
+      <div class="admin-option">
+        <input type="checkbox" id="admin-check">
+        <label for="admin-check">Login as Admin</label>
+      </div>
 
-        <!-- Loading spinner -->
-        <div id="loading-spinner"></div>
-    </div>
+      <div id="message-box"></div>
+      <button type="submit">Login</button>
+    </form>
 
-    <!-- Support button -->
-    <div class="support-chat-wrapper">
-        <a href="mailto:boksolution@gmail.com?subject=Support%20Request%20-%20ROYAL%20GEORGE%20Guesthouse&body=Hello%20Support%20Team,%0D%0A%0D%0AI%20need%20help%20with..."
-           class="support-chat" target="_blank" title="Contact Support">
-           <i class="fa-solid fa-message"></i>
-        </a>
-        <p class="support-text">Contact Support</p>
-    </div>
+    <p>Forgot password? <a href="/Pages/forgotpassword/forgot_password.html">Click here</a></p>
+    <p>New user? <a href="signup/signup.html">Sign Up</a></p>
+  </div>
 
-    <!-- 🔥 LOGIN SCRIPT -->
-    <script>
-        // 🔹 Firebase Config (replace with your Firebase project config)
-const firebaseConfig = {
-  apiKey: "AIzaSyD5efuC4av40xKD7muPW_4GCwyEIZT8_g0",
-  authDomain: "staffslogin2025.firebaseapp.com",
-  databaseURL: "https://staffslogin2025-default-rtdb.firebaseio.com",
-  projectId: "staffslogin2025",
-  storageBucket: "staffslogin2025.firebasestorage.app",
-  messagingSenderId: "604839934385",
-  appId: "1:604839934385:web:57f4bb7aaa785ad2682590",
-  measurementId: "G-RR2F584X2V"
-};
-        firebase.initializeApp(firebaseConfig);
-        const auth = firebase.auth();
+  <script>
+    const loginForm = document.getElementById("login-form");
+    const messageBox = document.getElementById("message-box");
 
-        const loginForm = document.getElementById("login-form");
-        const togglePassword = document.getElementById('toggle-password');
-        const passwordInput = document.getElementById('password');
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
 
-        togglePassword.addEventListener('click', () => {
-            passwordInput.type = passwordInput.type === 'password' ? 'text' : 'password';
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      const isAdmin = document.getElementById("admin-check").checked;
+
+      try {
+        const response = await fetch("https://rg-backend-pllp.onrender.com/api/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password, isAdmin })
         });
 
-        loginForm.addEventListener("submit", async (e) => {
-            e.preventDefault();
-            document.getElementById("loading-spinner").style.display = "block";
+        const data = await response.json();
 
-            const email = document.getElementById("email").value;
-            const password = document.getElementById("password").value;
-            const isAdmin = document.getElementById("admin-check").checked;
+        if (response.ok) {
+          messageBox.textContent = "✅ Login successful! Redirecting...";
+          messageBox.style.color = "green";
 
-            try {
-                // 🔹 Sign in with Firebase
-                const userCredential = await auth.signInWithEmailAndPassword(email, password);
-                const user = userCredential.user;
+          localStorage.setItem("userToken", data.token);
+          localStorage.setItem("userId", data.user._id);
 
-                // 🔹 Get Firebase ID Token
-                const token = await user.getIdToken();
-
-                // 🔹 Send token to backend to validate & fetch user data
-                const response = await fetch("https://rg-backend-qp5h.onrender.com/api/auth/firebase-login", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ token, isAdmin })
-                });
-
-                const data = await response.json();
-                document.getElementById("loading-spinner").style.display = "none";
-
-                if (response.ok && data.user) {
-                    // Store token & user ID locally
-                    localStorage.setItem('userToken', token);
-                    localStorage.setItem('userId', data.user._id);
-
-                    Toastify({
-                        text: "Login successful! Welcome, " + email,
-                        duration: 3000,
-                        close: true,
-                        gravity: "top",
-                        position: "right",
-                        style: { background: "green" },
-                    }).showToast();
-
-                    setTimeout(() => {
-                        window.location.href = isAdmin ? "/admin/admin.html" : "/dashboard/dashboard.html";
-                    }, 1500);
-                } else {
-                    Toastify({
-                        text: data.error || "Login failed",
-                        duration: 5000,
-                        close: true,
-                        gravity: "top",
-                        position: "right",
-                        style: { background: "red" },
-                    }).showToast();
-                }
-
-            } catch (err) {
-                console.error("Login error:", err);
-                document.getElementById("loading-spinner").style.display = "none";
-
-                Toastify({
-                    text: err.message || "Failed to login",
-                    duration: 5000,
-                    close: true,
-                    gravity: "top",
-                    position: "right",
-                    style: { background: "red" },
-                }).showToast();
-            }
-        });
-    </script>
-
-    <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+          setTimeout(() => {
+            window.location.href = isAdmin ? "/admin/admin.html" : "/dashboard/dashboard.html";
+          }, 1500);
+        } else {
+          messageBox.textContent = data.error || "❌ Login failed.";
+          messageBox.style.color = "red";
+        }
+      } catch (err) {
+        messageBox.textContent = "❌ Network or server error.";
+        messageBox.style.color = "red";
+        console.error("Login error:", err);
+      }
+    });
+  </script>
 </body>
 </html>
