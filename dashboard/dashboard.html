@@ -2,34 +2,42 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/png" href="/images/favicon.ico">
-    <title>Dashboard|Royal George Guest House</title>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+    <title>Dashboard | Royal George Guest House</title>
     <link rel="stylesheet" href="dashboard.css">
 </head>
 <body>
-    <!--Notification bar -->
+    <!-- Notification bar -->
     <div id="notification" class="notification hidden"></div>
 
     <!-- Navbar (Top Bar) -->
-<nav class="navbar">
-    <h2>Dashboard</h2>
-    <div class="nav-links">
-        <img id="userImage" src="/images/img.jpg" alt="User Image" class="profile-pic" onclick="toggleProfilePopup()">
-        <a href="/Pages/Profile/profile.html">Profile</a>
-        <button onclick="logout()">Sign Out</button>
-    </div>
-    <!-- Profile Popup -->
-<div id="profilePopup" class="popup">
-    <div class="popup-content">
-        <span class="close" onclick="toggleProfilePopup()">&times;</span>
-        <img id="popupUserImage" src="/images/img.jpg" alt="User Profile">
-    </div>
-</div>
-</nav>
+    <nav class="navbar">
+        <h2>Dashboard</h2>
+        <div class="nav-links">
+            <img id="userImage" src="/images/img.jpg" alt="User Image" class="profile-pic" onclick="toggleProfilePopup()">
+            <!-- Profile link -->
+            <a href="../Pages/Profile/profile.html">Profile</a>
+            <!-- Sign Out button -->
+            <button onclick="logout()">Sign Out</button>
+        </div>
+
+        <!-- Profile Popup -->
+        <div id="profilePopup" class="popup">
+            <div class="popup-content">
+                <span class="close" onclick="toggleProfilePopup()">&times;</span>
+                <img id="popupUserImage" src="/images/img.jpg" alt="User Profile">
+            </div>
+        </div>
+    </nav>
+
     <!-- Dashboard Container -->
     <div class="dashboard">
-        <!-- Sidebar inside Dashboard -->
+        <!-- Sidebar -->
         <aside class="sidebar">
             <h2>Menu</h2>
             <ul>
@@ -39,7 +47,7 @@
                 <li><a href="#" onclick="showSection('shop')">🛒 Shop Items</a></li>
                 <li><a href="#" onclick="showSection('expenses')">📜 Expense</a></li>
                 <li><a href="#" onclick="showSection('history')">💰 History</a></li>
-                <li><a href="#" onclick="showSection('rooms')">🛏️Rooms</a></li>
+                <li><a href="#" onclick="showSection('rooms')">🛏️ Rooms</a></li>
             </ul>
         </aside>
 
@@ -50,10 +58,13 @@
             </div>
         </main>
     </div>
-        <!-- Footer -->
+
+    <!-- Footer -->
     <footer class="footer">
-        <p>Developed by <strong>BOK SOLUTIONS LTD</strong> © 2025 | RoyalSys </p>
+        <p>Developed by <strong>BOK SOLUTIONS LTD</strong> © 2025 | RoyalSys</p>
     </footer>
-    <script src="dashboard.js" defer ></script>
+
+    <!-- JS -->
+    <script src="dashboard.js" defer></script>
 </body>
 </html>

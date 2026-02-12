@@ -89,3 +89,14 @@ uploadInput.addEventListener("change", async function (e) {
     uploadInput.disabled = false;
   }
 });
+
+
+function logout() {
+  // clear anything you use for auth
+  localStorage.removeItem("userId");
+  localStorage.removeItem("token"); // if you store token
+  sessionStorage.clear(); // optional
+
+  // go back to login page (adjust path if needed)
+  window.location.href = "/frontend/index.html";
+}

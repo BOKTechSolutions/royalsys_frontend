@@ -636,9 +636,18 @@ function formatTimeTo24Hour(timeStr) {
 
 
 
-// Logout function
+// Logout function (recommended)
 function logout() {
-  window.location.href = "/index.html";
+  // Clear saved auth/session
+  localStorage.removeItem("token");
+  localStorage.removeItem("userToken");
+  localStorage.removeItem("userId");
+
+  // Optional: clear everything (if you don't store other important data)
+  // localStorage.clear();
+
+  // Redirect to login page
+  window.location.href = "/frontend/index.html";
 }
 
 // notification function
