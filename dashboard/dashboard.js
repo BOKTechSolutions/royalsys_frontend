@@ -551,7 +551,7 @@ content.innerHTML = sections[section] || "<h3>Section not found</h3>";
           event.preventDefault();
     
           const searchQuery = document.getElementById("search").value.trim();
-          const token = localStorage.getItem("token");
+          const token = localStorage.getItem("userToken");
           const submitButton = historyForm.querySelector('button[type="submit"]');
     
           if (!searchQuery) {
