@@ -591,8 +591,8 @@ content.innerHTML = sections[section] || "<h3>Section not found</h3>";
                       <h4>${booking.clientName}</h4>
                       <p><strong>Phone:</strong> ${booking.phoneNumber}</p>
                       <p><strong>Room:</strong> ${booking.roomBooked}</p>
-                      <p><strong>Arrival:</strong> ${booking.arrivalDate} at ${booking.timeIn}</p>
-                      <p><strong>Departure:</strong> ${booking.departureDate} at ${booking.timeOfDeparture}</p>
+                      <p><strong>Arrival:</strong> ${formatDate(booking.arrivalDate)} at ${formatTimeTo24Hour(booking.timeIn)}</p>
+                      <p><strong>Departure:</strong> ${formatDate(booking.departureDate)} at ${formatTimeTo24Hour(booking.timeOfDeparture)}</p>
                       <p><strong>Days of Stay:</strong> ${booking.daysOfStay}</p>
                       <p><strong>Payment:</strong> ${booking.paymentMethod} GH₵${booking.amountPaid}</p>
                     </div>
