@@ -330,7 +330,8 @@ content.innerHTML = sections[section] || "<h3>Section not found</h3>";
   // Reusable Function to Send Form Data
   async function sendFormData(form, data, endpoint, successMsg) {
     try {
-      const token = localStorage.getItem('token'); // ✅ Add this
+      const token = localStorage.getItem('userToken');
+      
       const response = await fetch(
         `https://rg-backend-iinternal.onrender.com/api/${endpoint}`,
         {
