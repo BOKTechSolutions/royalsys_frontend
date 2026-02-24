@@ -103,3 +103,73 @@ function logout() {
   sessionStorage.clear();
   window.location.href = "/frontend/index.html";
 }
+
+
+// ===== CHANGE PASSWORD =====
+const changePasswordForm = document.getElementById("changePasswordForm");
+
+if (changePasswordForm) {
+  changePasswordForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const currentPassword = document.getElementById("currentPassword").value.trim();
+    const newPassword = document.getElementById("newPassword").value.trim();
+    const confirmPassword = document.getElementById("confirmPassword").value.trim();
+
+    // basic validation
+    if (!currentPassword || !newPassword || !confirmPassword) {
+      alert("Please fill all password fields.");
+      return;
+    }
+
+    if (newPassword !== confirmPassword) {
+      alert("New password and confirm password do not match.");
+      return;
+    }
+
+    if (newPassword.length < 6) {
+      alert("New password should be at least 6 characters.");
+      return;
+    }
+
+    try {
+      // ✅ IMPORTANT: change this URL to your real backend route
+      const res = await fetch(`${backendURL}/api/user/change-password`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          userId,
+          currentPassword,
+          newPassword,
+        }),
+      });
+
+      const text = await res.text();
+      let data;
+      try {
+        data = JSON.parse(text);
+      } catch {
+        throw new Error(`Backend did not return JSON: ${text}`);
+      }
+
+      if (!res.ok || !data.success) {
+        alert(data.message || "❌ Password change failed.");
+        console.error("Change password failed:", res.status, data);
+        return;
+      }
+
+      alert("✅ Password changed successfully!");
+      changePasswordForm.reset();
+    } catch (err) {
+      console.error("Change password error:", err);
+      alert("An error occurred while changing password.");
+    }
+  });
+} else {
+  console.warn("changePasswordForm element not found.");
+}
+
+
