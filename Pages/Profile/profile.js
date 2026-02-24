@@ -1,5 +1,5 @@
 // ===== CONFIGURATION =====
-const backendURL = "https://rg-backend-pllp.onrender.com";
+const backendURL = "https://rg-backend-iinternal.onrender.com";
 const userId = localStorage.getItem("userId");
 
 // Redirect if not logged in
@@ -11,6 +11,7 @@ if (!userId) {
 window.addEventListener("DOMContentLoaded", async () => {
   try {
     const res = await fetch(`${backendURL}/api/user/${userId}`);
+    fetch(`${backendURL}/api/user/upload-profile-image`)
     const data = await res.json();
 
     if (data.success) {

@@ -594,7 +594,8 @@ content.innerHTML = sections[section] || "<h3>Section not found</h3>";
                       <p><strong>Arrival:</strong> ${formatDate(booking.arrivalDate)} at ${formatTimeTo24Hour(booking.timeIn)}</p>
                       <p><strong>Departure:</strong> ${formatDate(booking.departureDate)} at ${formatTimeTo24Hour(booking.timeOfDeparture)}</p>
                       <p><strong>Days of Stay:</strong> ${booking.daysOfStay}</p>
-                      <p><strong>Payment:</strong> ${booking.paymentMethod}GH₵${Number(booking.amountPaid).toLocaleString()}</p>
+                      <p><strong>Payment:</strong> ${booking.paymentMethod}</p>
+                       <p><strong>Amount Paid:</strong> GH₵${Number(booking.amountPaid).toLocaleString()}</p>
                     </div>
                   `)
                   .join("");
