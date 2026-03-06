@@ -657,7 +657,7 @@ function logout() {
   // localStorage.clear();
 
   // Redirect to login page
-  window.location.href = "/frontend/index.html";
+  window.location.href = "/index.html";
 }
 
 // notification function
