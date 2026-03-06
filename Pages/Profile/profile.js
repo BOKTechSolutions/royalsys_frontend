@@ -101,7 +101,7 @@ function logout() {
   localStorage.removeItem("userId");
   localStorage.removeItem("userToken");
   sessionStorage.clear();
-  window.location.href = "/frontend/index.html";
+  window.location.href = "/index.html";
 }
 
 

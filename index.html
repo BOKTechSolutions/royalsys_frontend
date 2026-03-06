@@ -4,95 +4,147 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Login - ROYAL GEORGE GUESTHOUSE</title>
+
   <link rel="stylesheet" href="index.css">
   <link rel="icon" href="/images/favicon.ico">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
 </head>
+
 <body>
-  <div class="main">
-    <h1>Staff Login</h1>
 
-    <form id="login-form">
-      <label for="email">Email:</label>
-      <input type="email" id="email" placeholder="Enter your Email" required>
+<div class="main">
 
-      <label for="password">Password:</label>
-      <input type="password" id="password" placeholder="Enter your Password" required>
+<h1>Staff Login</h1>
 
-      <div class="admin-option">
-        <input type="checkbox" id="admin-check">
-        <label for="admin-check">Login as Admin</label>
-      </div>
+<form id="login-form">
 
-      <button type="submit">Login</button>
-    </form>
+<label for="email">Email:</label>
+<input type="email" id="email" placeholder="Enter your Email" required>
 
-    <p>Forgot password? <a href="/Pages/forgotpassword/forgot_password.html">Click here</a></p>
-    <p>New user? <a href="signup/signup.html">Sign Up</a></p>
-  </div>
+<label for="password">Password:</label>
 
-  <!-- Toastify -->
-  <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+<div class="password-container">
+  <input type="password" id="password" placeholder="Enter your Password" required>
+  <span class="toggle-password" id="togglePassword">👁</span>
+</div>
 
-  <script>
-    const loginForm = document.getElementById("login-form");
+<div class="admin-option">
+<input type="checkbox" id="admin-check">
+<label for="admin-check">Login as Admin</label>
+</div>
 
-    loginForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
+<button type="submit">Login</button>
 
-      const email = document.getElementById("email").value.trim();
-      const password = document.getElementById("password").value;
-      const isAdmin = document.getElementById("admin-check").checked;
+</form>
 
-      try {
-        const response = await fetch(
-          "https://rg-backend-iinternal.onrender.com/api/auth/login"
-          ,{
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email, password})
-        });
+<p>Forgot password? <a href="/Pages/forgotpassword/forgot_password.html">Click here</a></p>
+<p>New user? <a href="signup/signup.html">Sign Up</a></p>
 
-        const data = await response.json();
+</div>
 
-        if (response.ok) {
-          localStorage.setItem("userToken", data.token);
-          localStorage.setItem("userId", data.user._id);
+<script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
 
-          Toastify({
-            text: `✅ Login successful! Welcome back ${data.user.fullName}`,
-            duration: 4000,
-            gravity: "top",
-            position: "right",
-            close: true,
-            style: { background: "green" }
-          }).showToast();
+<script>
 
-          setTimeout(() => {
-            window.location.href = isAdmin ? "/admin/admin.html" : "/dashboard/dashboard.html";
-          }, 1500);
-        } else {
-          Toastify({
-            text: data.error || "❌ Login failed",
-            duration: 4000,
-            gravity: "top",
-            position: "right",
-            close: true,
-            style: { background: "red" }
-          }).showToast();
-        }
-      } catch (err) {
-        console.error("Login error:", err);
-        Toastify({
-          text: "❌ Network or server error",
-          duration: 4000,
-          gravity: "top",
-          position: "right",
-          close: true,
-          style: { background: "red" }
-        }).showToast();
-      }
-    });
-  </script>
+const loginForm = document.getElementById("login-form");
+
+loginForm.addEventListener("submit", async (e) => {
+
+e.preventDefault();
+
+const email = document.getElementById("email").value.trim();
+const password = document.getElementById("password").value;
+const isAdmin = document.getElementById("admin-check").checked;
+
+try {
+
+const response = await fetch(
+"https://rg-backend-iinternal.onrender.com/api/auth/login",
+{
+method: "POST",
+headers: { "Content-Type": "application/json" },
+body: JSON.stringify({ email, password })
+});
+
+const data = await response.json();
+
+if (response.ok) {
+
+localStorage.setItem("userToken", data.token);
+localStorage.setItem("userId", data.user._id);
+
+Toastify({
+text: `✅ Login successful! Welcome back ${data.user.fullName}`,
+duration: 4000,
+gravity: "top",
+position: "right",
+close: true,
+style: { background: "green" }
+}).showToast();
+
+setTimeout(() => {
+
+window.location.href = isAdmin
+? "/admin/admin.html"
+: "/dashboard/dashboard.html";
+
+}, 1500);
+
+}
+
+else {
+
+Toastify({
+text: data.error || "❌ Login failed",
+duration: 4000,
+gravity: "top",
+position: "right",
+close: true,
+style: { background: "red" }
+}).showToast();
+
+}
+
+}
+
+catch (err) {
+
+console.error("Login error:", err);
+
+Toastify({
+text: "❌ Network or server error",
+duration: 4000,
+gravity: "top",
+position: "right",
+close: true,
+style: { background: "red" }
+}).showToast();
+
+}
+
+});
+
+
+/* PASSWORD SHOW/HIDE SCRIPT */
+
+const togglePassword = document.getElementById("togglePassword");
+const passwordInput = document.getElementById("password");
+
+togglePassword.addEventListener("click", () => {
+
+const type =
+passwordInput.getAttribute("type") === "password"
+? "text"
+: "password";
+
+passwordInput.setAttribute("type", type);
+
+togglePassword.textContent =
+type === "password" ? "👁" : "🙈";
+
+});
+
+</script>
+
 </body>
 </html>
