@@ -197,6 +197,10 @@ function showSection(section){
             <option value="Guinness">Guinness</option>
             <option value="Hunters">Hunters</option>
             <option value="Savana">Savana</option>
+            <option value="Orijin">ORIJIN</option>
+            <option value="Eagle">Eagle</option>
+            <option value="Budweiser">Budweiser</option>
+            <option value="Carisberg">Carisberg</option>
         </optgroup>
 
         <optgroup label="2:Soft drinks">
@@ -224,6 +228,8 @@ function showSection(section){
         <optgroup label="5: Spirits">
             <option value="Jackdaniels">Jackdaniels</option>
             <option value="Vodka">Vodka</option>
+            <option value="SmirnOFF">SmirnOFF</option>
+            <option value="Kiss">Kiss</option>
         </optgroup>
 
         <optgroup label="6: Carton Drinks">
