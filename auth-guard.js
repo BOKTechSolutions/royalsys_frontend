@@ -1,5 +1,5 @@
 
-const backendURL = "https://rg-backend-iinternal.onrender.com";
+const authBackendURL = "https://rg-backend-iinternal.onrender.com";
 
 async function protectPage(requiredRole) {
     const token = localStorage.getItem("userToken");
@@ -11,7 +11,7 @@ async function protectPage(requiredRole) {
     }
 
     try {
-        const response = await fetch(`${backendURL}/api/auth/me`, {
+        const response = await fetch(`${authBackendURL}/api/auth/me`, {
             method: "GET",
             headers: {
                 Authorization: `Bearer ${token}`
