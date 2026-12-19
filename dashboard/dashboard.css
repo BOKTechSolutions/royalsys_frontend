@@ -1,382 +1,896 @@
-/* General Styles */
-body {
-    font-family: Arial, sans-serif;
+
+/* =========================================
+   ROYALSYS - GENERAL STYLES
+========================================= */
+
+* {
     margin: 0;
     padding: 0;
-    background-color: #f4f4f4;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f4f6fa;
+    color: #263445;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
     text-align: center;
 }
 
-/* Navigation Bar */
-nav {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: #333;
-    color: white;
-    padding: 15px 20px;
-}
+/* =========================================
+   NAVIGATION BAR
+========================================= */
 
-nav h2 {
-    margin: 0;
-}
-
-.nav-links {
-    display: flex;
-    gap: 15px;
-}
-
-.nav-links a, .nav-links button {
-    color: white;
-    text-decoration: none;
-    background: none;
-    border: none;
-    font-size: 16px;
-    cursor: pointer;
-}
-
-.nav-links button:hover {
-    text-decoration: underline;
-}
-
-/* Booking Section */
-h3 {
-    margin-top: 20px;
-    color: #333;
-}
-
-
-
-input, select, button {
-    width: 100%;
-    padding: 10px;
-    margin: 8px 0;
-    border: 1px solid #ccc;
-    border-radius: 5px;
-    font-size: 16px;
-}
-
-button {
-    background: gold;
-    color: white;
-    border: none;
-    cursor: pointer;
-    font-size: 18px;
-    font-weight: bold;
-}
-
-button:hover {
-    background: #218838;
-}
-
-/* Responsive */
-@media (max-width: 600px) {
-    nav {
-        flex-direction: column;
-        text-align: center;
-    }
-
-    .nav-links {
-        margin-top: 10px;
-    }
-}
-
-
-
+nav,
 .navbar {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 10px;
-    background-color: #333;
+    background: linear-gradient(135deg, #0b1f36, #183b60);
     color: white;
+    padding: 15px 30px;
+    width: 100%;
+    position: sticky;
+    top: 0;
+    left: 0;
+    z-index: 9999;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.15);
 }
+
+
+nav h2,
+.navbar h2 {
+    margin: 0;
+    font-size: 23px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
 .nav-links {
     display: flex;
     align-items: center;
-    gap: 15px;
+    gap: 20px;
 }
-.profile-pic {
-    width: 100px;
-    height: 50px;
-    border-radius: 50%;
+
+.nav-links a,
+.nav-links button {
+    color: white;
+    text-decoration: none;
+    background: transparent;
+    border: none;
+    width: auto;
+    padding: 8px 12px;
+    margin: 0;
+    border-radius: 5px;
+    font-size: 15px;
     cursor: pointer;
+    transition: all 0.3s ease;
 }
+
+.nav-links a:hover,
+.nav-links button:hover {
+    color: #e3b957;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+/* Profile Picture */
+
+.profile-pic {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    object-fit: cover;
+    cursor: pointer;
+    border: 2px solid #e3b957;
+    transition: transform 0.3s ease;
+}
+
+.profile-pic:hover {
+    transform: scale(1.08);
+}
+
+/* =========================================
+   POPUP / PROFILE MODAL
+========================================= */
+
 .popup {
     display: none;
     position: fixed;
-    top: 500%;
+    top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
     background: white;
-    padding: 20px;
-    box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.3);
+    padding: 30px;
+    width: 90%;
+    max-width: 400px;
+    border-radius: 12px;
+    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.25);
+    z-index: 1000;
 }
+
 .popup-content {
     text-align: center;
 }
+
 .popup img {
-    width: 150px;
-    height: 150px;
+    width: 120px;
+    height: 120px;
+    object-fit: cover;
     border-radius: 50%;
+    margin-bottom: 15px;
 }
+
 .close {
     position: absolute;
-    top: 10px;
-    right: 10px;
+    top: 12px;
+    right: 18px;
     cursor: pointer;
-    font-size: 20px;
+    font-size: 25px;
+    color: #555;
 }
 
-/* Dashboard Layout */
+.close:hover {
+    color: #e74c3c;
+}
+
+/* =========================================
+   DASHBOARD LAYOUT
+========================================= */
+
 .dashboard {
     display: flex;
-    height: calc(100vh - 50px); /* Full height minus navbar */
+    flex: 1;
+    min-height: calc(100vh - 80px);
+    width: 100%;
 }
 
-/* Sidebar */
+/* =========================================
+   SIDEBAR
+========================================= */
+
 .sidebar {
-    width: 100px;
-    background: #2c3e50;
+    width: 240px;
+    min-width: 240px;
+    background: #102b49;
     color: white;
-    padding: 20px;
-    height: 100%;
+    padding: 25px 15px;
+    min-height: 100%;
+    text-align: left;
+    box-shadow: 3px 0 12px rgba(0, 0, 0, 0.06);
 }
 
 .sidebar h2 {
     text-align: center;
+    font-size: 20px;
+    margin-bottom: 30px;
+    color: #e3b957;
 }
 
 .sidebar ul {
-    list-style-type: none;
+    list-style: none;
     padding: 0;
 }
 
 .sidebar ul li {
-    margin: 15px 0;
+    margin: 10px 0;
 }
 
 .sidebar ul li a {
-    color: white;
+    color: #e2e8f0;
     text-decoration: none;
-    font-size: 18px;
+    font-size: 15px;
     display: block;
-    padding: 10px;
-    border-radius: 5px;
+    padding: 13px 15px;
+    border-radius: 7px;
+    transition: all 0.3s ease;
 }
 
-.sidebar ul li a:hover {
-    background: #34495e;
+.sidebar ul li a:hover,
+.sidebar ul li a.active {
+    background: #24496d;
+    color: #e3b957;
+    padding-left: 20px;
 }
 
-/* Content Section */
+/* =========================================
+   MAIN CONTENT
+========================================= */
+
 .content {
-    flex-grow: 1;
-    padding: 20px;
-    background: #ecf0f1;
+    flex: 1;
+    min-width: 0;
+    padding: 30px;
+    background: #f4f6fa;
+    text-align: left;
 }
 
-/* Dynamic Content */
+.content h3,
+h3 {
+    font-size: 23px;
+    margin-top: 20px;
+    margin-bottom: 20px;
+    color: #183b60;
+    font-weight: 700;
+}
+
 #dynamicContent {
     background: white;
-    padding: 20px;
-    border-radius: 10px;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 3px 15px rgba(0, 0, 0, 0.05);
+    min-height: 150px;
 }
 
-/* General Form Styling */
+/* =========================================
+   GENERAL INPUTS AND SELECTS
+========================================= */
+
+input,
+select,
+button {
+    font-family: inherit;
+    font-size: 15px;
+}
+
+input,
+select {
+    width: 100%;
+    padding: 12px 14px;
+    margin: 8px 0;
+    border: 1px solid #d5dce5;
+    border-radius: 7px;
+    background: white;
+    outline: none;
+    transition: border 0.3s, box-shadow 0.3s;
+}
+
+input:focus,
+select:focus {
+    border-color: #1e5b91;
+    box-shadow: 0 0 0 3px rgba(30, 91, 145, 0.12);
+}
+
+/* =========================================
+   BUTTONS
+========================================= */
+
+button {
+    padding: 12px 20px;
+    margin: 8px 0;
+    background: #d4a843;
+    color: #172b42;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+button:hover {
+    background: #bd9132;
+    transform: translateY(-1px);
+}
+
+button:active {
+    transform: translateY(0);
+}
+
+/* =========================================
+   GENERAL FORMS
+========================================= */
+
 form {
     display: grid;
-    grid-template-columns: repeat(2, 1fr); /* 2 columns */
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 15px;
     background: white;
-    padding: 20px;
-    border-radius: 10px;
-    max-width: 800px;
-    margin: auto;
+    padding: 25px;
+    border-radius: 12px;
+    max-width: 850px;
+    width: 100%;
+    margin: 20px auto;
+    box-shadow: 0 3px 15px rgba(0, 0, 0, 0.05);
 }
 
-/* Form Group */
 .form-group {
     display: flex;
     flex-direction: column;
+    text-align: left;
 }
 
-/* Full-width elements (Button) */
+.form-group label,
+form label {
+    font-weight: 600;
+    margin-bottom: 5px;
+    color: #34465a;
+    text-align: left;
+}
+
 .full-width {
     grid-column: span 2;
     text-align: center;
 }
 
-/* Labels */
-form label {
-    font-weight: bold;
-    margin-bottom: 5px;
+form input,
+form select {
+    width: 100%;
 }
 
-/* Inputs & Select */
-form input, form select {
-    width: 90%;
-    padding: 10px;
-    border: 1px solid #bdc3c7;
-    border-radius: 5px;
-    font-size: 16px;
-}
-
-/* Button */
 form button {
-    background: #27ae60;
+    background: #183b60;
     color: white;
-    font-size: 18px;
-    border: none;
-    padding: 12px 20px;
-    cursor: pointer;
-    border-radius: 5px;
-    width: 30%;
+    font-size: 16px;
+    padding: 13px 20px;
+    width: 35%;
+    min-width: 150px;
+    justify-self: center;
 }
 
 form button:hover {
-    background: #2ecc71;
+    background: #245782;
 }
 
-/* Responsive - Adjust to 1 column on small screens */
-@media (max-width: 600px) {
-    form {
-        grid-template-columns: 1fr; /* Single column */
-    }
-
-    .full-width {
-        grid-column: span 1;
-    }
-}
-
-
+/* =========================================
+   NOTIFICATIONS
+========================================= */
 
 .notification {
     position: fixed;
     top: 20px;
     right: 20px;
+    max-width: calc(100% - 40px);
     padding: 16px 24px;
-    background-color: #4caf50; /* Green for success */
+    background: #27ae60;
     color: white;
     border-radius: 8px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
-    font-size: 16px;
-    z-index: 1000;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+    font-size: 15px;
+    font-weight: 600;
+    z-index: 20000;
     opacity: 0;
     transform: translateY(-20px);
-    transition: opacity 0.4s ease-in-out, transform 0.4s ease-in-out;
-
+    transition: opacity 0.4s ease, transform 0.4s ease;
 }
 
 .notification.error {
-    background-color: #f44336; /* Red for error */
+    background: #e74c3c;
 }
 
 .notification.show {
+    display: block;
     opacity: 1;
     transform: translateY(0);
 }
-
 
 .notification.hidden {
     display: none;
 }
 
-/* Basic styling for the booking history section */
-h3 {
-    font-size: 24px;
-    margin-bottom: 20px;
-    text-align: center;
-}
 
-/* Form Styling */
+/* =========================================
+   BOOKING HISTORY
+========================================= */
+
 #historyForm {
     display: flex;
     flex-direction: column;
     align-items: center;
-    margin-bottom: 20px;
+    gap: 10px;
+    margin: 20px auto;
+    padding: 20px;
+    max-width: 450px;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
 }
 
 #historyForm label {
-    font-size: 18px;
-    margin-bottom: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 5px;
 }
 
 #historyForm input {
-    padding: 8px;
-    margin-bottom: 10px;
-    width: 250px;
-    border: 1px solid #ccc;
-    border-radius: 4px;
+    width: 100%;
+    max-width: 300px;
+    padding: 11px;
 }
 
 #historyForm button {
-    padding: 8px 16px;
-    background-color: #4CAF50;
+    width: 100%;
+    max-width: 200px;
+    background: #183b60;
     color: white;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
 }
 
 #historyForm button:hover {
-    background-color: #45a049;
+    background: #245782;
 }
 
-/* Results Container */
+/* Booking Results */
+
 #historyResults {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
     gap: 20px;
-    margin-top: 20px;
+    margin-top: 25px;
 }
 
-/* Booking Card Styling */
 .booking-card {
-    background-color: #f9f9f9;
-    border: 1px solid #ddd;
-    border-radius: 8px;
-    padding: 20px;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-    transition: transform 0.2s ease-in-out;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 22px;
+    text-align: left;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
 .booking-card:hover {
     transform: translateY(-5px);
+    box-shadow: 0 7px 20px rgba(0, 0, 0, 0.09);
 }
 
 .booking-card h4 {
-    margin-top: 0;
-    font-size: 20px;
-    color: #333;
+    margin-bottom: 12px;
+    font-size: 18px;
+    color: #183b60;
 }
 
 .booking-card p {
-    font-size: 16px;
-    color: #666;
+    font-size: 14px;
+    color: #64748b;
+    line-height: 1.8;
 }
+
+/* =========================================
+   ROOM STATUS
+========================================= */
 
 .rooms-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    gap: 10px;
-  }
-  
-  .room-card {
-    padding: 10px;
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.room-card {
+    padding: 18px 12px;
     border-radius: 10px;
     color: white;
-    background-color: red; /* default not booked */
-    transition: background-color 0.3s;
-  }
-  
-  .room-card.booked {
-    background-color: green;
-  }
-  
-  .room-card.ready {
-    background-color: orange;
-  }
-  
+    background: #e74c3c;
+    text-align: center;
+    font-weight: 600;
+    transition: transform 0.3s ease, background 0.3s ease;
+}
 
-  
+.room-card:hover {
+    transform: translateY(-3px);
+}
+
+.room-card.booked {
+    background: #27ae60;
+}
+
+.room-card.ready {
+    background: #e99b24;
+}
+
+/* =========================================
+   FOOTER
+========================================= */
+
+.footer {
+    width: 100%;
+    margin-top: auto;
+    padding: 22px 15px;
+    background: linear-gradient(135deg, #0b1f36, #142d4e);
+    color: #cbd5e1;
+    text-align: center;
+    border-top: 3px solid #d4a843;
+    box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.06);
+}
+
+.footer p {
+    margin: 0;
+    font-size: 14px;
+    letter-spacing: 0.4px;
+    line-height: 1.8;
+}
+
+.footer strong {
+    color: #e3b957;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    transition: color 0.3s ease;
+}
+
+.footer strong:hover {
+    color: white;
+}
+
+/* =========================================
+   RESPONSIVE DESIGN - TABLETS
+========================================= */
+
+@media (max-width: 900px) {
+
+    .sidebar {
+        width: 200px;
+        min-width: 200px;
+    }
+
+    .content {
+        padding: 20px;
+    }
+
+    nav,
+    .navbar {
+        padding: 15px 20px;
+    }
+
+}
+
+/* =========================================
+   RESPONSIVE DESIGN - MOBILE
+========================================= */
+
+@media (max-width: 600px) {
+
+    nav,
+    .navbar {
+        flex-direction: column;
+        gap: 12px;
+        padding: 15px;
+    }
+
+    nav h2,
+    .navbar h2 {
+        font-size: 20px;
+    }
+
+    .nav-links {
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .nav-links a,
+    .nav-links button {
+        font-size: 13px;
+        padding: 8px;
+    }
+
+    .dashboard {
+        flex-direction: column;
+        min-height: auto;
+    }
+
+    .sidebar {
+        width: 100%;
+        min-width: 0;
+        padding: 12px;
+        min-height: auto;
+    }
+
+    .sidebar h2 {
+        margin-bottom: 12px;
+    }
+
+    .sidebar ul {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 5px;
+    }
+
+    .sidebar ul li {
+        margin: 0;
+    }
+
+    .sidebar ul li a {
+        font-size: 13px;
+        padding: 9px 12px;
+    }
+
+    .content {
+        padding: 15px;
+    }
+
+    #dynamicContent {
+        padding: 15px;
+    }
+
+    form {
+        grid-template-columns: 1fr;
+        padding: 18px;
+    }
+
+    .full-width {
+        grid-column: span 1;
+    }
+
+    form button {
+        width: 100%;
+    }
+
+    #historyResults {
+        grid-template-columns: 1fr;
+    }
+
+    .rooms-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .footer {
+        padding: 18px 12px;
+    }
+
+    .footer p {
+        font-size: 12px;
+        line-height: 2;
+    }
+
+    .footer strong {
+        display: block;
+        margin: 3px 0;
+    }
+
+}
+
+/* =========================================
+   EXTRA SMALL SCREENS
+========================================= */
+
+@media (max-width: 380px) {
+
+    .rooms-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .sidebar ul li a {
+        font-size: 12px;
+        padding: 8px;
+    }
+
+    .content {
+        padding: 10px;
+    }
+
+    .popup {
+        padding: 25px 15px;
+    }
+
+}
+
+
+
+/* =====================================
+   ROYALSYS DASHBOARD - PROFESSIONAL LOOK
+===================================== */
+
+/* Main content area */
+#dynamicContent {
+    width: 100%;
+    padding: 30px;
+    background: #f4f6fa;
+    min-height: 80vh;
+    border-radius: 14px;
+    box-sizing: border-box;
+}
+
+/* Center all section headings */
+#dynamicContent h1,
+#dynamicContent h2,
+#dynamicContent h3,
+#dynamicContent h4,
+#dynamicContent h5,
+#dynamicContent h6 {
+    text-align: center;
+    color: #09234a;
+    font-weight: 700;
+    margin-bottom: 25px;
+}
+
+/* Main section heading */
+#dynamicContent h3 {
+    font-size: 26px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid #d5ad55;
+    max-width: 100%;
+    margin: 0 auto 30px;
+    letter-spacing: 0.4px;
+}
+
+/* Forms */
+#dynamicContent form {
+    width: 100%;
+    max-width: 850px;
+    margin: 0 auto;
+    padding: 30px;
+    background: #ffffff;
+    border-radius: 14px;
+    box-shadow: 0 5px 22px rgba(9, 35, 74, 0.07);
+    border: 1px solid #e8edf4;
+    box-sizing: border-box;
+}
+
+/* Form groups */
+#dynamicContent .form-group {
+    margin-bottom: 20px;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Labels */
+#dynamicContent form label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: #263b5a;
+    margin-bottom: 8px;
+}
+
+/* Inputs, selects and textareas */
+#dynamicContent form input,
+#dynamicContent form select,
+#dynamicContent form textarea {
+    width: 100%;
+    min-height: 46px;
+    padding: 12px 14px;
+    border: 1px solid #d6deea;
+    border-radius: 8px;
+    background: #fbfcfe;
+    font-size: 14px;
+    color: #263b5a;
+    outline: none;
+    box-sizing: border-box;
+    transition: 0.3s ease;
+}
+
+#dynamicContent form input:focus,
+#dynamicContent form select:focus,
+#dynamicContent form textarea:focus {
+    border-color: #09234a;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(9, 35, 74, 0.09);
+}
+
+/* Form buttons */
+#dynamicContent form button {
+    min-height: 46px;
+    padding: 12px 25px;
+    background: #09234a;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+#dynamicContent form button:hover {
+    background: #d5ad55;
+    color: #09234a;
+    transform: translateY(-1px);
+}
+
+/* Full width booking button */
+#dynamicContent .full-width {
+    grid-column: 1 / -1;
+}
+
+/* Booking form layout */
+#bookingForm {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px 22px;
+}
+
+/* Other forms */
+#historyForm,
+#foodForm,
+#drinkForm,
+#shopForm,
+#expenseForm {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* Rooms layout */
+#roomsPanel {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 22px;
+    margin-top: 25px;
+}
+
+/* Room cards */
+#roomsPanel .room-card {
+    background: #ffffff;
+    border: 1px solid #e4eaf2;
+    border-radius: 14px;
+    padding: 22px;
+    text-align: center;
+    box-shadow: 0 4px 15px rgba(9, 35, 74, 0.06);
+    transition: 0.3s ease;
+}
+
+#roomsPanel .room-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 22px rgba(9, 35, 74, 0.12);
+}
+
+/* Room headings */
+#roomsPanel .room-card h4 {
+    font-size: 19px;
+    margin-bottom: 15px;
+}
+
+/* Room status */
+#roomsPanel .room-card p {
+    color: #64748b;
+    font-size: 14px;
+    margin-bottom: 15px;
+}
+
+/* Room buttons */
+#roomsPanel .room-card button {
+    width: 100%;
+    margin: 5px 0;
+    padding: 10px;
+    border: none;
+    border-radius: 7px;
+    background: #09234a;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+#roomsPanel .room-card button:hover {
+    background: #d5ad55;
+    color: #09234a;
+}
+
+/* Booking history results */
+#historyResults {
+    max-width: 1000px;
+    margin: 25px auto;
+}
+
+/* Mobile responsiveness */
+@media (max-width: 768px) {
+    #dynamicContent {
+        padding: 18px 12px;
+    }
+
+    #dynamicContent h3 {
+        font-size: 21px;
+    }
+
+    #dynamicContent form {
+        padding: 20px 15px;
+    }
+
+    #bookingForm {
+        grid-template-columns: 1fr;
+    }
+
+    #dynamicContent .full-width {
+        grid-column: auto;
+    }
+
+    #roomsPanel {
+        grid-template-columns: 1fr;
+    }
+}

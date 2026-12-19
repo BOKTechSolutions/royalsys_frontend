@@ -1,69 +1,152 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" type="image/png" href="/images/favicon.ico">
-    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-    <meta http-equiv="Pragma" content="no-cache" />
-    <meta http-equiv="Expires" content="0" />
+
     <title>Dashboard | Royal George Guest House</title>
-    <link rel="stylesheet" href="dashboard.css">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
+
+    <!-- Prevent Cached Dashboard -->
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+
+    <!-- Dashboard CSS -->
+    <link rel="stylesheet" href="./dashboard.css">
+
+    <!-- Toast Notifications (if needed by dashboard.js) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
 </head>
+
 <body>
-    <!-- Notification bar -->
+
+    <!-- Notification Bar -->
     <div id="notification" class="notification hidden"></div>
 
-    <!-- Navbar (Top Bar) -->
+    <!-- Navigation Bar -->
     <nav class="navbar">
-        <h2>Dashboard</h2>
+
+        <h2>RoyalG's Dashboard</h2>
+
         <div class="nav-links">
-            <img id="userImage" src="/images/business-logocompany9.png" alt="User Image" class="profile-pic" onclick="toggleProfilePopup()">
-            <!-- Profile link -->
+
+            <!-- User Profile Image -->
+            <img
+                id="userImage"
+                src="../images/business-logocompany9.png"
+                alt="User Profile"
+                class="profile-pic"
+                onclick="toggleProfilePopup()"
+            >
+
+            <!-- Profile Link -->
             <a href="../Pages/Profile/profile.html">Profile</a>
-            <!-- Sign Out button -->
-            <button onclick="logout()">Sign Out</button>
+
+            <!-- Sign Out -->
+            <button type="button" onclick="logout()">Sign Out</button>
+
         </div>
 
         <!-- Profile Popup -->
         <div id="profilePopup" class="popup">
+
             <div class="popup-content">
+
                 <span class="close" onclick="toggleProfilePopup()">&times;</span>
+
             </div>
+
         </div>
+
     </nav>
 
-    <!-- Dashboard Container -->
+    <!-- Main Dashboard Layout -->
     <div class="dashboard">
+
         <!-- Sidebar -->
         <aside class="sidebar">
+
             <h2>Menu</h2>
+
             <ul>
-                <li><a href="#" onclick="showSection('booking')">🏨 Booking Room</a></li>
-                <li><a href="#" onclick="showSection('food')">🍽️ Food</a></li>
-                <li><a href="#" onclick="showSection('drinks')">🍹 Drinks</a></li>
-                <li><a href="#" onclick="showSection('shop')">🛒 Shop Items</a></li>
-                <li><a href="#" onclick="showSection('expenses')">📜 Expense</a></li>
-                <li><a href="#" onclick="showSection('history')">💰 History</a></li>
-                <li><a href="#" onclick="showSection('rooms')">🛏️ Rooms</a></li>
+
+                <li>
+                    <a href="#" onclick="showSection('booking'); return false;">
+                        🏨 Booking Room
+                    </a>
+                </li>
+
+                <li>
+                    <a href="#" onclick="showSection('food'); return false;">
+                        🍽️ Food
+                    </a>
+                </li>
+
+                <li>
+                    <a href="#" onclick="showSection('drinks'); return false;">
+                        🍹 Drinks
+                    </a>
+                </li>
+
+                <li>
+                    <a href="#" onclick="showSection('shop'); return false;">
+                        🛒 Shop Items
+                    </a>
+                </li>
+
+                <li>
+                    <a href="#" onclick="showSection('expenses'); return false;">
+                        📜 Expense
+                    </a>
+                </li>
+
+                <li>
+                    <a href="#" onclick="showSection('history'); return false;">
+                        💰 History
+                    </a>
+                </li>
+
+                <li>
+                    <a href="#" onclick="showSection('rooms'); return false;">
+                        🛏️ Rooms
+                    </a>
+                </li>
+
             </ul>
+
         </aside>
 
-        <!-- Dynamic Content Section -->
+
+        <!-- Dashboard Content -->
         <main class="content">
+
             <div id="dynamicContent">
+
                 <h3>Welcome! Select a menu item to begin.</h3>
+
             </div>
+
         </main>
+
     </div>
 
     <!-- Footer -->
     <footer class="footer">
-        <p>Developed by <strong>BOK SOLUTIONS LTD</strong> © 2026 | RoyalSys</p>
+        <p>
+            Developed by <strong>BOKEDGE TECH SOLUTIONS</strong>
+            &copy; 2026 | RoyalSys
+        </p>
+
     </footer>
 
-    <!-- JS -->
-    <script src="dashboard.js" defer></script>
+    <!-- Toastify JS -->
+    <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    <!-- Dashboard JavaScript -->
+    <script src="./dashboard.js" defer></script>
+
 </body>
 </html>

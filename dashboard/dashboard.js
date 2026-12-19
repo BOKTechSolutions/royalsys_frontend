@@ -334,34 +334,56 @@ expenses: `
 content.innerHTML = sections[section] || "<h3>Section not found</h3>";
 
   // Reusable Function to Send Form Data
-  async function sendFormData(form, data, endpoint, successMsg) {
-    try {
-      const token = localStorage.getItem('userToken');
-      
-      const response = await fetch(
-        `https://rg-backend-iinternal.onrender.com/api/${endpoint}`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            'Authorization': `Bearer ${token}`,
-          },
-          body: JSON.stringify(data),
-        }
-      );
+async function sendFormData(form, data, endpoint, successMsg) {
+    const token = localStorage.getItem("userToken");
 
-      const result = await response.json();
-      if (response.ok) {
+    if (!token) {
+        showNotification("Your session has expired. Please log in again.", "error");
+        return;
+    }
+
+    try {
+        const response = await fetch(
+            `https://rg-backend-iinternal.onrender.com/api/${endpoint}`,
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${token}`
+                },
+                body: JSON.stringify(data)
+            }
+        );
+
+        // Safely handle JSON and non-JSON responses
+        const responseText = await response.text();
+        let result = {};
+
+        try {
+            result = responseText ? JSON.parse(responseText) : {};
+        } catch {
+            result = { error: responseText || "Unexpected server response" };
+        }
+
+        if (!response.ok) {
+            showNotification(
+                result.error || result.message || `Request failed (${response.status})`,
+                "error"
+            );
+            return;
+        }
+
         showNotification(successMsg, "success");
         form.reset();
-      } else {
-        showNotification("Error: " + result.error, "error");
-      }
+
     } catch (error) {
-      console.error("Error:", error);
-      showNotification(`Failed to save ${endpoint.slice(0, -1)}.`, "error");
+        console.error("Save error:", error);
+        showNotification(
+            "Unable to connect to the server. Please try again.",
+            "error"
+        );
     }
-  }
+}
 
   // Booking Form Submission
   if (section === "booking") {
@@ -663,7 +685,7 @@ function logout() {
   // localStorage.clear();
 
   // Redirect to login page
-  window.location.href = "/index.html";
+  window.location.href = "../index.html";
 }
 
 // notification function
