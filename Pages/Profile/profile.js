@@ -38,6 +38,79 @@ window.addEventListener("DOMContentLoaded", async () => {
     console.error("Error loading user data:", err);
   }
 });
+ 
+
+
+// ===== UPDATE PROFILE INFORMATION =====
+const updateProfileForm = document.getElementById("updateProfileForm");
+
+if (updateProfileForm) {
+  updateProfileForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const fullName = document.getElementById("fullName").value.trim();
+    const email = document.getElementById("email").value.trim();
+    const phone = document.getElementById("phone").value.trim();
+
+    if (!fullName || !email) {
+      alert("Please provide your full name and email.");
+      return;
+    }
+
+    const submitButton = updateProfileForm.querySelector(
+      'button[type="submit"]'
+    );
+
+    const originalText = submitButton.textContent;
+    submitButton.disabled = true;
+    submitButton.textContent = "Saving...";
+
+    try {
+      const res = await fetch(`${backendURL}/api/user/${userId}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          fullName,
+          email,
+          phone,
+        }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok || !data.success) {
+        throw new Error(data.message || "Failed to update profile.");
+      }
+
+      // Update local display using the saved response
+      if (data.user) {
+        document.getElementById("fullName").value =
+          data.user.fullName || fullName;
+
+        document.getElementById("email").value =
+          data.user.email || email;
+
+        document.getElementById("phone").value =
+          data.user.phone || phone;
+      }
+
+      alert("Profile updated successfully!");
+
+    } catch (error) {
+      console.error("Profile update error:", error);
+      alert(error.message || "Unable to update profile.");
+
+    } finally {
+      submitButton.disabled = false;
+      submitButton.textContent = originalText;
+    }
+  });
+}
+
+
 
 // ===== IMAGE PREVIEW + UPLOAD =====
 const uploadInput = document.getElementById("uploadImage");
@@ -96,12 +169,20 @@ if (uploadInput && profileImage) {
   console.warn("uploadImage or profileImage element not found.");
 }
 
+
 // ===== LOGOUT =====
 function logout() {
-  localStorage.removeItem("userId");
-  localStorage.removeItem("userToken");
-  sessionStorage.clear();
-  window.location.href = "/index.html";
+
+    // Clear authentication information
+    localStorage.removeItem("userId");
+    localStorage.removeItem("userToken");
+    localStorage.removeItem("token");
+
+    // Clear session storage
+    sessionStorage.clear();
+
+    // Redirect to login page
+    window.location.href = "../../index.html";
 }
 
 

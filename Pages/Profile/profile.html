@@ -1,64 +1,228 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Profile</title>
+
+    <title>My Profile | Account Settings</title>
+
     <link rel="stylesheet" href="profile.css">
 </head>
 <body>
-    <div class="profile-container">
-        <!-- Profile Picture Upload -->
-        <div class="profile-pic-section">
-            <img id="profileImage" src="/images/business-logocompany9.png">
-            <input type="file" id="uploadImage" accept="image/*">
-            <label for="uploadImage">Upload New Image</label>
+
+    <main class="profile-page">
+
+        <!-- Page Header -->
+        <header class="page-header">
+            <div>
+                <span class="eyebrow">ACCOUNT SETTINGS</span>
+                <h1>My Profile</h1>
+                <p>Manage your personal information and account security.</p>
+            </div>
+        </header>
+
+        <!-- Profile Overview -->
+        <section class="profile-overview">
+
+            <div class="profile-pic-section">
+                <div class="image-wrapper">
+                    <img
+                        id="profileImage"
+                        src="/images/business-logocompany9.png"
+                        alt="Profile picture"
+                    >
+                </div>
+
+                <div class="profile-picture-info">
+                    <h2>Profile Picture</h2>
+                    <p>Upload a new photo to personalize your account.</p>
+
+                    <input
+                        type="file"
+                        id="uploadImage"
+                        accept="image/*"
+                    >
+
+                    <label for="uploadImage" class="upload-btn">
+                        Upload New Image
+                    </label>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Settings Grid -->
+        <div class="settings-grid">
+
+            <!-- Personal Information -->
+            <section class="settings-card">
+
+                <div class="card-header">
+                    <div class="card-icon">
+                        <span>👤</span>
+                    </div>
+
+                    <div>
+                        <h3>Personal Information</h3>
+                        <p>Update your account details.</p>
+                    </div>
+                </div>
+
+                <form id="updateProfileForm">
+
+                    <div class="form-group">
+                        <label for="fullName">Full Name</label>
+                        <input
+                            type="text"
+                            id="fullName"
+                            placeholder="Enter your full name"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">Email Address</label>
+                        <input
+                            type="email"
+                            id="email"
+                            placeholder="Enter your email"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="phone">Phone Number</label>
+                        <input
+                            type="tel"
+                            id="phone"
+                            placeholder="Enter your phone number"
+                        >
+                    </div>
+
+                    <button type="submit" class="primary-btn">
+                        Save Changes
+                    </button>
+
+                </form>
+
+            </section>
+
+            <!-- Password Settings -->
+            <section class="settings-card">
+
+                <div class="card-header">
+                    <div class="card-icon">
+                        <span>🔒</span>
+                    </div>
+
+                    <div>
+                        <h3>Change Password</h3>
+                        <p>Keep your account secure.</p>
+                    </div>
+                </div>
+
+                <form id="changePasswordForm">
+
+                    <div class="form-group">
+                        <label for="currentPassword">Current Password</label>
+                        <input
+                            type="password"
+                            id="currentPassword"
+                            placeholder="Enter current password"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="newPassword">New Password</label>
+                        <input
+                            type="password"
+                            id="newPassword"
+                            placeholder="Enter new password"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="confirmPassword">Confirm New Password</label>
+                        <input
+                            type="password"
+                            id="confirmPassword"
+                            placeholder="Confirm new password"
+                            required
+                        >
+                    </div>
+
+                    <button type="submit" class="primary-btn">
+                        Update Password
+                    </button>
+
+                </form>
+
+            </section>
+
         </div>
 
-        <!-- Left Column: Personal Info -->
-        <form id="updateProfileForm">
-            <h3>Update Info</h3>
-            <label>Full Name</label>
-            <input type="text" id="fullName" placeholder="Enter your name" required>
+        <!-- Security Settings -->
+        <section class="settings-card security-card">
 
-            <label>Email</label>
-            <input type="email" id="email" placeholder="Enter your email" required>
+            <div class="card-header">
+                <div class="card-icon">
+                    <span>🛡️</span>
+                </div>
 
-            <label>Phone</label>
-            <input type="tel" id="phone" placeholder="Enter your phone number">
+                <div>
+                    <h3>Security & Authentication</h3>
+                    <p>Manage additional protection for your account.</p>
+                </div>
+            </div>
 
-            <button type="submit">Update Info</button>
-        </form>
+            <div class="security-option">
 
-        <!-- Right Column: Change Password -->
-        <form id="changePasswordForm">
-            <h3>Change Password</h3>
-            <label>Current Password</label>
-            <input type="password" id="currentPassword" required>
+                <div class="security-description">
+                    <h4>Two-Factor Authentication (2FA)</h4>
+                    <p>
+                        Add an extra layer of security when signing in.
+                    </p>
+                </div>
 
-            <label>New Password</label>
-            <input type="password" id="newPassword" required>
+                <div class="toggle-container">
 
-            <label>Confirm New Password</label>
-            <input type="password" id="confirmPassword" required>
+                    <label class="switch">
+                        <input type="checkbox" id="toggle2FA">
+                        <span class="slider"></span>
+                    </label>
 
-            <button type="submit">Change Password</button>
-        </form>
+                    <span id="2faStatus">Disabled</span>
 
-        <!-- Two-Factor Authentication (2FA) -->
-        <div class="two-factor-section">
-            <h3>Two-Factor Authentication</h3>
-            <label class="switch">
-                <input type="checkbox" id="toggle2FA">
-                <span class="slider round"></span>
-            </label>
-            <span id="2faStatus">Disabled</span>
-        </div>
+                </div>
+
+            </div>
+
+        </section>
 
         <!-- Sign Out -->
-        <button class="sign-out-btn" onclick="logout()">Sign Out</button>
-    </div>
+        <footer class="profile-footer">
+
+            <div>
+                <h3>Sign Out</h3>
+                <p>Sign out of your account on this device.</p>
+            </div>
+
+            <button
+                type="button"
+                class="sign-out-btn"
+                onclick="logout()"
+            >
+                Sign Out
+            </button>
+
+        </footer>
+
+    </main>
 
     <script src="../Profile/profile.js"></script>
+
 </body>
 </html>

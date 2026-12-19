@@ -83,10 +83,16 @@ button {
 .toggle-password {
     position: absolute;
     right: 10px;
+    top: 50%;
+    transform: translateY(-70%);
     cursor: pointer;
     user-select: none;
-    top: -6px;
-    font-size: 2rem; 
+    font-size: 18px;
+    color: #555;
+}
+
+.toggle-password:hover {
+    color: #007BFF;
 }
 
 .admin-option {
