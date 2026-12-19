@@ -5,6 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+  <meta name="description" content="Royal George Guesthouse administration dashboard">
+
   <title>Admin Dashboard | Royal George Guesthouse</title>
 
   <link rel="stylesheet" href="admin.css">
@@ -17,293 +19,462 @@
 
 <body>
 
-  <div class="admin-layout">
+<div class="admin-layout">
 
-    <!-- SIDEBAR -->
-    <aside class="sidebar" id="sidebar">
+  <!-- =====================================
+       SIDEBAR
+  ====================================== -->
 
-      <div class="sidebar-brand">
-        <div class="brand-logo">RG</div>
-        <div class="brand-text">
-          <h2>ROYAL GEORGE</h2>
-          <span>GUESTHOUSE ADMIN</span>
-        </div>
+  <aside class="sidebar" id="sidebar">
+
+    <div class="sidebar-brand">
+      <div class="brand-logo">RG</div>
+
+      <div class="brand-text">
+        <h2>ROYAL GEORGE</h2>
+        <span>GUESTHOUSE ADMIN</span>
       </div>
 
-      <div class="sidebar-menu">
+      <button class="sidebar-close" id="sidebar-close" aria-label="Close menu">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
 
-        <p class="menu-label">MAIN MENU</p>
+    <nav class="sidebar-menu">
 
-        <a href="#overview" class="menu-item active">
-          <i class="fa-solid fa-chart-pie"></i>
-          <span>Overview</span>
-        </a>
+      <p class="menu-label">MAIN MENU</p>
 
-        <a href="#bookings" class="menu-item">
-          <i class="fa-solid fa-calendar-check"></i>
-          <span>Bookings</span>
-          <span class="menu-count">0</span>
-        </a>
+      <a href="#overview" class="menu-item active">
+        <i class="fa-solid fa-chart-pie"></i>
+        <span>Overview</span>
+      </a>
 
-        <p class="menu-label">MANAGEMENT</p>
+      <a href="#booking-management" class="menu-item">
+        <i class="fa-solid fa-calendar-check"></i>
+        <span>Booking Management</span>
+        <span class="menu-count" id="booking-menu-count">0</span>
+      </a>
 
-        <a href="#food" class="menu-item">
-          <i class="fa-solid fa-utensils"></i>
-          <span>Food Management</span>
-        </a>
+      <p class="menu-label">MANAGEMENT</p>
 
-        <a href="#drinks" class="menu-item">
-          <i class="fa-solid fa-martini-glass"></i>
-          <span>Drinks Management</span>
-        </a>
+      <a href="#food" class="menu-item">
+        <i class="fa-solid fa-utensils"></i>
+        <span>Food Management</span>
+      </a>
 
-        <a href="#shop" class="menu-item">
-          <i class="fa-solid fa-bag-shopping"></i>
-          <span>Shop & Products</span>
-        </a>
+      <a href="#drinks" class="menu-item">
+        <i class="fa-solid fa-martini-glass"></i>
+        <span>Drinks Management</span>
+      </a>
 
-        <a href="#staff" class="menu-item">
-          <i class="fa-solid fa-users"></i>
-          <span>Staff Management</span>
-        </a>
+      <a href="#shop" class="menu-item">
+        <i class="fa-solid fa-bag-shopping"></i>
+        <span>Shop & Products</span>
+      </a>
 
-        <p class="menu-label">FINANCE</p>
+      <a href="#staff" class="menu-item">
+        <i class="fa-solid fa-users"></i>
+        <span>Staff Management</span>
+      </a>
 
-        <a href="#expenses" class="menu-item">
-          <i class="fa-solid fa-wallet"></i>
-          <span>Expenses</span>
-        </a>
+      <p class="menu-label">FINANCE</p>
 
-        <a href="#reports" class="menu-item">
-          <i class="fa-solid fa-chart-line"></i>
-          <span>Reports & Analytics</span>
-        </a>
+      <a href="#expenses" class="menu-item">
+        <i class="fa-solid fa-wallet"></i>
+        <span>Expenses</span>
+      </a>
 
-        <p class="menu-label">SYSTEM</p>
+      <a href="#reports" class="menu-item">
+        <i class="fa-solid fa-chart-line"></i>
+        <span>Reports & Analytics</span>
+      </a>
 
-        <a href="#settings" class="menu-item">
-          <i class="fa-solid fa-gear"></i>
-          <span>Settings</span>
-        </a>
+      <p class="menu-label">SYSTEM</p>
+
+      <a href="#settings" class="menu-item">
+        <i class="fa-solid fa-gear"></i>
+        <span>Settings</span>
+      </a>
+
+    </nav>
+
+    <div class="sidebar-bottom">
+
+      <div class="support-card">
+        <i class="fa-solid fa-headset"></i>
+        <h4>Need assistance?</h4>
+        <p>Contact your system administrator.</p>
+      </div>
+
+      <button class="logout-btn" id="logout-btn" type="button">
+        <i class="fa-solid fa-right-from-bracket"></i>
+        <span>Sign Out</span>
+      </button>
+
+    </div>
+
+  </aside>
+
+
+  <!-- SIDEBAR OVERLAY -->
+
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+
+  <!-- =====================================
+       MAIN CONTENT
+  ====================================== -->
+
+  <main class="main-content">
+
+    <!-- TOPBAR -->
+
+    <header class="topbar">
+
+      <div class="topbar-left">
+
+        <button
+          class="menu-toggle"
+          id="menu-toggle"
+          type="button"
+          aria-label="Open navigation menu"
+        >
+          <i class="fa-solid fa-bars"></i>
+        </button>
+
+        <div>
+          <h2>Dashboard Overview</h2>
+          <p>Welcome back to your administration panel.</p>
+        </div>
 
       </div>
 
-      <div class="sidebar-bottom">
+      <div class="topbar-right">
 
-        <div class="support-card">
-          <i class="fa-solid fa-headset"></i>
-          <h4>Need assistance?</h4>
-          <p>Contact your system administrator.</p>
+        <div class="current-date" id="current-date"></div>
+
+        <button
+          class="notification-btn"
+          type="button"
+          aria-label="Notifications"
+        >
+          <i class="fa-regular fa-bell"></i>
+          <span></span>
+        </button>
+
+        <div class="admin-profile">
+
+          <div class="profile-avatar">
+            <i class="fa-solid fa-user-shield"></i>
+          </div>
+
+          <div class="profile-info">
+            <strong id="admin-name">Administrator</strong>
+            <span>Admin</span>
+          </div>
+
         </div>
 
-        <button class="logout-btn" id="logout-btn">
-          <i class="fa-solid fa-right-from-bracket"></i>
-          <span>Sign Out</span>
+      </div>
+
+    </header>
+
+
+    <!-- =====================================
+         OVERVIEW SECTION
+    ====================================== -->
+
+    <section class="dashboard-content" id="overview">
+
+      <div class="welcome-section">
+
+        <div>
+          <h1 id="welcome-message">Good day, Administrator 👋</h1>
+          <p>Here's what's happening at Royal George Guesthouse.</p>
+        </div>
+
+        <button class="primary-btn" id="refresh-btn" type="button">
+          <i class="fa-solid fa-rotate"></i>
+          Refresh Dashboard
         </button>
 
       </div>
 
-    </aside>
 
+      <!-- STATISTICS -->
 
-    <!-- MAIN CONTENT -->
-    <main class="main-content">
+      <div class="stats-grid">
 
-      <!-- TOP NAVBAR -->
-      <header class="topbar">
-
-        <div class="topbar-left">
-
-          <button class="menu-toggle" id="menu-toggle">
-            <i class="fa-solid fa-bars"></i>
-          </button>
-
-          <div>
-            <h2>Dashboard Overview</h2>
-            <p>Welcome back to your administration panel.</p>
-          </div>
-
-        </div>
-
-        <div class="topbar-right">
-
-          <div class="current-date" id="current-date"></div>
-
-          <button class="notification-btn" aria-label="Notifications">
-            <i class="fa-regular fa-bell"></i>
-            <span></span>
-          </button>
-
-          <div class="admin-profile">
-            <div class="profile-avatar">
-              <i class="fa-solid fa-user-shield"></i>
+        <div class="stat-card">
+          <div class="stat-top">
+            <div class="stat-icon blue">
+              <i class="fa-solid fa-calendar-check"></i>
             </div>
-
-            <div class="profile-info">
-              <strong id="admin-name">Administrator</strong>
-              <span>Admin</span>
-            </div>
+            <span class="stat-label">Bookings</span>
           </div>
 
-        </div>
-
-      </header>
-
-
-      <!-- DASHBOARD CONTENT -->
-      <section class="dashboard-content" id="overview">
-
-        <div class="welcome-section">
-          <div>
-            <h1 id="welcome-message">Good day, Administrator 👋</h1>
-            <p>Here's what's happening at Royal George Guesthouse.</p>
-          </div>
-
-          <button class="primary-btn" id="refresh-btn">
-            <i class="fa-solid fa-rotate"></i>
-            Refresh Dashboard
-          </button>
+          <h2 id="total-bookings">--</h2>
+          <p>Total bookings</p>
         </div>
 
 
-        <!-- STATISTICS -->
-        <div class="stats-grid">
-
-          <div class="stat-card">
-            <div class="stat-top">
-              <div class="stat-icon blue">
-                <i class="fa-solid fa-calendar-check"></i>
-              </div>
-              <span class="stat-label">Bookings</span>
+        <div class="stat-card">
+          <div class="stat-top">
+            <div class="stat-icon green">
+              <i class="fa-solid fa-money-bill-wave"></i>
             </div>
-
-            <h2 id="total-bookings">--</h2>
-            <p>Total bookings</p>
+            <span class="stat-label">Revenue</span>
           </div>
 
-
-          <div class="stat-card">
-            <div class="stat-top">
-              <div class="stat-icon green">
-                <i class="fa-solid fa-money-bill-wave"></i>
-              </div>
-              <span class="stat-label">Revenue</span>
-            </div>
-
-            <h2 id="total-revenue">GH₵ --</h2>
-            <p>Total recorded revenue</p>
-          </div>
-
-
-          <div class="stat-card">
-            <div class="stat-top">
-              <div class="stat-icon orange">
-                <i class="fa-solid fa-clock"></i>
-              </div>
-              <span class="stat-label">Pending</span>
-            </div>
-
-            <h2 id="pending-bookings">--</h2>
-            <p>Awaiting confirmation</p>
-          </div>
-
-
-          <div class="stat-card">
-            <div class="stat-top">
-              <div class="stat-icon purple">
-                <i class="fa-solid fa-users"></i>
-              </div>
-              <span class="stat-label">Staff</span>
-            </div>
-
-            <h2 id="total-staff">--</h2>
-            <p>Registered staff members</p>
-          </div>
-
+          <h2 id="total-revenue">GH₵ --</h2>
+          <p>Total recorded revenue</p>
         </div>
 
 
-        <!-- ANALYTICS -->
-        <div class="analytics-grid">
-
-          <div class="dashboard-card revenue-card">
-
-            <div class="card-header">
-              <div>
-                <h3>Revenue Overview</h3>
-                <p>Revenue performance</p>
-              </div>
-
-              <span class="period-label">Overview</span>
+        <div class="stat-card">
+          <div class="stat-top">
+            <div class="stat-icon orange">
+              <i class="fa-solid fa-clock"></i>
             </div>
-
-            <div class="chart-placeholder">
-              <i class="fa-solid fa-chart-line"></i>
-              <p>Revenue analytics will appear here.</p>
-              <span>Connect your financial records to display actual data.</span>
-            </div>
-
+            <span class="stat-label">Pending</span>
           </div>
 
-
-          <div class="dashboard-card booking-summary">
-
-            <div class="card-header">
-              <div>
-                <h3>Booking Summary</h3>
-                <p>Current booking status</p>
-              </div>
-            </div>
-
-            <div class="booking-stat">
-              <div>
-                <span class="status-dot confirmed"></span>
-                Confirmed
-              </div>
-              <strong id="confirmed-bookings">--</strong>
-            </div>
-
-            <div class="booking-stat">
-              <div>
-                <span class="status-dot pending"></span>
-                Pending
-              </div>
-              <strong id="summary-pending">--</strong>
-            </div>
-
-            <div class="booking-stat">
-              <div>
-                <span class="status-dot cancelled"></span>
-                Cancelled
-              </div>
-              <strong id="cancelled-bookings">--</strong>
-            </div>
-
-            <div class="booking-stat">
-              <div>
-                <span class="status-dot completed"></span>
-                Completed
-              </div>
-              <strong id="completed-bookings">--</strong>
-            </div>
-
-          </div>
-
+          <h2 id="pending-bookings">--</h2>
+          <p>Awaiting confirmation</p>
         </div>
 
 
-        <!-- RECENT BOOKINGS -->
-        <div class="dashboard-card recent-bookings" id="bookings">
+        <div class="stat-card">
+          <div class="stat-top">
+            <div class="stat-icon purple">
+              <i class="fa-solid fa-users"></i>
+            </div>
+            <span class="stat-label">Staff</span>
+          </div>
+
+          <h2 id="total-staff">--</h2>
+          <p>Registered staff members</p>
+        </div>
+
+      </div>
+
+
+      <!-- ANALYTICS -->
+
+      <div class="analytics-grid">
+
+        <div class="dashboard-card revenue-card">
 
           <div class="card-header">
-
             <div>
-              <h3>Recent Bookings</h3>
-              <p>Latest guest reservations</p>
+              <h3>Revenue Overview</h3>
+              <p>Revenue performance</p>
             </div>
 
-            <a href="#bookings" class="view-all">View All</a>
+            <span class="period-label">Overview</span>
+          </div>
 
+          <div class="chart-placeholder">
+            <i class="fa-solid fa-chart-line"></i>
+            <p>Revenue analytics will appear here.</p>
+            <span>Connect your financial records to display actual data.</span>
+          </div>
+
+        </div>
+
+
+        <div class="dashboard-card booking-summary">
+
+          <div class="card-header">
+            <div>
+              <h3>Booking Summary</h3>
+              <p>Current booking status</p>
+            </div>
+          </div>
+
+          <div class="booking-stat">
+            <div>
+              <span class="status-dot confirmed"></span>
+              Confirmed
+            </div>
+            <strong id="confirmed-bookings">--</strong>
+          </div>
+
+          <div class="booking-stat">
+            <div>
+              <span class="status-dot pending"></span>
+              Pending
+            </div>
+            <strong id="summary-pending">--</strong>
+          </div>
+
+          <div class="booking-stat">
+            <div>
+              <span class="status-dot cancelled"></span>
+              Cancelled
+            </div>
+            <strong id="cancelled-bookings">--</strong>
+          </div>
+
+          <div class="booking-stat">
+            <div>
+              <span class="status-dot completed"></span>
+              Completed
+            </div>
+            <strong id="completed-bookings">--</strong>
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- RECENT BOOKINGS -->
+
+      <div class="dashboard-card recent-bookings" id="recent-bookings">
+
+        <div class="card-header">
+
+          <div>
+            <h3>Recent Bookings</h3>
+            <p>Latest guest reservations</p>
+          </div>
+
+          <a href="#booking-management" class="view-all">
+            View All
+          </a>
+
+        </div>
+
+        <div class="table-wrapper">
+
+          <table>
+
+            <thead>
+              <tr>
+                <th>Guest</th>
+                <th>Booking ID</th>
+                <th>Check In</th>
+                <th>Check Out</th>
+                <th>Amount</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+
+            <tbody id="recent-bookings-body">
+
+              <tr>
+                <td colspan="6" class="empty-state">
+                  <i class="fa-solid fa-calendar-xmark"></i>
+                  <p>Booking records will appear here.</p>
+                </td>
+              </tr>
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+      </div>
+
+
+      <!-- QUICK MANAGEMENT -->
+
+      <div class="quick-section">
+
+        <h3>Quick Management</h3>
+        <p>Access your important management areas.</p>
+
+        <div class="quick-grid">
+
+          <a href="#booking-management" class="quick-card">
+            <i class="fa-solid fa-calendar-plus"></i>
+            <strong>Bookings</strong>
+            <span>Manage reservations</span>
+          </a>
+
+          <a href="#food" class="quick-card">
+            <i class="fa-solid fa-bowl-food"></i>
+            <strong>Food</strong>
+            <span>Manage food items</span>
+          </a>
+
+          <a href="#drinks" class="quick-card">
+            <i class="fa-solid fa-wine-glass"></i>
+            <strong>Drinks</strong>
+            <span>Manage drink items</span>
+          </a>
+
+          <a href="#staff" class="quick-card">
+            <i class="fa-solid fa-user-group"></i>
+            <strong>Staff</strong>
+            <span>Manage employees</span>
+          </a>
+
+        </div>
+
+      </div>
+
+
+      <!-- =====================================
+           BOOKING MANAGEMENT
+      ====================================== -->
+
+      <section class="booking-management" id="booking-management">
+
+        <div class="section-heading">
+
+          <div>
+            <h2>Booking Management</h2>
+            <p>View and manage all guest reservations.</p>
+          </div>
+
+          <button
+            class="primary-btn"
+            id="refresh-bookings-btn"
+            type="button"
+          >
+            <i class="fa-solid fa-rotate"></i>
+            Refresh Bookings
+          </button>
+
+        </div>
+
+
+        <!-- BOOKING FILTERS -->
+
+        <div class="dashboard-card booking-tools">
+
+          <div class="search-box">
+            <i class="fa-solid fa-search"></i>
+
+            <input
+              type="search"
+              id="booking-search"
+              placeholder="Search guest name or phone..."
+              autocomplete="off"
+            >
+          </div>
+
+          <select id="booking-status-filter" aria-label="Filter bookings">
+            <option value="all">All Bookings</option>
+            <option value="booked">Booked</option>
+            <option value="available">Available</option>
+          </select>
+
+        </div>
+
+
+        <!-- ALL BOOKINGS TABLE -->
+
+        <div class="dashboard-card">
+
+          <div class="card-header">
+            <div>
+              <h3>All Reservations</h3>
+              <p id="booking-results-count">Loading bookings...</p>
+            </div>
           </div>
 
           <div class="table-wrapper">
@@ -313,20 +484,21 @@
               <thead>
                 <tr>
                   <th>Guest</th>
-                  <th>Booking ID</th>
-                  <th>Check In</th>
-                  <th>Check Out</th>
-                  <th>Amount</th>
+                  <th>Phone</th>
+                  <th>Room</th>
+                  <th>Arrival</th>
+                  <th>Departure</th>
+                  <th>Amount Paid</th>
                   <th>Status</th>
+                  <th>Actions</th>
                 </tr>
               </thead>
 
-              <tbody id="recent-bookings-body">
+              <tbody id="all-bookings-body">
 
                 <tr>
-                  <td colspan="6" class="empty-state">
-                    <i class="fa-solid fa-calendar-xmark"></i>
-                    <p>Booking records will appear here.</p>
+                  <td colspan="8" class="empty-state">
+                    Loading bookings...
                   </td>
                 </tr>
 
@@ -338,64 +510,187 @@
 
         </div>
 
+      </section>
 
-        <!-- QUICK MANAGEMENT -->
-        <div class="quick-section">
 
-          <h3>Quick Management</h3>
-          <p>Access your important management areas.</p>
+      <!-- =====================================
+           OTHER MANAGEMENT AREAS
+           These are placeholders for expansion.
+      ====================================== -->
 
-          <div class="quick-grid">
+      <section class="management-section" id="food">
 
-            <a href="#bookings" class="quick-card">
-              <i class="fa-solid fa-calendar-plus"></i>
-              <strong>Bookings</strong>
-              <span>Manage reservations</span>
-            </a>
-
-            <a href="#food" class="quick-card">
-              <i class="fa-solid fa-bowl-food"></i>
-              <strong>Food</strong>
-              <span>Manage food items</span>
-            </a>
-
-            <a href="#drinks" class="quick-card">
-              <i class="fa-solid fa-wine-glass"></i>
-              <strong>Drinks</strong>
-              <span>Manage drink items</span>
-            </a>
-
-            <a href="#staff" class="quick-card">
-              <i class="fa-solid fa-user-group"></i>
-              <strong>Staff</strong>
-              <span>Manage employees</span>
-            </a>
-
+        <div class="section-heading">
+          <div>
+            <h2>Food Management</h2>
+            <p>Manage guesthouse food items, prices and availability.</p>
           </div>
-
         </div>
 
-
-        <footer class="dashboard-footer">
-          <p>© <span id="current-year"></span> Royal George Guesthouse. All rights reserved.</p>
-          <span>Administration Panel</span>
-        </footer>
+        <div class="dashboard-card">
+          <div class="placeholder-content">
+            <i class="fa-solid fa-utensils"></i>
+            <h3>Food Management</h3>
+            <p>Food inventory and menu management will appear here.</p>
+          </div>
+        </div>
 
       </section>
 
-    </main>
 
-  </div>
+      <section class="management-section" id="drinks">
+
+        <div class="section-heading">
+          <div>
+            <h2>Drinks Management</h2>
+            <p>Manage drinks, prices and stock availability.</p>
+          </div>
+        </div>
+
+        <div class="dashboard-card">
+          <div class="placeholder-content">
+            <i class="fa-solid fa-martini-glass"></i>
+            <h3>Drinks Management</h3>
+            <p>Drink inventory and pricing will appear here.</p>
+          </div>
+        </div>
+
+      </section>
 
 
-  <script src="admin.js"></script>
+      <section class="management-section" id="shop">
 
-  <!-- Authentication protection -->
-  <script src="../auth-guard.js"></script>
+        <div class="section-heading">
+          <div>
+            <h2>Shop & Products</h2>
+            <p>Manage guesthouse products and sales inventory.</p>
+          </div>
+        </div>
 
-  <script>
-    protectPage("admin");
-  </script>
+        <div class="dashboard-card">
+          <div class="placeholder-content">
+            <i class="fa-solid fa-bag-shopping"></i>
+            <h3>Shop & Products</h3>
+            <p>Product inventory and sales management will appear here.</p>
+          </div>
+        </div>
+
+      </section>
+
+
+      <section class="management-section" id="staff">
+
+        <div class="section-heading">
+          <div>
+            <h2>Staff Management</h2>
+            <p>Manage employees, roles and staff accounts.</p>
+          </div>
+        </div>
+
+        <div class="dashboard-card">
+          <div class="placeholder-content">
+            <i class="fa-solid fa-users"></i>
+            <h3>Staff Management</h3>
+            <p>Staff records and account management will appear here.</p>
+          </div>
+        </div>
+
+      </section>
+
+
+      <section class="management-section" id="expenses">
+
+        <div class="section-heading">
+          <div>
+            <h2>Expenses</h2>
+            <p>Record and monitor guesthouse operational expenses.</p>
+          </div>
+        </div>
+
+        <div class="dashboard-card">
+          <div class="placeholder-content">
+            <i class="fa-solid fa-wallet"></i>
+            <h3>Expense Management</h3>
+            <p>Expense records and financial tracking will appear here.</p>
+          </div>
+        </div>
+
+      </section>
+
+
+      <section class="management-section" id="reports">
+
+        <div class="section-heading">
+          <div>
+            <h2>Reports & Analytics</h2>
+            <p>Review booking performance and financial reports.</p>
+          </div>
+        </div>
+
+        <div class="dashboard-card">
+          <div class="placeholder-content">
+            <i class="fa-solid fa-chart-line"></i>
+            <h3>Reports & Analytics</h3>
+            <p>Business reports and analytics will appear here.</p>
+          </div>
+        </div>
+
+      </section>
+
+
+      <section class="management-section" id="settings">
+
+        <div class="section-heading">
+          <div>
+            <h2>Settings</h2>
+            <p>Configure your guesthouse administration system.</p>
+          </div>
+        </div>
+
+        <div class="dashboard-card">
+          <div class="placeholder-content">
+            <i class="fa-solid fa-gear"></i>
+            <h3>System Settings</h3>
+            <p>System preferences and configurations will appear here.</p>
+          </div>
+        </div>
+
+      </section>
+
+
+      <!-- FOOTER -->
+
+      <footer class="dashboard-footer">
+
+        <p>
+          © <span id="current-year"></span>
+          Royal George Guesthouse. All rights reserved.
+        </p>
+
+        <span>Administration Panel</span>
+
+      </footer>
+
+    </section>
+
+  </main>
+
+</div>
+
+
+<!-- =====================================
+     AUTHENTICATION
+====================================== -->
+
+<script src="../auth-guard.js"></script>
+
+<script>
+  protectPage("admin");
+</script>
+
+<!-- DASHBOARD JAVASCRIPT -->
+
+<script src="admin.js"></script>
 
 </body>
 </html>

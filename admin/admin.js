@@ -265,6 +265,182 @@ function displayRecentBookings(bookings) {
   }).join("");
 }
 
+ // ========================================
+// LOAD ALL BOOKINGS
+// ========================================
+
+let allBookings = [];
+
+async function loadAllBookings() {
+  const token = getToken();
+  const tableBody = document.getElementById("all-bookings-body");
+
+  if (!token || !tableBody) return;
+
+  tableBody.innerHTML = `
+    <tr>
+      <td colspan="7" class="empty-state">Loading bookings...</td>
+    </tr>
+  `;
+
+  try {
+    const response = await fetch(
+      `${backendURL}/api/admin/bookings`,
+      {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error(`Request failed: ${response.status}`);
+    }
+
+    const data = await response.json();
+
+    if (!data.success) {
+      throw new Error(data.message || "Unable to load bookings.");
+    }
+
+    allBookings = data.bookings || [];
+
+    setText("booking-menu-count", allBookings.length);
+
+    filterBookings();
+
+  } catch (error) {
+    console.error("Load all bookings error:", error);
+
+    tableBody.innerHTML = `
+      <tr>
+        <td colspan="7" class="empty-state">
+          Unable to load bookings. Please try again.
+        </td>
+      </tr>
+    `;
+
+    setText("booking-results-count", "Unable to load bookings");
+  }
+}
+
+
+// ========================================
+// FILTER BOOKINGS
+// ========================================
+
+function filterBookings() {
+  const searchInput = document.getElementById("booking-search");
+  const statusFilter = document.getElementById("booking-status-filter");
+
+  const searchTerm = searchInput?.value.trim().toLowerCase() || "";
+  const selectedStatus = statusFilter?.value || "all";
+
+  const filteredBookings = allBookings.filter(booking => {
+    const guestName = (booking.clientName || "").toLowerCase();
+    const phone = (booking.phoneNumber || "").toLowerCase();
+
+    const matchesSearch =
+      guestName.includes(searchTerm) ||
+      phone.includes(searchTerm);
+
+    const matchesStatus =
+      selectedStatus === "all" ||
+      booking.status === selectedStatus;
+
+    return matchesSearch && matchesStatus;
+  });
+
+  displayAllBookings(filteredBookings);
+}
+
+
+// ========================================
+// DISPLAY ALL BOOKINGS
+// ========================================
+
+function displayAllBookings(bookings) {
+  const tableBody = document.getElementById("all-bookings-body");
+
+  if (!tableBody) return;
+
+  setText(
+    "booking-results-count",
+    `Showing ${bookings.length} of ${allBookings.length} bookings`
+  );
+
+  if (!bookings.length) {
+    tableBody.innerHTML = `
+      <tr>
+        <td colspan="7" class="empty-state">
+          No matching bookings found.
+        </td>
+      </tr>
+    `;
+    return;
+  }
+
+  tableBody.innerHTML = bookings.map(booking => {
+    const arrival = booking.arrivalDate
+      ? new Date(booking.arrivalDate).toLocaleDateString("en-GH")
+      : "N/A";
+
+    const departure = booking.departureDate
+      ? new Date(booking.departureDate).toLocaleDateString("en-GH")
+      : "N/A";
+
+    const status = booking.status || "unknown";
+
+    const statusClass = status === "booked"
+      ? "confirmed"
+      : "pending";
+
+    return `
+      <tr>
+        <td>${escapeHTML(booking.clientName || "N/A")}</td>
+        <td>${escapeHTML(booking.phoneNumber || "N/A")}</td>
+        <td>${escapeHTML(booking.roomBooked || "N/A")}</td>
+        <td>${arrival}</td>
+        <td>${departure}</td>
+        <td>${formatCurrency(booking.amountPaid)}</td>
+        <td>
+          <span class="status ${statusClass}">
+            ${escapeHTML(status)}
+          </span>
+        </td>
+      </tr>
+    `;
+  }).join("");
+}
+
+
+// ========================================
+// BOOKING SEARCH AND FILTER EVENTS
+// ========================================
+
+const bookingSearch = document.getElementById("booking-search");
+const bookingStatusFilter = document.getElementById("booking-status-filter");
+const refreshBookingsBtn = document.getElementById("refresh-bookings-btn");
+
+if (bookingSearch) {
+  bookingSearch.addEventListener("input", filterBookings);
+}
+
+if (bookingStatusFilter) {
+  bookingStatusFilter.addEventListener("change", filterBookings);
+}
+
+if (refreshBookingsBtn) {
+  refreshBookingsBtn.addEventListener("click", async () => {
+    refreshBookingsBtn.disabled = true;
+
+    await loadAllBookings();
+
+    refreshBookingsBtn.disabled = false;
+  });
+}
+
 
 // ========================================
 // SAFE HTML OUTPUT
@@ -337,7 +513,10 @@ async function initializeDashboard() {
   const isAdmin = await loadAdminProfile();
 
   if (isAdmin) {
-    await loadDashboardStats();
+    await Promise.all([
+      loadDashboardStats(),
+      loadAllBookings()
+    ]);
   }
 }
 
