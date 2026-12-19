@@ -4,338 +4,91 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
   <title>Login - ROYAL GEORGE GUESTHOUSE</title>
-
   <link rel="stylesheet" href="index.css">
   <link rel="icon" href="/images/favicon.ico">
-
+  <!-- Toastify CSS -->
   <link
     rel="stylesheet"
     href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css"
   >
-
+  <!-- Font Awesome -->
   <link
     rel="stylesheet"
     href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
-  />
+  >
 </head>
 
 <body>
 
-<div class="main">
+  <div class="main">
 
-  <h1>Staff Login</h1>
+    <h1>Staff Login</h1>
 
-  <form id="login-form">
+    <form id="login-form">
 
-    <label for="email">Email:</label>
-    <input
-      type="email"
-      id="email"
-      placeholder="Enter your email"
-      autocomplete="username"
-      required
-    >
-
-    <label for="password">Password:</label>
-
-    <div class="password-container">
-
+      <label for="email">Email:</label>
       <input
-        type="password"
-        id="password"
-        placeholder="Enter your password"
-        autocomplete="current-password"
+        type="email"
+        id="email"
+        placeholder="Enter your email"
+        autocomplete="username"
         required
       >
 
-      <span
-        class="toggle-password"
-        id="togglePassword"
-        role="button"
-        tabindex="0"
-        aria-label="Show password"
-      >
-        <i class="fa-solid fa-eye"></i>
-      </span>
-
-    </div>
-
-    <button type="submit" id="login-btn">
-      Login
-    </button>
-
-    <div id="loading-spinner"></div>
-
-  </form>
-
-  <p>
-    Forgot password?
-    <a href="/Pages/forgotpassword/forgot_password.html">
-      Click here
-    </a>
-  </p>
-
-  <p>
-    New user?
-    <a href="signup/signup.html">
-      Sign Up
-    </a>
-  </p>
-
-</div>
-
-
-<script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
-
-<script>
-
-// ========================================
-// ELEMENTS
-// ========================================
-
-const loginForm = document.getElementById("login-form");
-
-const spinner = document.getElementById("loading-spinner");
-
-const loginBtn = document.getElementById("login-btn");
-
-const emailInput = document.getElementById("email");
-
-const passwordInput = document.getElementById("password");
-
-const togglePassword = document.getElementById("togglePassword");
-
-
-// ========================================
-// TOAST NOTIFICATIONS
-// ========================================
-
-function showToast(message, background = "red") {
-
-  Toastify({
-
-    text: message,
-
-    duration: 4000,
-
-    gravity: "top",
-
-    position: "right",
-
-    close: true,
-
-    stopOnFocus: true,
-
-    style: {
-      background: background
-    }
-
-  }).showToast();
-
-}
-
-
-// ========================================
-// LOADING STATE
-// ========================================
-
-function setLoading(loading) {
-
-  spinner.style.display = loading ? "block" : "none";
-
-  loginBtn.style.display = loading ? "none" : "block";
-
-  loginBtn.disabled = loading;
-
-}
-
-
-// ========================================
-// LOGIN FORM
-// ========================================
-
-loginForm.addEventListener("submit", async (e) => {
-
-  e.preventDefault();
-
-  const email = emailInput.value.trim().toLowerCase();
-
-  const password = passwordInput.value;
-
-
-  if (!email || !password) {
-
-    showToast("Please enter your email and password.");
-
-    return;
-
-  }
-
-
-  setLoading(true);
-
-
-  try {
-
-    // SEND LOGIN REQUEST
-
-    const response = await fetch(
-      "https://rg-backend-iinternal.onrender.com/api/auth/login",
-      {
-
-        method: "POST",
-
-        headers: {
-          "Content-Type": "application/json"
-        },
-
-        body: JSON.stringify({
-          email,
-          password
-        })
-
-      }
-    );
-
-
-    // READ RESPONSE
-
-    const data = await response.json();
-
-
-    // HANDLE ERRORS
-
-    if (!response.ok) {
-
-      console.error("Login failed:", data);
-
-      throw new Error(
-        data.message ||
-        data.error ||
-        "Login failed. Please check your details."
-      );
-
-    }
-
-
-    // VERIFY RESPONSE
-
-    if (!data.token || !data.user || !data.user._id) {
-
-      throw new Error(
-        "Invalid login response from server. Please contact the administrator."
-      );
-
-    }
-
-
-    // GET ACTUAL ROLE FROM DATABASE RESPONSE
-
-    const userRole = data.user.role;
-
-
-    if (userRole !== "admin" && userRole !== "staff") {
-
-      throw new Error(
-        "Your account does not have a valid access role. Please contact the administrator."
-      );
-
-    }
-
-
-    // SAVE LOGIN INFORMATION
-
-    localStorage.setItem("userToken", data.token);
-
-    localStorage.setItem("userId", data.user._id);
-
-    localStorage.setItem("userRole", userRole);
-
-
-    // SUCCESS NOTIFICATION
-
-    showToast(
-      `Login successful! Welcome back ${data.user.fullName}`,
-      "green"
-    );
-
-
-    // REDIRECT BASED ON USER ROLE
-
-    setTimeout(() => {
-
-      if (userRole === "admin") {
-
-        window.location.href = "./admin/admin.html";
-
-      } else if (userRole === "staff") {
-
-        window.location.href = "./dashboard/dashboard.html";
-
-      }
-
-    }, 1500);
-
-
-  } catch (err) {
-
-    console.error("Login error:", err);
-
-    showToast(
-      err.message || "Network or server error. Please try again."
-    );
-
-    setLoading(false);
-
-  }
-
-});
-
-
-// ========================================
-// PASSWORD SHOW/HIDE
-// ========================================
-
-function togglePasswordVisibility() {
-
-  const isPassword =
-    passwordInput.getAttribute("type") === "password";
-
-  passwordInput.setAttribute(
-    "type",
-    isPassword ? "text" : "password"
-  );
-
-  togglePassword.innerHTML = isPassword
-    ? '<i class="fa-solid fa-eye-slash"></i>'
-    : '<i class="fa-solid fa-eye"></i>';
-
-  togglePassword.setAttribute(
-    "aria-label",
-    isPassword ? "Hide password" : "Show password"
-  );
-
-}
-
-
-togglePassword.addEventListener("click", togglePasswordVisibility);
-
-
-togglePassword.addEventListener("keydown", (e) => {
-
-  if (e.key === "Enter" || e.key === " ") {
-
-    e.preventDefault();
-
-    togglePasswordVisibility();
-
-  }
-
-});
-
-</script>
+      <label for="password">Password:</label>
+
+      <div class="password-container">
+
+        <input
+          type="password"
+          id="password"
+          placeholder="Enter your password"
+          autocomplete="current-password"
+          required
+        >
+
+        <span
+          class="toggle-password"
+          id="togglePassword"
+          role="button"
+          tabindex="0"
+          aria-label="Show password"
+        >
+          <i class="fa-solid fa-eye"></i>
+        </span>
+
+      </div>
+
+      <button type="submit" id="login-btn">
+        Login
+      </button>
+
+      <div id="loading-spinner"></div>
+
+    </form>
+
+    <p>
+      Forgot password?
+      <a href="./Pages/forgotpassword/forgot_password.html">
+        Click here
+      </a>
+    </p>
+
+    <p>
+      New user?
+      <a href="signup/signup.html">
+        Sign Up
+      </a>
+    </p>
+
+  </div>
+
+  <!-- Toastify JS -->
+  <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+
+  <!-- External Login JavaScript -->
+  <script src="login.js"></script>
 
 </body>
 </html>

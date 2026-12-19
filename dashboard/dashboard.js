@@ -701,3 +701,51 @@ function showNotification(message, type = "success") {
 }
 
 
+// ======================================
+// LOAD LOGGED-IN USER PROFILE IMAGE
+// ======================================
+
+async function loadDashboardProfileImage() {
+    const userId = localStorage.getItem("userId");
+    const token = localStorage.getItem("userToken");
+    const userImage = document.getElementById("userImage");
+
+    if (!userImage) {
+        console.warn("Dashboard image element #userImage was not found.");
+        return;
+    }
+
+    if (!userId || !token) {
+        console.warn("User ID or authentication token is missing.");
+        return;
+    }
+
+    try {
+        const response = await fetch(
+            `https://rg-backend-iinternal.onrender.com/api/user/${encodeURIComponent(userId)}`,
+            {
+                method: "GET",
+                headers: {
+                    "Authorization": `Bearer ${token}`
+                }
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error(`Profile request failed: ${response.status}`);
+        }
+
+        const data = await response.json();
+
+        if (data.success && data.user && data.user.profileImage) {
+            userImage.src = data.user.profileImage;
+        }
+
+    } catch (error) {
+        console.error("Failed to load dashboard profile image:", error);
+    }
+}
+
+// Load profile image when dashboard opens
+document.addEventListener("DOMContentLoaded", loadDashboardProfileImage);
+

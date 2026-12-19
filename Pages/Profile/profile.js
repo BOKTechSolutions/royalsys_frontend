@@ -3,6 +3,45 @@ const backendURL = "https://rg-backend-iinternal.onrender.com";
 const userId = localStorage.getItem("userId");
 const token = localStorage.getItem("userToken");
 
+
+
+// ======================================
+// TOASTIFY NOTIFICATIONS
+// ======================================
+
+function showToast(message, type = "success") {
+  const styles = {
+    success: {
+      background: "linear-gradient(to right, #16a34a, #15803d)"
+    },
+    error: {
+      background: "linear-gradient(to right, #dc2626, #b91c1c)"
+    },
+    warning: {
+      background: "linear-gradient(to right, #f59e0b, #d97706)"
+    },
+    info: {
+      background: "linear-gradient(to right, #2563eb, #1d4ed8)"
+    }
+  };
+
+  if (typeof Toastify === "undefined") {
+    console.error("Toastify library has not loaded.");
+    return;
+  }
+
+  Toastify({
+    text: message,
+    duration: 3500,
+    gravity: "top",
+    position: "right",
+    stopOnFocus: true,
+    close: true,
+    style: styles[type] || styles.info
+  }).showToast();
+}
+
+
 // Redirect if not logged in
 if (!userId || !token) {
   window.location.href = "/frontend/index.html";
@@ -53,7 +92,7 @@ if (updateProfileForm) {
     const phone = document.getElementById("phone").value.trim();
 
     if (!fullName || !email) {
-      alert("Please provide your full name and email.");
+      showToast("Please provide your full name and email.", "warning");;
       return;
     }
 
@@ -96,12 +135,12 @@ if (updateProfileForm) {
         document.getElementById("phone").value =
           data.user.phone || phone;
       }
-
-      alert("Profile updated successfully!");
+      
+      showToast("Profile updated successfully!", "success");
 
     } catch (error) {
       console.error("Profile update error:", error);
-      alert(error.message || "Unable to update profile.");
+      showToast(error.message || "Unable to update profile.", "error");
 
     } finally {
       submitButton.disabled = false;
@@ -152,14 +191,14 @@ if (uploadInput && profileImage) {
 
       if (result.success) {
         profileImage.src = result.imageUrl;
-        alert("✅ Profile image updated successfully!");
+        showToast("Profile picture updated successfully!", "success");
       } else {
-        alert("❌ Image upload failed. Please try again.");
+        showToast("Image upload failed. Please try again.", "error");
         console.error("Upload failed:", result.message);
       }
     } catch (error) {
       console.error("Image upload error:", error);
-      alert("An error occurred while uploading your image.");
+      showToast("An error occurred while uploading your image.", "error");
     } finally {
       if (labelEl) labelEl.innerText = originalText;
       uploadInput.disabled = false;
@@ -199,17 +238,17 @@ if (changePasswordForm) {
 
     // basic validation
     if (!currentPassword || !newPassword || !confirmPassword) {
-      alert("Please fill all password fields.");
+      showToast("Please fill all password fields.", "warning");
       return;
     }
 
     if (newPassword !== confirmPassword) {
-      alert("New password and confirm password do not match.");
+      showToast("Your new passwords do not match.", "warning");
       return;
     }
 
     if (newPassword.length < 6) {
-      alert("New password should be at least 6 characters.");
+      showToast("Password must contain at least 6 characters.", "warning");
       return;
     }
 
@@ -237,16 +276,17 @@ if (changePasswordForm) {
       }
 
       if (!res.ok || !data.success) {
-        alert(data.message || "❌ Password change failed.");
+        showToast(data.message || "Password change failed.", "error");
         console.error("Change password failed:", res.status, data);
         return;
       }
 
-      alert("✅ Password changed successfully!");
+
+      showToast("Password changed successfully!", "success");
       changePasswordForm.reset();
     } catch (err) {
       console.error("Change password error:", err);
-      alert("An error occurred while changing password.");
+      showToast("An error occurred while changing your password.", "error");
     }
   });
 } else {
