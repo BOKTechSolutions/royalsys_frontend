@@ -107,6 +107,82 @@ function formatDateForInput(value) {
 
 
 // ========================================
+// DASHBOARD LOADING STATES
+// ========================================
+
+function showOverviewLoading() {
+  const statIds = [
+    "total-bookings",
+    "total-revenue",
+    "pending-bookings",
+    "total-staff"
+  ];
+
+  statIds.forEach(id => {
+    const element = document.getElementById(id);
+    if (!element) return;
+
+    const card = element.closest(".stat-card");
+    if (card) card.classList.add("is-loading");
+
+    element.innerHTML = '<span class="skeleton skeleton-value"></span>';
+
+    const description = card?.querySelector("p");
+    if (description) {
+      description.innerHTML =
+        '<span class="skeleton skeleton-description"></span>';
+    }
+  });
+
+  const recentBody = document.getElementById("recent-bookings-body");
+
+  if (recentBody) {
+    recentBody.innerHTML = Array.from({ length: 4 }, () => `
+      <tr class="skeleton-row">
+        ${Array.from({ length: 6 }, () => `
+          <td>
+            <span class="skeleton skeleton-line"></span>
+          </td>
+        `).join("")}
+      </tr>
+    `).join("");
+  }
+
+  const summaryIds = [
+    "confirmed-bookings",
+    "summary-pending"
+  ];
+
+  summaryIds.forEach(id => setText(id, "--"));
+}
+
+
+function hideOverviewLoading() {
+  document.querySelectorAll(".stat-card.is-loading").forEach(card => {
+    card.classList.remove("is-loading");
+  });
+}
+
+
+function showBookingLoading() {
+  if (!allBookingsBody) return;
+
+  allBookingsBody.innerHTML = `
+    <tr>
+      <td colspan="8">
+        <div class="booking-loading">
+          <span class="loading-spinner"></span>
+          <span>Loading reservations...</span>
+        </div>
+      </td>
+    </tr>
+  `;
+
+  setText("booking-results-count", "Fetching bookings...");
+}
+
+
+// ========================================
 // CURRENT DATE
 // ========================================
 
@@ -258,6 +334,9 @@ async function loadDashboardStats() {
     return;
   }
 
+  // Show loading skeletons
+  showOverviewLoading();
+
   try {
     const response = await fetch(`${backendURL}/api/admin/dashboard`, {
       method: "GET",
@@ -284,7 +363,9 @@ async function loadDashboardStats() {
 
     const stats = data.statistics || {};
 
-    // Main statistics
+    // ========================================
+    // MAIN STATISTICS
+    // ========================================
 
     setText("total-bookings", stats.totalBookings ?? 0);
 
@@ -293,28 +374,31 @@ async function loadDashboardStats() {
       formatCurrency(stats.totalRevenue)
     );
 
-    // This card displays the number of BOOKED reservations.
-    // The HTML ID remains pending-bookings for compatibility.
-
+    // Number of booked reservations
     setText("pending-bookings", stats.bookedBookings ?? 0);
 
     setText("total-staff", stats.totalStaff ?? 0);
 
 
-    // Booking summary
+    // ========================================
+    // BOOKING SUMMARY
+    // ========================================
 
     setText("confirmed-bookings", stats.bookedBookings ?? 0);
 
     setText("summary-pending", stats.availableBookings ?? 0);
 
 
-    // Recent bookings
+    // ========================================
+    // RECENT BOOKINGS
+    // ========================================
 
     displayRecentBookings(data.recentBookings || []);
 
   } catch (error) {
     console.error("Dashboard statistics error:", error);
 
+    // Display fallback values
     setText("total-bookings", "--");
     setText("total-revenue", "--");
     setText("pending-bookings", "--");
@@ -334,7 +418,66 @@ async function loadDashboardStats() {
         </tr>
       `;
     }
+
+  } finally {
+    // Always remove loading skeletons after success or failure
+    hideOverviewLoading();
   }
+}
+
+
+// ========================================
+// DASHBOARD LOADING STATES
+// ========================================
+
+function showOverviewLoading() {
+  const statIds = [
+    "total-bookings",
+    "total-revenue",
+    "pending-bookings",
+    "total-staff"
+  ];
+
+  statIds.forEach(id => {
+    const element = document.getElementById(id);
+    if (!element) return;
+
+    const card = element.closest(".stat-card");
+
+    if (card) {
+      card.classList.add("is-loading");
+    }
+
+    element.innerHTML = `
+      <span class="skeleton skeleton-value"></span>
+    `;
+  });
+
+  // Recent bookings skeleton
+  const recentBody = document.getElementById("recent-bookings-body");
+
+  if (recentBody) {
+    recentBody.innerHTML = Array.from({ length: 4 }, () => `
+      <tr class="skeleton-row">
+        ${Array.from({ length: 6 }, () => `
+          <td>
+            <span class="skeleton skeleton-line"></span>
+          </td>
+        `).join("")}
+      </tr>
+    `).join("");
+  }
+
+  setText("confirmed-bookings", "--");
+  setText("summary-pending", "--");
+}
+
+
+// Remove skeleton loading
+function hideOverviewLoading() {
+  document.querySelectorAll(".stat-card.is-loading").forEach(card => {
+    card.classList.remove("is-loading");
+  });
 }
 
 
@@ -696,63 +839,31 @@ function closeBookingModal() {
 }
 
 
+
 function openBookingModal(booking, mode = "view") {
   closeBookingModal();
 
   const isEditing = mode === "edit";
 
+  // ========================================
+  // BOOKING FIELDS
+  // Payment fields are deliberately excluded.
+  // ========================================
+
   const fields = [
-    {
-      name: "clientName",
-      label: "Guest Name",
-      type: "text"
-    },
-    {
-      name: "phoneNumber",
-      label: "Phone Number",
-      type: "tel"
-    },
-    {
-      name: "roomBooked",
-      label: "Room Booked",
-      type: "text"
-    },
-    {
-      name: "daysOfStay",
-      label: "Days of Stay",
-      type: "number"
-    },
-    {
-      name: "paymentMethod",
-      label: "Payment Method",
-      type: "text"
-    },
-    {
-      name: "amountPaid",
-      label: "Amount Paid (GH₵)",
-      type: "number"
-    },
-    {
-      name: "arrivalDate",
-      label: "Arrival Date",
-      type: "date"
-    },
-    {
-      name: "departureDate",
-      label: "Departure Date",
-      type: "date"
-    },
-    {
-      name: "timeIn",
-      label: "Check-in Time",
-      type: "time"
-    },
-    {
-      name: "timeOfDeparture",
-      label: "Departure Time",
-      type: "time"
-    }
+    { name: "clientName", label: "Guest Name", type: "text" },
+    { name: "phoneNumber", label: "Phone Number", type: "tel" },
+    { name: "roomBooked", label: "Room Booked", type: "text" },
+    { name: "daysOfStay", label: "Days of Stay", type: "number" },
+    { name: "arrivalDate", label: "Arrival Date", type: "date" },
+    { name: "departureDate", label: "Departure Date", type: "date" },
+    { name: "timeIn", label: "Check-in Time", type: "time" },
+    { name: "timeOfDeparture", label: "Departure Time", type: "time" }
   ];
+
+  // ========================================
+  // FORMATTING HELPERS
+  // ========================================
 
   function getFieldValue(name) {
     const value = booking[name];
@@ -763,6 +874,74 @@ function openBookingModal(booking, mode = "view") {
 
     return value ?? "";
   }
+
+  function formatMoney(amount) {
+    return new Intl.NumberFormat("en-GH", {
+      style: "currency",
+      currency: "GHS"
+    }).format(Number(amount) || 0);
+  }
+
+  function formatPaymentDate(date) {
+    if (!date) return "Date unavailable";
+
+    const parsedDate = new Date(date);
+
+    if (Number.isNaN(parsedDate.getTime())) {
+      return "Date unavailable";
+    }
+
+    return new Intl.DateTimeFormat("en-GH", {
+      dateStyle: "medium",
+      timeStyle: "short",
+      timeZone: "Africa/Accra"
+    }).format(parsedDate);
+  }
+
+  const payments = Array.isArray(booking.payments)
+    ? booking.payments
+    : [];
+
+  const totalPaid = Number(booking.amountPaid) || 0;
+
+  // ========================================
+  // PAYMENT HISTORY HTML
+  // ========================================
+
+  const paymentHistoryHTML = payments.length > 0
+    ? payments.map(payment => `
+        <div class="payment-history-item">
+
+          <div class="payment-history-details">
+            <strong>${formatMoney(payment.amount)}</strong>
+
+            <span>
+              ${escapeHTML(payment.paymentMethod || "Unknown method")}
+            </span>
+
+            ${
+              payment.note
+                ? `<small>${escapeHTML(payment.note)}</small>`
+                : ""
+            }
+
+          </div>
+
+          <div class="payment-history-date">
+            ${escapeHTML(formatPaymentDate(payment.paymentDate))}
+          </div>
+
+        </div>
+      `).join("")
+    : `
+        <p class="no-payment-history">
+          No individual payment records are available.
+        </p>
+      `;
+
+  // ========================================
+  // CREATE MODAL
+  // ========================================
 
   const modal = document.createElement("div");
 
@@ -779,7 +958,7 @@ function openBookingModal(booking, mode = "view") {
           <p>
             ${isEditing
               ? "Update reservation information."
-              : "View reservation information."}
+              : "View reservation and payment information."}
           </p>
         </div>
 
@@ -791,7 +970,7 @@ function openBookingModal(booking, mode = "view") {
         </button>
       </div>
 
-      <form id="booking-edit-form">
+      <div id="booking-edit-form">
 
         <div class="booking-form-grid">
 
@@ -843,6 +1022,119 @@ function openBookingModal(booking, mode = "view") {
 
         </div>
 
+        <!-- PAYMENT SUMMARY -->
+
+        <div class="booking-payment-section">
+
+          <h3>Payment Summary</h3>
+
+          <div class="payment-total-card">
+            <span>Total Amount Received</span>
+            <strong>${formatMoney(totalPaid)}</strong>
+          </div>
+
+          <h4>Payment History</h4>
+
+          <div class="payment-history-list">
+            ${paymentHistoryHTML}
+          </div>
+
+          ${
+            totalPaid > 0 && payments.length === 0
+              ? `
+                <p class="legacy-payment-notice">
+                  This booking has an existing amount paid, but its
+                  individual payment dates were not recorded.
+                </p>
+              `
+              : ""
+          }
+
+        </div>
+
+        ${
+          !isEditing
+            ? `
+              <!-- RECORD ADDITIONAL PAYMENT -->
+
+              <div class="booking-payment-section">
+
+                <h3>Record Additional Payment</h3>
+
+                <form id="record-payment-form">
+
+                  <div class="booking-form-grid">
+
+                    <div class="booking-form-group">
+
+                      <label for="payment-amount">
+                        Amount Received (GH₵)
+                      </label>
+
+                      <input
+                        type="number"
+                        id="payment-amount"
+                        name="amount"
+                        min="0.01"
+                        step="0.01"
+                        placeholder="Enter amount"
+                        required
+                      >
+
+                    </div>
+
+                    <div class="booking-form-group">
+
+                      <label for="payment-method">
+                        Payment Method
+                      </label>
+
+                      <select
+                        id="payment-method"
+                        name="paymentMethod"
+                        required>
+
+                        <option value="">Select method</option>
+                        <option value="cash">Cash</option>
+                        <option value="momo">MoMo</option>
+
+                      </select>
+
+                    </div>
+
+                    <div class="booking-form-group">
+
+                      <label for="payment-note">
+                        Payment Note (Optional)
+                      </label>
+
+                      <input
+                        type="text"
+                        id="payment-note"
+                        name="note"
+                        placeholder="e.g. Balance payment"
+                      >
+
+                    </div>
+
+                  </div>
+
+                  <button
+                    type="submit"
+                    class="primary-btn"
+                    id="record-payment-btn">
+
+                    Record Payment
+
+                  </button>
+
+                </form>
+
+              </div>
+            `
+            : ""
+        }
+
         <div class="booking-modal-footer">
 
           <button
@@ -851,32 +1143,37 @@ function openBookingModal(booking, mode = "view") {
             ${isEditing ? "Cancel" : "Close"}
           </button>
 
-          ${isEditing ? `
-            <button
-              type="submit"
-              class="primary-btn"
-              id="save-booking-btn">
-              Save Changes
-            </button>
-          ` : `
-            <button
-              type="button"
-              class="primary-btn modal-edit-btn">
-              Edit Booking
-            </button>
-          `}
+          ${
+            isEditing
+              ? `
+                <button
+                  type="submit"
+                  class="primary-btn"
+                  id="save-booking-btn">
+                  Save Changes
+                </button>
+              `
+              : `
+                <button
+                  type="button"
+                  class="primary-btn modal-edit-btn">
+                  Edit Booking
+                </button>
+              `
+          }
 
         </div>
 
-      </form>
+      </div>
 
     </div>
   `;
 
   document.body.appendChild(modal);
 
-
-  // Close buttons
+  // ========================================
+  // CLOSE BUTTONS
+  // ========================================
 
   modal.querySelector(".modal-close-btn")
     .addEventListener("click", closeBookingModal);
@@ -884,17 +1181,15 @@ function openBookingModal(booking, mode = "view") {
   modal.querySelector(".modal-cancel-btn")
     .addEventListener("click", closeBookingModal);
 
-
-  // Close when clicking outside the modal
-
   modal.addEventListener("click", event => {
     if (event.target === modal) {
       closeBookingModal();
     }
   });
 
-
-  // View mode: switch to edit mode
+  // ========================================
+  // VIEW MODE
+  // ========================================
 
   if (!isEditing) {
     modal.querySelector(".modal-edit-btn")
@@ -902,11 +1197,112 @@ function openBookingModal(booking, mode = "view") {
         openBookingModal(booking, "edit");
       });
 
+    // ========================================
+    // RECORD ADDITIONAL PAYMENT
+    // ========================================
+
+    const paymentForm = modal.querySelector("#record-payment-form");
+
+    paymentForm.addEventListener("submit", async event => {
+      event.preventDefault();
+
+      const paymentButton = document.getElementById(
+        "record-payment-btn"
+      );
+
+      const token = getToken();
+
+      if (!token) {
+        alert("Your session has expired. Please log in again.");
+        window.location.replace("../index.html");
+        return;
+      }
+
+      const formData = new FormData(paymentForm);
+
+      const amount = Number(formData.get("amount"));
+      const paymentMethod = formData.get("paymentMethod");
+      const note = formData.get("note").trim();
+
+      if (!Number.isFinite(amount) || amount <= 0) {
+        alert("Enter a valid payment amount greater than zero.");
+        return;
+      }
+
+      if (!["cash", "momo"].includes(paymentMethod)) {
+        alert("Please select a valid payment method.");
+        return;
+      }
+
+      paymentButton.disabled = true;
+      paymentButton.textContent = "Recording Payment...";
+
+      try {
+        const response = await fetch(
+          `${backendURL}/api/bookings/${encodeURIComponent(booking._id)}/payments`,
+          {
+            method: "POST",
+
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`
+            },
+
+            body: JSON.stringify({
+              amount,
+              paymentMethod,
+              note
+            })
+          }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+          throw new Error(
+            data.message || "Unable to record payment."
+          );
+        }
+
+        alert("Payment recorded successfully!");
+
+        // Refresh booking records and dashboard figures.
+        await Promise.all([
+          loadAllBookings(),
+          loadDashboardStats()
+        ]);
+
+        // Reopen the refreshed booking.
+        const refreshedBooking = allBookings.find(
+          item => String(item._id) === String(booking._id)
+        );
+
+        closeBookingModal();
+
+        if (refreshedBooking) {
+          openBookingModal(refreshedBooking, "view");
+        } else {
+          alert(
+            "Payment was recorded, but the updated booking could not be loaded. Please refresh the page."
+          );
+        }
+
+      } catch (error) {
+        console.error("Record payment error:", error);
+
+        alert(error.message || "Unable to record payment.");
+
+        paymentButton.disabled = false;
+        paymentButton.textContent = "Record Payment";
+      }
+    });
+
     return;
   }
 
-
-  // Edit mode: save booking
+  // ========================================
+  // EDIT MODE: SAVE BOOKING
+  // ========================================
 
   const form = document.getElementById("booking-edit-form");
 
@@ -914,19 +1310,15 @@ function openBookingModal(booking, mode = "view") {
     event.preventDefault();
 
     const saveButton = document.getElementById("save-booking-btn");
-
     const token = getToken();
 
     if (!token) {
       alert("Your session has expired. Please log in again.");
-
       window.location.replace("../index.html");
-
       return;
     }
 
     const formData = new FormData(form);
-
     const updates = Object.fromEntries(formData.entries());
 
     updates.clientName = updates.clientName.trim();
@@ -934,46 +1326,35 @@ function openBookingModal(booking, mode = "view") {
     updates.roomBooked = updates.roomBooked.trim();
 
     updates.daysOfStay = Number(updates.daysOfStay);
-    updates.amountPaid = Number(updates.amountPaid);
-
 
     // Required fields
-
     if (
       !updates.clientName ||
       !updates.phoneNumber ||
       !updates.roomBooked
     ) {
       alert("Please complete the guest name, phone number, and room.");
-
       return;
     }
 
-
-    // Validate numeric fields
-
+    // Validate days of stay
     if (
       !Number.isFinite(updates.daysOfStay) ||
-      updates.daysOfStay < 0 ||
-      !Number.isFinite(updates.amountPaid) ||
-      updates.amountPaid < 0
+      updates.daysOfStay < 0
     ) {
-      alert("Days of stay and amount paid must be valid non-negative numbers.");
-
+      alert("Days of stay must be a valid non-negative number.");
       return;
     }
 
-
     // Validate booking dates
-
-if (
-  updates.arrivalDate &&
-  updates.departureDate &&
-  updates.departureDate < updates.arrivalDate
-) {
-  alert("Departure date cannot be before arrival date.");
-  return;
-}
+    if (
+      updates.arrivalDate &&
+      updates.departureDate &&
+      updates.departureDate < updates.arrivalDate
+    ) {
+      alert("Departure date cannot be before arrival date.");
+      return;
+    }
 
     saveButton.disabled = true;
     saveButton.textContent = "Saving...";
@@ -1001,20 +1382,22 @@ if (
         );
       }
 
-alert("Booking updated successfully!");
+      alert("Booking updated successfully!");
 
-closeBookingModal();
+      closeBookingModal();
 
-// Refresh the booking table and dashboard statistics
-try {
-  await Promise.all([
-    loadAllBookings(),
-    loadDashboardStats()
-  ]);
-} catch (refreshError) {
-  console.error("Dashboard refresh error:", refreshError);
-  alert("Booking was updated, but the dashboard could not refresh. Please refresh the page.");
-}
+      try {
+        await Promise.all([
+          loadAllBookings(),
+          loadDashboardStats()
+        ]);
+      } catch (refreshError) {
+        console.error("Dashboard refresh error:", refreshError);
+
+        alert(
+          "Booking was updated, but the dashboard could not refresh. Please refresh the page."
+        );
+      }
 
     } catch (error) {
       console.error("Update booking error:", error);

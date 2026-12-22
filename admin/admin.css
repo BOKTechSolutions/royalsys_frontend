@@ -1272,3 +1272,123 @@ td {
         justify-content: center;
     }
 }
+
+
+
+/* ========================================
+   DASHBOARD SKELETON LOADING
+======================================== */
+
+/* Skeleton animation */
+
+@keyframes skeletonPulse {
+  0% {
+    background-position: -400px 0;
+  }
+  100% {
+    background-position: 400px 0;
+  }
+}
+
+.skeleton {
+  display: block;
+  background: linear-gradient(
+    90deg,
+    #edf0f5 25%,
+    #f8f9fc 50%,
+    #edf0f5 75%
+  );
+  background-size: 800px 100%;
+  animation: skeletonPulse 1.5s infinite linear;
+  border-radius: 6px;
+}
+
+/* Statistics skeleton */
+
+.stat-card.is-loading h2,
+.stat-card.is-loading p {
+  color: transparent;
+}
+
+.stat-card.is-loading .skeleton-value {
+  height: 30px;
+  width: 85px;
+  margin-bottom: 8px;
+}
+
+.stat-card.is-loading .skeleton-description {
+  height: 12px;
+  width: 125px;
+}
+
+/* Recent bookings skeleton */
+
+.skeleton-row td {
+  padding: 17px 13px;
+}
+
+.skeleton-line {
+  height: 13px;
+  width: 85%;
+  border-radius: 5px;
+}
+
+.skeleton-line.short {
+  width: 55%;
+}
+
+/* Booking management loading */
+
+.booking-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 35px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.loading-spinner {
+  width: 19px;
+  height: 19px;
+  border: 2px solid #e5eaf1;
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: loadingSpin 0.7s linear infinite;
+}
+
+@keyframes loadingSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Error message */
+
+.loading-error {
+  text-align: center;
+  padding: 30px;
+  color: var(--danger);
+  font-size: 13px;
+}
+
+.loading-error button {
+  display: block;
+  margin: 12px auto 0;
+  border: none;
+  background: var(--primary);
+  color: white;
+  padding: 9px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+/* Reduced motion accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton,
+  .loading-spinner {
+    animation: none;
+  }
+}
