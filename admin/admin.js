@@ -19,9 +19,21 @@ const bookingSearch = document.getElementById("booking-search");
 const bookingStatusFilter = document.getElementById("booking-status-filter");
 const refreshBookingsBtn = document.getElementById("refresh-bookings-btn");
 
+
 // Store all bookings retrieved from the backend
+// ========================================
+// BOOKING PAGINATION STATE
+// ========================================
+
 let allBookings = [];
 
+let currentBookingPage = 1;
+const bookingsPerPage = 10;
+
+let totalBookingPages = 1;
+let totalBookingRecords = 0;
+
+let bookingSearchTimer = null;
 
 // ========================================
 // HELPERS
@@ -374,9 +386,10 @@ function displayRecentBookings(bookings) {
 }
 
 
-// ========================================
-// LOAD ALL BOOKINGS
-// ========================================
+
+ // ========================================
+ // LOAD BOOKINGS - SERVER-SIDE PAGINATION
+ // ========================================
 
 async function loadAllBookings() {
   const token = getToken();
@@ -392,8 +405,18 @@ async function loadAllBookings() {
   `;
 
   try {
+    const searchTerm = bookingSearch?.value.trim() || "";
+    const selectedStatus = bookingStatusFilter?.value || "all";
+
+    const params = new URLSearchParams({
+      page: currentBookingPage,
+      limit: bookingsPerPage,
+      search: searchTerm,
+      status: selectedStatus
+    });
+
     const response = await fetch(
-      `${backendURL}/api/admin/bookings`,
+      `${backendURL}/api/admin/bookings?${params.toString()}`,
       {
         method: "GET",
         headers: {
@@ -420,9 +443,19 @@ async function loadAllBookings() {
       ? data.bookings
       : [];
 
-    setText("booking-menu-count", allBookings.length);
+    totalBookingRecords = Number(data.total) || 0;
+    totalBookingPages = Number(data.totalPages) || 0;
 
-    filterBookings();
+    // Keep the current page within the available range
+    if (totalBookingPages > 0 && currentBookingPage > totalBookingPages) {
+      currentBookingPage = totalBookingPages;
+      return loadAllBookings();
+    }
+
+    setText("booking-menu-count", totalBookingRecords);
+
+    displayAllBookings(allBookings);
+    renderBookingPagination();
 
   } catch (error) {
     console.error("Load all bookings error:", error);
@@ -436,47 +469,32 @@ async function loadAllBookings() {
     `;
 
     setText("booking-results-count", "Unable to load bookings");
+
+    const pagination = document.getElementById("booking-pagination");
+
+    if (pagination) pagination.innerHTML = "";
   }
 }
 
 
-// ========================================
-// FILTER BOOKINGS
-// ========================================
+ // ========================================
+ // SEARCH AND FILTER BOOKINGS
+ // ========================================
 
 function filterBookings() {
-  const searchTerm =
-    bookingSearch?.value.trim().toLowerCase() || "";
+  clearTimeout(bookingSearchTimer);
 
-  const selectedStatus =
-    bookingStatusFilter?.value || "all";
+  currentBookingPage = 1;
 
-  const filteredBookings = allBookings.filter(booking => {
-    const guestName = String(booking.clientName || "").toLowerCase();
-
-    const phone = String(booking.phoneNumber || "").toLowerCase();
-
-    const bookingId = String(booking._id || "").toLowerCase();
-
-    const matchesSearch =
-      guestName.includes(searchTerm) ||
-      phone.includes(searchTerm) ||
-      bookingId.includes(searchTerm);
-
-    const matchesStatus =
-      selectedStatus === "all" ||
-      booking.status === selectedStatus;
-
-    return matchesSearch && matchesStatus;
-  });
-
-  displayAllBookings(filteredBookings);
+  bookingSearchTimer = setTimeout(() => {
+    loadAllBookings();
+  }, 400);
 }
 
 
-// ========================================
-// DISPLAY ALL BOOKINGS
-// ========================================
+ // ========================================
+ // DISPLAY CURRENT PAGE BOOKINGS
+ // ========================================
 
 function displayAllBookings(bookings) {
   if (!allBookingsBody) return;
@@ -541,11 +559,132 @@ function displayAllBookings(bookings) {
     `;
   }).join("");
 
+  const start = (currentBookingPage - 1) * bookingsPerPage + 1;
+  const end = Math.min(
+    currentBookingPage * bookingsPerPage,
+    totalBookingRecords
+  );
+
   setText(
     "booking-results-count",
-    `${bookings.length} bookings found`
+    `Showing ${start}–${end} of ${totalBookingRecords} bookings`
   );
 }
+
+
+ // ========================================
+ // BOOKING PAGINATION CONTROLS
+ // ========================================
+
+function renderBookingPagination() {
+  let pagination = document.getElementById("booking-pagination");
+
+  if (!pagination) return;
+
+  if (totalBookingPages <= 1) {
+    pagination.innerHTML = "";
+    return;
+  }
+
+  let pageButtons = "";
+
+  const startPage = Math.max(1, currentBookingPage - 2);
+  const endPage = Math.min(
+    totalBookingPages,
+    currentBookingPage + 2
+  );
+
+  for (let page = startPage; page <= endPage; page++) {
+    pageButtons += `
+      <button
+        type="button"
+        class="pagination-number ${page === currentBookingPage ? "active" : ""}"
+        data-page="${page}"
+        ${page === currentBookingPage ? 'aria-current="page"' : ""}>
+        ${page}
+      </button>
+    `;
+  }
+
+  pagination.innerHTML = `
+    <div class="pagination-info">
+      Page ${currentBookingPage} of ${totalBookingPages}
+    </div>
+
+    <div class="pagination-controls">
+
+      <button
+        type="button"
+        class="pagination-prev"
+        data-page="${currentBookingPage - 1}"
+        ${currentBookingPage === 1 ? "disabled" : ""}>
+        <i class="fas fa-chevron-left"></i>
+        Previous
+      </button>
+
+      ${currentBookingPage > 3 ? `
+        <button
+          type="button"
+          class="pagination-number"
+          data-page="1">
+          1
+        </button>
+        ${currentBookingPage > 4 ? "<span>...</span>" : ""}
+      ` : ""}
+
+      ${pageButtons}
+
+      ${currentBookingPage < totalBookingPages - 2 ? `
+        ${currentBookingPage < totalBookingPages - 3 ? "<span>...</span>" : ""}
+        <button
+          type="button"
+          class="pagination-number"
+          data-page="${totalBookingPages}">
+          ${totalBookingPages}
+        </button>
+      ` : ""}
+
+      <button
+        type="button"
+        class="pagination-next"
+        data-page="${currentBookingPage + 1}"
+        ${currentBookingPage === totalBookingPages ? "disabled" : ""}>
+        Next
+        <i class="fas fa-chevron-right"></i>
+      </button>
+
+    </div>
+  `;
+}
+
+
+// ========================================
+// PAGINATION BUTTON EVENTS
+// ========================================
+
+document.addEventListener("click", event => {
+  const button = event.target.closest(
+    "#booking-pagination button[data-page]"
+  );
+
+  if (!button || button.disabled) return;
+
+  const nextPage = Number(button.dataset.page);
+
+  if (
+    !Number.isInteger(nextPage) ||
+    nextPage < 1 ||
+    nextPage > totalBookingPages ||
+    nextPage === currentBookingPage
+  ) {
+    return;
+  }
+
+  currentBookingPage = nextPage;
+
+  loadAllBookings();
+});
+
 
 
 // ========================================
@@ -827,16 +966,14 @@ function openBookingModal(booking, mode = "view") {
 
     // Validate booking dates
 
-    if (
-      updates.arrivalDate &&
-      updates.departureDate &&
-      new Date(updates.departureDate) < new Date(updates.arrivalDate)
-    ) {
-      alert("Departure date cannot be before arrival date.");
-
-      return;
-    }
-
+if (
+  updates.arrivalDate &&
+  updates.departureDate &&
+  updates.departureDate < updates.arrivalDate
+) {
+  alert("Departure date cannot be before arrival date.");
+  return;
+}
 
     saveButton.disabled = true;
     saveButton.textContent = "Saving...";
@@ -864,16 +1001,20 @@ function openBookingModal(booking, mode = "view") {
         );
       }
 
-      alert("Booking updated successfully!");
+alert("Booking updated successfully!");
 
-      closeBookingModal();
+closeBookingModal();
 
-      // Reload both the booking table and dashboard statistics
-
-      await Promise.all([
-        loadAllBookings(),
-        loadDashboardStats()
-      ]);
+// Refresh the booking table and dashboard statistics
+try {
+  await Promise.all([
+    loadAllBookings(),
+    loadDashboardStats()
+  ]);
+} catch (refreshError) {
+  console.error("Dashboard refresh error:", refreshError);
+  alert("Booking was updated, but the dashboard could not refresh. Please refresh the page.");
+}
 
     } catch (error) {
       console.error("Update booking error:", error);
@@ -891,38 +1032,37 @@ function openBookingModal(booking, mode = "view") {
 // BOOKING ACTION BUTTON EVENTS
 // ========================================
 
-if (allBookingsBody) {
-  allBookingsBody.addEventListener("click", event => {
-    const viewButton = event.target.closest(".view-booking-btn");
+document.addEventListener("click", event => {
 
-    const editButton = event.target.closest(".edit-booking-btn");
+  const viewButton = event.target.closest(".view-booking-btn");
+  const editButton = event.target.closest(".edit-booking-btn");
 
-    if (!viewButton && !editButton) return;
+  if (!viewButton && !editButton) return;
 
-    const clickedButton = viewButton || editButton;
+  const clickedButton = viewButton || editButton;
+  const bookingId = clickedButton.dataset.id;
 
-    const bookingId = clickedButton.dataset.id;
+  console.log("Clicked booking ID:", bookingId);
 
-    const booking = allBookings.find(
-      item => String(item._id) === String(bookingId)
-    );
+  const booking = allBookings.find(
+    item => String(item._id) === String(bookingId)
+  );
 
-    if (!booking) {
-      alert("Booking could not be found. Please refresh the table.");
+  if (!booking) {
+    console.error("Booking not found:", bookingId);
+    alert("Booking could not be found. Please refresh the table.");
+    return;
+  }
 
-      return;
-    }
+  if (viewButton) {
+    openBookingModal(booking, "view");
+  }
 
-    if (viewButton) {
-      openBookingModal(booking, "view");
-    }
+  if (editButton) {
+    openBookingModal(booking, "edit");
+  }
 
-    if (editButton) {
-      openBookingModal(booking, "edit");
-    }
-  });
-}
-
+});
 
 // ========================================
 // BOOKING SEARCH AND FILTER EVENTS

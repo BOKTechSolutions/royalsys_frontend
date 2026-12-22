@@ -989,3 +989,286 @@ td {
     z-index: 999;
   }
 }
+
+
+
+
+/* =====================================
+   BOOKING TABLE ACTION BUTTONS
+===================================== */
+
+.booking-management .view-booking-btn,
+.booking-management .edit-booking-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 8px 12px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    border: 1px solid transparent;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.booking-management .view-booking-btn {
+    background: #edf3fa;
+    color: #193e69;
+    border-color: #d7e3f1;
+}
+
+.booking-management .view-booking-btn:hover {
+    background: #193e69;
+    color: #ffffff;
+}
+
+.booking-management .edit-booking-btn {
+    background: #fff6e8;
+    color: #9a6b20;
+    border-color: #f0dfbd;
+}
+
+.booking-management .edit-booking-btn:hover {
+    background: #d5ad63;
+    color: #102b4e;
+}
+
+.booking-management td:last-child {
+    white-space: nowrap;
+}
+
+.booking-management td:last-child button {
+    margin-right: 5px;
+}
+
+
+
+/* ==============================
+   BOOKING VIEW / EDIT MODAL
+================================ */
+
+.booking-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    background: rgba(15, 23, 42, 0.65);
+    backdrop-filter: blur(4px);
+    overflow-y: auto;
+}
+
+.booking-modal-content {
+    width: 100%;
+    max-width: 750px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 30px;
+    box-shadow: 0 15px 45px rgba(0, 0, 0, 0.2);
+    animation: modalSlideIn 0.25s ease;
+}
+
+.booking-modal-content h2 {
+    margin: 0 0 8px;
+    color: #17345f;
+    font-size: 24px;
+}
+
+.booking-modal-content p {
+    color: #64748b;
+    margin-bottom: 22px;
+}
+
+.booking-modal-content .form-group {
+    margin-bottom: 16px;
+}
+
+.booking-modal-content label {
+    display: block;
+    margin-bottom: 7px;
+    font-weight: 600;
+    color: #334155;
+}
+
+.booking-modal-content input,
+.booking-modal-content select {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #dbe2ea;
+    border-radius: 8px;
+    font-size: 14px;
+    background: #ffffff;
+    color: #334155;
+    outline: none;
+    box-sizing: border-box;
+}
+
+.booking-modal-content input:focus,
+.booking-modal-content select:focus {
+    border-color: #41679c;
+    box-shadow: 0 0 0 3px rgba(65, 103, 156, 0.12);
+}
+
+.booking-modal-content input:disabled,
+.booking-modal-content select:disabled {
+    background: #f1f5f9;
+    color: #475569;
+    cursor: not-allowed;
+}
+
+.booking-modal-content .modal-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+}
+
+.booking-modal-content .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+.booking-modal-content button {
+    border: none;
+    border-radius: 8px;
+    padding: 11px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.booking-modal-content .primary-btn {
+    background: #17345f;
+    color: #ffffff;
+}
+
+.booking-modal-content .primary-btn:hover {
+    background: #41679c;
+}
+
+.booking-modal-content .secondary-btn {
+    background: #e2e8f0;
+    color: #334155;
+}
+
+.booking-modal-content .secondary-btn:hover {
+    background: #cbd5e1;
+}
+
+@keyframes modalSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (max-width: 600px) {
+    .booking-modal {
+        padding: 10px;
+        align-items: flex-start;
+    }
+
+    .booking-modal-content {
+        padding: 20px;
+        margin-top: 20px;
+    }
+
+    .booking-modal-content .modal-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .booking-modal-content .modal-actions {
+        flex-direction: column;
+    }
+
+    .booking-modal-content .modal-actions button {
+        width: 100%;
+    }
+}
+
+
+
+/* ========================================
+   BOOKING PAGINATION
+======================================== */
+
+.booking-pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    padding: 20px 0;
+    margin-top: 10px;
+}
+
+.pagination-info {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.pagination-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.pagination-controls button {
+    min-width: 36px;
+    height: 36px;
+    padding: 0 10px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--white);
+    color: var(--text);
+    font-size: 13px;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.pagination-controls button:hover:not(:disabled) {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+}
+
+.pagination-controls button.active {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+}
+
+.pagination-controls button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.pagination-controls span {
+    color: var(--muted);
+    padding: 0 3px;
+}
+
+@media (max-width: 600px) {
+    .booking-pagination {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .pagination-controls {
+        width: 100%;
+        justify-content: center;
+    }
+}
