@@ -201,132 +201,152 @@
       </div>
 
 
-      <!-- STATISTICS -->
 
-      <div class="stats-grid">
+<!-- DAILY STATISTICS -->
 
-        <div class="stat-card">
-          <div class="stat-top">
-            <div class="stat-icon blue">
-              <i class="fa-solid fa-calendar-check"></i>
-            </div>
-            <span class="stat-label">Bookings</span>
-          </div>
+<div class="stats-grid">
 
-          <h2 id="total-bookings">--</h2>
-          <p>Total bookings</p>
-        </div>
+  <div class="stat-card">
+    <div class="stat-top">
+      <div class="stat-icon blue">
+        <i class="fa-solid fa-calendar-check"></i>
+      </div>
+      <span class="stat-label">Today's Bookings</span>
+    </div>
 
-
-        <div class="stat-card">
-          <div class="stat-top">
-            <div class="stat-icon green">
-              <i class="fa-solid fa-money-bill-wave"></i>
-            </div>
-            <span class="stat-label">Revenue</span>
-          </div>
-
-          <h2 id="total-revenue">GH₵ --</h2>
-          <p>Total recorded revenue</p>
-        </div>
+    <h2 id="total-bookings">--</h2>
+    <p>Reservations created today</p>
+  </div>
 
 
-        <div class="stat-card">
-          <div class="stat-top">
-            <div class="stat-icon orange">
-              <i class="fa-solid fa-clock"></i>
-            </div>
-            <span class="stat-label">Booked</span>
-          </div>
+  <div class="stat-card">
+    <div class="stat-top">
+      <div class="stat-icon green">
+        <i class="fa-solid fa-money-bill-wave"></i>
+      </div>
+      <span class="stat-label">Today's Revenue</span>
+    </div>
 
-          <h2 id="pending-bookings">--</h2>
-          <p>Awaiting confirmation</p>
-        </div>
+    <h2 id="total-revenue">GH₵ --</h2>
+    <p>Payments received today</p>
+  </div>
 
 
-        <div class="stat-card">
-          <div class="stat-top">
-            <div class="stat-icon purple">
-              <i class="fa-solid fa-users"></i>
-            </div>
-            <span class="stat-label">Staff</span>
-          </div>
+  <div class="stat-card">
+    <div class="stat-top">
+      <div class="stat-icon orange">
+        <i class="fa-solid fa-bed"></i>
+      </div>
+      <span class="stat-label">Booked Today</span>
+    </div>
 
-          <h2 id="total-staff">--</h2>
-          <p>Registered staff members</p>
-        </div>
+    <h2 id="pending-bookings">--</h2>
+    <p>Reservations marked as booked today</p>
+  </div>
 
+
+  <div class="stat-card">
+    <div class="stat-top">
+      <div class="stat-icon purple">
+        <i class="fa-solid fa-users"></i>
+      </div>
+      <span class="stat-label">Total Staff</span>
+    </div>
+
+    <h2 id="total-staff">--</h2>
+    <p>Registered staff members</p>
+  </div>
+
+
+<!-- TODAY'S CHECK-INS -->
+
+<div class="stat-card">
+  <div class="stat-top">
+    <div class="stat-icon blue">
+      <i class="fa-solid fa-right-to-bracket"></i>
+    </div>
+    <span class="stat-label">Today's Check-ins</span>
+  </div>
+
+  <h2 id="total-check-ins">--</h2>
+  <p>Guests scheduled to arrive today</p>
+</div>
+
+
+<!-- TODAY'S CHECK-OUTS -->
+
+<div class="stat-card">
+  <div class="stat-top">
+    <div class="stat-icon purple">
+      <i class="fa-solid fa-right-from-bracket"></i>
+    </div>
+    <span class="stat-label">Today's Check-outs</span>
+  </div>
+
+  <h2 id="total-check-outs">--</h2>
+  <p>Guests scheduled to depart today</p>
+</div>
+
+
+</div>
+
+
+<!-- ANALYTICS -->
+
+<div class="analytics-grid">
+
+  <!-- REVENUE OVERVIEW -->
+
+  <div class="dashboard-card revenue-card">
+
+    <div class="card-header">
+      <div>
+        <h3>Daily Revenue Overview</h3>
+        <p>Payments received today</p>
       </div>
 
+      <span class="period-label">Today</span>
+    </div>
 
-      <!-- ANALYTICS -->
+    <div class="chart-placeholder">
+      <i class="fa-solid fa-chart-line"></i>
+      <p>Daily revenue analytics will appear here.</p>
+      <span>Revenue charts will be connected to your payment records.</span>
+    </div>
 
-      <div class="analytics-grid">
-
-        <div class="dashboard-card revenue-card">
-
-          <div class="card-header">
-            <div>
-              <h3>Revenue Overview</h3>
-              <p>Revenue performance</p>
-            </div>
-
-            <span class="period-label">Overview</span>
-          </div>
-
-          <div class="chart-placeholder">
-            <i class="fa-solid fa-chart-line"></i>
-            <p>Revenue analytics will appear here.</p>
-            <span>Connect your financial records to display actual data.</span>
-          </div>
-
-        </div>
+  </div>
 
 
-        <div class="dashboard-card booking-summary">
+  <!-- TODAY'S BOOKING SUMMARY -->
 
-          <div class="card-header">
-            <div>
-              <h3>Booking Summary</h3>
-              <p>Current booking status</p>
-            </div>
-          </div>
+  <div class="dashboard-card booking-summary">
 
-          <div class="booking-stat">
-            <div>
-              <span class="status-dot confirmed"></span>
-              Confirmed
-            </div>
-            <strong id="confirmed-bookings">--</strong>
-          </div>
-
-          <div class="booking-stat">
-            <div>
-              <span class="status-dot pending"></span>
-              Pending
-            </div>
-            <strong id="summary-pending">--</strong>
-          </div>
-
-          <div class="booking-stat">
-            <div>
-              <span class="status-dot cancelled"></span>
-              Cancelled
-            </div>
-            <strong id="cancelled-bookings">--</strong>
-          </div>
-
-          <div class="booking-stat">
-            <div>
-              <span class="status-dot completed"></span>
-              Completed
-            </div>
-            <strong id="completed-bookings">--</strong>
-          </div>
-
-        </div>
-
+    <div class="card-header">
+      <div>
+        <h3>Today's Reservation Summary</h3>
+        <p>Reservations created today</p>
       </div>
+    </div>
+
+    <div class="booking-stat">
+      <div>
+        <span class="status-dot confirmed"></span>
+        Booked Reservations
+      </div>
+      <strong id="confirmed-bookings">--</strong>
+    </div>
+
+    <div class="booking-stat">
+      <div>
+        <span class="status-dot pending"></span>
+        Available Reservations
+      </div>
+      <strong id="summary-pending">--</strong>
+    </div>
+
+  </div>
+
+</div>
 
 
       <!-- RECENT BOOKINGS -->
@@ -377,6 +397,34 @@
         </div>
 
       </div>
+
+
+
+<!-- DAILY ACTIVITY -->
+
+<div class="dashboard-card daily-activity" id="daily-activity">
+
+  <div class="card-header">
+
+    <div>
+      <h3>Daily Activity</h3>
+      <p>Recent activities performed by your team today</p>
+    </div>
+
+    <span class="period-label">Today</span>
+
+  </div>
+
+  <div class="activity-list" id="daily-activity-list">
+
+    <div class="activity-loading">
+      <i class="fa-solid fa-spinner fa-spin"></i>
+      <p>Loading daily activities...</p>
+    </div>
+
+  </div>
+
+</div>
 
 
       <!-- QUICK MANAGEMENT -->
