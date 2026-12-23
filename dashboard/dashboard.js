@@ -426,40 +426,40 @@ async function sendFormData(form, data, endpoint, successMsg) {
   }
   
 
-  // Food Form Submission
-  if (section === "food") {
-    const foodForm = document.getElementById("foodForm");
-  
-    if (foodForm) {
-      foodForm.addEventListener("submit", async (event) => {
-        event.preventDefault();
-  
-        const submitButton = foodForm.querySelector('button[type="submit"]');
-        submitButton.disabled = true;
-        submitButton.textContent = "Saving...";
-  
-        try {
-          const foodData = {
-            name: document.getElementById("foodItem").value.trim(),
-            price: parseFloat(document.getElementById("foodPrice").value.trim()),
-            quantity: parseInt(
-              document.getElementById("foodQuantity").value.trim()
-            ),
-          };
-  
-          await sendFormData(
-            foodForm,
-            foodData,
-            "foods",
-            "Food saved successfully!"
-          );
-        } finally {
-          submitButton.disabled = false;
-          submitButton.textContent = "Save Food";
-        }
-      });
-    }
+
+if (section === "food") {
+  const foodForm = document.getElementById("foodForm");
+
+  if (foodForm) {
+    foodForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const submitButton = foodForm.querySelector('button[type="submit"]');
+
+      submitButton.disabled = true;
+      submitButton.textContent = "Recording Sale...";
+
+      try {
+        const foodData = {
+          name: document.getElementById("foodItem").value.trim(),
+          price: parseFloat(document.getElementById("foodPrice").value),
+          quantity: parseInt(document.getElementById("foodQuantity").value, 10)
+        };
+
+        await sendFormData(
+          foodForm,
+          foodData,
+          "food-sales",
+          "Food purchase recorded successfully!"
+        );
+
+      } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = "Save Food";
+      }
+    });
   }
+}
   
 
   // Drink Form Submission

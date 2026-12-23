@@ -89,12 +89,19 @@
         <span>Reports & Analytics</span>
       </a>
 
-      <p class="menu-label">SYSTEM</p>
 
-      <a href="#settings" class="menu-item">
-        <i class="fa-solid fa-gear"></i>
-        <span>Settings</span>
-      </a>
+<p class="menu-label">SYSTEM</p>
+
+<a href="#activity-history" class="menu-item">
+  <i class="fa-solid fa-clock-rotate-left"></i>
+  <span>Activity History</span>
+</a>
+
+<a href="#settings" class="menu-item">
+  <i class="fa-solid fa-gear"></i>
+  <span>Settings</span>
+</a>
+
 
     </nav>
 
@@ -184,7 +191,7 @@
          OVERVIEW SECTION
     ====================================== -->
 
-    <section class="dashboard-content" id="overview">
+    <section class="dashboard-content page-section active" id="overview">
 
       <div class="welcome-section">
 
@@ -286,6 +293,7 @@
   <h2 id="total-check-outs">--</h2>
   <p>Guests scheduled to depart today</p>
 </div>
+
 
 
 </div>
@@ -463,13 +471,292 @@
         </div>
 
       </div>
+  </section>
+
+
+
+   <!-- =====================================
+         ACTIVITY HISTORY SECTION
+    ====================================== -->
+
+
+<section class="management-section activity-history-section page-section" id="activity-history">
+
+  <div class="section-heading">
+    <div>
+      <h2>Activity History</h2>
+      <p>Monitor activities performed by your staff and administrators.</p>
+    </div>
+
+    <button class="primary-btn" id="refresh-activity-history" type="button">
+      <i class="fa-solid fa-rotate"></i>
+      Refresh Activities
+    </button>
+  </div>
+
+  <!-- ACTIVITY FILTERS -->
+
+  <div class="dashboard-card activity-history-tools">
+
+    <div class="activity-search-box">
+      <i class="fa-solid fa-search"></i>
+      <input
+        type="search"
+        id="activity-search"
+        placeholder="Search activities or guest names..."
+        autocomplete="off"
+      >
+    </div>
+
+    <div class="activity-filter-grid">
+
+      <div class="activity-filter">
+        <label for="activity-date-from">From</label>
+        <input type="date" id="activity-date-from">
+      </div>
+
+      <div class="activity-filter">
+        <label for="activity-date-to">To</label>
+        <input type="date" id="activity-date-to">
+      </div>
+
+      <div class="activity-filter">
+        <label for="activity-type-filter">Activity Type</label>
+        <select id="activity-type-filter">
+          <option value="all">All Activities</option>
+          <option value="booking_created">New Bookings</option>
+          <option value="payment_received">Payments</option>
+          <option value="booking_updated">Booking Updates</option>
+        </select>
+      </div>
+
+      <div class="activity-filter">
+        <label for="activity-staff-filter">Staff Member</label>
+        <select id="activity-staff-filter">
+          <option value="all">All Staff</option>
+        </select>
+      </div>
+
+    </div>
+
+    <div class="activity-filter-actions">
+      <button type="button" id="apply-activity-filters" class="primary-btn">
+        <i class="fa-solid fa-filter"></i>
+        Apply Filters
+      </button>
+
+      <button type="button" id="clear-activity-filters" class="secondary-btn">
+        Clear Filters
+      </button>
+    </div>
+
+  </div>
+
+  <!-- ACTIVITY RECORDS -->
+
+  <div class="dashboard-card activity-history-card">
+
+    <div class="card-header">
+      <div>
+        <h3>All Recorded Activities</h3>
+        <p id="activity-history-count">Loading activity records...</p>
+      </div>
+    </div>
+
+    <div class="activity-list" id="activity-history-list">
+      <div class="activity-loading">
+        <i class="fa-solid fa-spinner fa-spin"></i>
+        <p>Loading activity history...</p>
+      </div>
+    </div>
+
+    <div id="activity-history-pagination" class="booking-pagination"></div>
+
+  </div>
+
+</section>
+
+
+
+<!-- =====================================
+     FOOD MANAGEMENT SECTION
+====================================== -->
+
+<section class="management-section food-management-section page-section" id="food">
+
+  <div class="section-heading">
+    <div>
+      <h2>Food Management</h2>
+      <p>Monitor food sales, revenue and inventory.</p>
+    </div>
+
+    <button class="primary-btn" id="refresh-food-btn" type="button">
+      <i class="fa-solid fa-rotate"></i>
+      Refresh Food Data
+    </button>
+  </div>
+
+  <!-- FOOD SALES STATISTICS -->
+
+  <div class="stats-grid food-stats-grid">
+
+    <div class="stat-card">
+      <div class="stat-top">
+        <div class="stat-icon green">
+          <i class="fa-solid fa-money-bill-wave"></i>
+        </div>
+        <span class="stat-label">Total Food Revenue</span>
+      </div>
+
+      <h2 id="food-total-revenue">GH₵ 0.00</h2>
+      <p>Revenue from paid food purchases</p>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-top">
+        <div class="stat-icon orange">
+          <i class="fa-solid fa-utensils"></i>
+        </div>
+        <span class="stat-label">Food Items Sold</span>
+      </div>
+
+      <h2 id="food-items-sold">0</h2>
+      <p>Total portions sold</p>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-top">
+        <div class="stat-icon blue">
+          <i class="fa-solid fa-receipt"></i>
+        </div>
+        <span class="stat-label">Transactions</span>
+      </div>
+
+      <h2 id="food-transactions">0</h2>
+      <p>Total food purchases recorded</p>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-top">
+        <div class="stat-icon purple">
+          <i class="fa-solid fa-star"></i>
+        </div>
+        <span class="stat-label">Best-Selling Food</span>
+      </div>
+
+      <h2 id="best-selling-food">--</h2>
+      <p id="best-selling-food-quantity">No sales recorded yet</p>
+    </div>
+
+  </div>
+
+
+  <!-- FOOD SALES HISTORY -->
+
+  <div class="dashboard-card food-sales-card">
+
+<div class="card-header food-sales-header">
+  <div>
+    <h3>Food Sales History</h3>
+    <p>All food purchases recorded by your staff.</p>
+  </div>
+
+  <div class="food-date-filters">
+    <select id="food-date-filter">
+      <option value="all">All History</option>
+      <option value="today">Today</option>
+      <option value="week">This Week</option>
+      <option value="month">This Month</option>
+      <option value="year">This Year</option>
+      <option value="custom">Custom Date Range</option>
+    </select>
+
+    <div id="food-custom-date-range" hidden>
+      <input type="date" id="food-date-from">
+      <input type="date" id="food-date-to">
+    </div>
+
+    <button type="button" class="primary-btn" id="apply-food-date-filter">
+      Apply Filter
+    </button>
+  </div>
+</div>
+
+    <div class="table-wrapper">
+
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Food Item</th>
+            <th>Quantity</th>
+            <th>Unit Price</th>
+            <th>Total Amount</th>
+            <th>Recorded By</th>
+            <th>Payment Status</th>
+          </tr>
+        </thead>
+
+        <tbody id="food-sales-body">
+          <tr>
+            <td colspan="7" class="empty-state">
+              Food sales will appear here.
+            </td>
+          </tr>
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </div>
+
+
+  <!-- FOOD INVENTORY -->
+
+  <div class="dashboard-card food-inventory-card">
+
+    <div class="card-header">
+      <div>
+        <h3>Food Inventory</h3>
+        <p>View registered food items and their prices.</p>
+      </div>
+    </div>
+
+    <div class="table-wrapper">
+
+      <table>
+        <thead>
+          <tr>
+            <th>Food Item</th>
+            <th>Price</th>
+            <th>Available Quantity</th>
+            <th>Quantity Sold</th>
+            <th>Total Revenue</th>
+          </tr>
+        </thead>
+
+        <tbody id="food-inventory-body">
+          <tr>
+            <td colspan="5" class="empty-state">
+              Food inventory will appear here.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+    </div>
+
+  </div>
+
+</section>
 
 
       <!-- =====================================
            BOOKING MANAGEMENT
       ====================================== -->
 
-      <section class="booking-management" id="booking-management">
+      <section class="booking-management page-section" id="booking-management">
 
         <div class="section-heading">
 
@@ -557,22 +844,42 @@
           </div>
 
         </div>
-
-      </section>
-<!-- BOOKING PAGINATION -->
+        <!-- BOOKING PAGINATION -->
 <div id="booking-pagination" class="booking-pagination"></div>
+      </section>
+
       <!-- FOOTER -->
 
-      <footer class="dashboard-footer">
+<footer class="dashboard-footer">
+  <div class="footer-left">
+    <p>
+      © <span id="current-year"></span>
+      <strong>Royal George Guesthouse.</strong>
+      All rights reserved.
+    </p>
+    <span class="footer-tagline">Hotel Management System</span>
+  </div>
 
-        <p>
-          © <span id="current-year"></span>
-          Royal George Guesthouse. All rights reserved.
-        </p>
+  <div class="footer-right">
+    <span class="footer-panel">
+      <i class="fa-solid fa-shield-halved"></i>
+      Administration Panel
+    </span>
 
-        <span>Administration Panel</span>
+    <span class="footer-divider"></span>
 
-      </footer>
+    <p class="developer-credit">
+      Developed with <i class="fa-solid fa-heart"></i> by
+      <a href="https://boktechgh.netlify.app/"
+         target="_blank"
+         rel="noopener noreferrer">
+        BOKEDGE TECH SOLUTIONS
+        <i class="fa-solid fa-arrow-up-right-from-square external-icon"></i>
+      </a>
+    </p>
+  </div>
+</footer>
+
 
     </section>
 
