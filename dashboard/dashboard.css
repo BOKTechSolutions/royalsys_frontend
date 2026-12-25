@@ -157,12 +157,22 @@ nav h2,
 .sidebar {
     width: 240px;
     min-width: 240px;
+
+    position: fixed;
+    top: 100px;
+    left: 0;
+
+    height: calc(100vh - 100px);
+    overflow-y: auto;
+
     background: #102b49;
     color: white;
     padding: 25px 15px;
-    min-height: 100%;
+
     text-align: left;
     box-shadow: 3px 0 12px rgba(0, 0, 0, 0.06);
+
+    z-index: 1000;
 }
 
 .sidebar h2 {
@@ -201,14 +211,16 @@ nav h2,
 /* =========================================
    MAIN CONTENT
 ========================================= */
-
 .content {
     flex: 1;
     min-width: 0;
+    margin-left: 240px;
+    width: calc(100% - 240px);
     padding: 30px;
     background: #f4f6fa;
     text-align: left;
 }
+
 
 .content h3,
 h3 {
@@ -374,40 +386,55 @@ form button:hover {
 }
 
 
+
 /* =========================================
-   BOOKING HISTORY
+   ROYAL GEORGE - BOOKING HISTORY
 ========================================= */
 
+/* Search Form */
 #historyForm {
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
     align-items: center;
-    gap: 10px;
-    margin: 20px auto;
-    padding: 20px;
-    max-width: 450px;
-    background: white;
-    border-radius: 10px;
-    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+    gap: 12px;
+    max-width: 650px;
+    margin: 25px 0 30px;
+    padding: 0;
+    background: transparent;
+    border: none;
+    box-shadow: none;
 }
 
 #historyForm label {
-    font-size: 15px;
-    font-weight: 600;
-    margin-bottom: 5px;
+    display: none;
 }
 
 #historyForm input {
+    flex: 1;
     width: 100%;
-    max-width: 300px;
-    padding: 11px;
+    max-width: none;
+    padding: 13px 16px;
+    border: 1px solid #d8e0e9;
+    border-radius: 7px;
+    outline: none;
+    font-size: 14px;
+    background: #ffffff;
+}
+
+#historyForm input:focus {
+    border-color: #183b60;
 }
 
 #historyForm button {
-    width: 100%;
-    max-width: 200px;
+    width: auto;
+    min-width: 120px;
+    padding: 13px 22px;
     background: #183b60;
-    color: white;
+    color: #ffffff;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: 600;
 }
 
 #historyForm button:hover {
@@ -415,39 +442,70 @@ form button:hover {
 }
 
 /* Booking Results */
-
 #historyResults {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-    gap: 20px;
-    margin-top: 25px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-top: 20px;
 }
 
+/* Individual Booking Record */
 .booking-card {
-    background: white;
+    width: 100%;
+    background: #ffffff;
     border: 1px solid #e2e8f0;
-    border-radius: 10px;
-    padding: 22px;
+    border-left: 4px solid #183b60;
+    border-radius: 8px;
+    padding: 22px 25px;
     text-align: left;
-    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    box-shadow: none;
+    transition: border-color 0.2s ease;
 }
 
 .booking-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 7px 20px rgba(0, 0, 0, 0.09);
+    transform: none;
+    border-color: #b8c8d9;
+    border-left-color: #d5ad55;
+    box-shadow: none;
 }
 
 .booking-card h4 {
-    margin-bottom: 12px;
-    font-size: 18px;
-    color: #183b60;
+    font-size: 19px;
+    font-weight: 700;
+    color: #102b49;
+    margin: 0 0 16px;
+    padding-bottom: 13px;
+    border-bottom: 1px solid #edf0f4;
+    text-align: left;
 }
 
 .booking-card p {
+    display: block;
     font-size: 14px;
-    color: #64748b;
-    line-height: 1.8;
+    color: #526174;
+    line-height: 1.7;
+    margin: 7px 0;
+}
+
+.booking-card p strong {
+    color: #183b60;
+    font-weight: 600;
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+    #historyForm {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    #historyForm button {
+        width: 100%;
+    }
+
+    .booking-card {
+        padding: 18px 15px;
+    }
 }
 
 /* =========================================
@@ -677,14 +735,7 @@ form button:hover {
 ===================================== */
 
 /* Main content area */
-#dynamicContent {
-    width: 100%;
-    padding: 30px;
-    background: #f4f6fa;
-    min-height: 80vh;
-    border-radius: 14px;
-    box-sizing: border-box;
-}
+
 
 /* Center all section headings */
 #dynamicContent h1,
@@ -896,3 +947,373 @@ form button:hover {
 }
 
 
+
+/* =========================================
+   ROYALSYS - STAFF WELCOME DASHBOARD
+========================================= */
+
+.welcome-panel {
+    width: 100%;
+    background: #f4f6fa;
+    border-radius: 14px;
+    padding: 10px;
+}
+
+/* Welcome Header */
+.welcome-header {
+    background: linear-gradient(135deg, #09234a, #183b60);
+    color: #ffffff;
+    padding: 35px;
+    border-radius: 14px;
+    margin-bottom: 30px;
+    border-left: 5px solid #d5ad55;
+}
+
+.welcome-header h2 {
+    color: #ffffff !important;
+    text-align: left !important;
+    font-size: 28px;
+    margin-bottom: 12px;
+}
+
+.welcome-header h2 span {
+    color: #e3b957;
+}
+
+.welcome-header p {
+    color: #e2e8f0;
+    font-size: 15px;
+    line-height: 1.8;
+    max-width: 750px;
+}
+
+/* Dashboard Sections */
+.dashboard-section {
+    margin-bottom: 30px;
+    padding: 25px;
+    background: #ffffff;
+    border: 1px solid #e6ebf2;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(9, 35, 74, 0.04);
+}
+
+.dashboard-section h3 {
+    text-align: left !important;
+    font-size: 20px !important;
+    color: #09234a;
+    border-bottom: 2px solid #d5ad55;
+    padding-bottom: 12px;
+    margin: 0 0 22px !important;
+}
+
+.dashboard-section h3 i {
+    color: #d5ad55;
+    margin-right: 8px;
+}
+
+/* Instruction Cards */
+.instruction-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.instruction-card {
+    background: #f8fafc;
+    border: 1px solid #e5eaf1;
+    border-radius: 10px;
+    padding: 23px 18px;
+    text-align: left;
+    transition: all 0.3s ease;
+}
+
+.instruction-card:hover {
+    transform: translateY(-4px);
+    border-color: #d5ad55;
+    box-shadow: 0 7px 18px rgba(9, 35, 74, 0.08);
+}
+
+.instruction-card > i {
+    font-size: 25px;
+    color: #183b60;
+    margin-bottom: 15px;
+}
+
+.instruction-card h4 {
+    text-align: left !important;
+    font-size: 16px;
+    color: #09234a;
+    margin-bottom: 9px;
+}
+
+.instruction-card p {
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+/* Staff Reminders */
+.reminders-section {
+    background: #fffcf4;
+    border-left: 4px solid #d5ad55;
+}
+
+.reminder-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.reminder-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    color: #475569;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.reminder-list li i {
+    color: #24945b;
+    margin-top: 3px;
+}
+
+/* Management Notice Board */
+.notice-section {
+    background: #f5f8fc;
+    border-left: 4px solid #183b60;
+}
+
+.notice-section p {
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.8;
+    margin-bottom: 18px;
+}
+
+.notice-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    background: #e8eef6;
+    color: #183b60;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* Dashboard Footer */
+.dashboard-welcome-footer {
+    text-align: center;
+    padding: 20px 10px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.dashboard-welcome-footer p {
+    color: #183b60;
+    font-weight: 700;
+    font-size: 14px;
+    margin-bottom: 7px;
+}
+
+.dashboard-welcome-footer small {
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+/* Tablet */
+@media (max-width: 900px) {
+    .instruction-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+    .welcome-panel {
+        padding: 0;
+    }
+
+    .welcome-header {
+        padding: 25px 18px;
+    }
+
+    .welcome-header h2 {
+        font-size: 22px;
+    }
+
+    .welcome-header p {
+        font-size: 13px;
+    }
+
+    .dashboard-section {
+        padding: 18px 14px;
+    }
+
+    .dashboard-section h3 {
+        font-size: 17px !important;
+    }
+
+    .instruction-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .instruction-card {
+        padding: 18px;
+    }
+}
+
+
+/* ======================================
+   BOOKING HISTORY - CLEAN RECORD DESIGN
+====================================== */
+
+#dynamicContent #historyForm {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    max-width: 700px;
+    margin: 20px 0 30px;
+    padding: 0;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+#dynamicContent #historyForm label {
+    display: none;
+}
+
+#dynamicContent #historyForm input {
+    flex: 1;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 14px 16px;
+    background: #fff;
+    border: 1px solid #d8e0e9;
+    border-radius: 7px;
+}
+
+#dynamicContent #historyForm button {
+    width: auto;
+    min-width: 120px;
+    margin: 0;
+    padding: 14px 22px;
+    background: #183b60;
+    color: #fff;
+    border-radius: 7px;
+}
+
+/* Booking records container */
+#historyResults {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 100%;
+    gap: 18px;
+    margin: 25px 0;
+}
+
+/* Individual guest record */
+#historyResults .booking-card {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 35px;
+    row-gap: 5px;
+
+    width: 100%;
+    padding: 25px;
+    margin: 0;
+
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #183b60;
+    border-radius: 9px;
+
+    box-shadow: none;
+    text-align: left;
+}
+
+/* Guest name */
+#historyResults .booking-card h4 {
+    grid-column: 1 / -1;
+    text-align: left;
+    font-size: 20px;
+    color: #102b49;
+
+    margin: 0 0 15px;
+    padding: 0 0 15px;
+    border-bottom: 1px solid #e8edf3;
+}
+
+/* Booking details */
+#historyResults .booking-card p {
+    margin: 0;
+    padding: 10px 0;
+
+    font-size: 14px;
+    line-height: 1.6;
+    color: #526174;
+
+    border-bottom: 1px solid #f0f2f5;
+}
+
+#historyResults .booking-card p strong {
+    color: #183b60;
+    font-weight: 700;
+}
+
+/* Amount paid */
+#historyResults .booking-card p:last-child {
+    color: #16834a;
+    font-weight: 700;
+}
+
+/* Hover effect */
+#historyResults .booking-card:hover {
+    transform: none;
+    border-color: #c5d1df;
+    border-left-color: #d5ad55;
+    box-shadow: none;
+}
+
+/* Mobile layout */
+@media (max-width: 600px) {
+    #dynamicContent #historyForm {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    #dynamicContent #historyForm button {
+        width: 100%;
+    }
+
+    #historyResults .booking-card {
+        grid-template-columns: 1fr;
+        padding: 18px;
+    }
+
+    #historyResults .booking-card h4 {
+        grid-column: 1;
+    }
+}
+
+
+/* SIDEBAR HEADING */
+.sidebar h2 {
+    display: block;
+    color: #ffffff;
+    font-size: 20px;
+    font-weight: 700;
+    text-align: left;
+    margin: 15px 0 30px;
+    padding: 0 10px 15px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}

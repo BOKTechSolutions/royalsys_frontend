@@ -585,9 +585,19 @@ async function loadDashboardProfileImage() {
 
     const data = await response.json();
 
-    if (data.success && data.user && data.user.profileImage) {
-      userImage.src = data.user.profileImage;
-    }
+    if (data.success && data.user) {
+  // Display logged-in staff member's name
+  const welcomeName = document.getElementById("welcomeName");
+
+  if (welcomeName) {
+    welcomeName.textContent = data.user.fullName || "Staff";
+  }
+
+  // Load profile image
+  if (data.user.profileImage) {
+    userImage.src = data.user.profileImage;
+  }
+}
   } catch (error) {
     console.error("Failed to load dashboard profile image:", error);
   }

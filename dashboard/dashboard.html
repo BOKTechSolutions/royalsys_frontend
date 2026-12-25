@@ -1,153 +1,299 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" href="/images/favicon.ico">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/images/favicon.ico" />
 
     <title>Dashboard | Royal George Guest House</title>
-
+    <link
+  rel="stylesheet"
+  href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+  />
     <!-- Favicon -->
-    <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
+    <link rel="icon" type="image/x-icon" href="../images/favicon.ico" />
 
     <!-- Prevent Cached Dashboard -->
-    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <meta http-equiv="Pragma" content="no-cache">
-    <meta http-equiv="Expires" content="0">
+    <meta
+      http-equiv="Cache-Control"
+      content="no-cache, no-store, must-revalidate"
+    />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
 
     <!-- Dashboard CSS -->
-    <link rel="stylesheet" href="./dashboard.css">
+    <link rel="stylesheet" href="./dashboard.css" />
 
     <!-- Toast Notifications (if needed by dashboard.js) -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
-</head>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css"
+    />
+  </head>
 
-<body>
-
+  <body>
     <!-- Notification Bar -->
     <div id="notification" class="notification hidden"></div>
 
     <!-- Navigation Bar -->
     <nav class="navbar">
+      <h2>Royal George GuestHouse Dashboard</h2>
 
-        <h2>Royal George GuestHouse Dashboard</h2>
+      <div class="nav-links">
+        <!-- User Profile Image -->
+        <img
+          id="userImage"
+          src="../images/business-logocompany9.png"
+          alt="User Profile"
+          class="profile-pic"
+          onclick="toggleProfilePopup()"
+        />
 
-        <div class="nav-links">
+        <!-- Profile Link -->
+        <a href="../Pages/Profile/profile.html">Profile</a>
 
-            <!-- User Profile Image -->
-            <img
-                id="userImage"
-                src="../images/business-logocompany9.png"
-                alt="User Profile"
-                class="profile-pic"
-                onclick="toggleProfilePopup()"
-            >
+        <!-- Sign Out -->
+        <button type="button" onclick="logout()">Sign Out</button>
+      </div>
 
-            <!-- Profile Link -->
-            <a href="../Pages/Profile/profile.html">Profile</a>
-
-            <!-- Sign Out -->
-            <button type="button" onclick="logout()">Sign Out</button>
-
+      <!-- Profile Popup -->
+      <div id="profilePopup" class="popup">
+        <div class="popup-content">
+          <span class="close" onclick="toggleProfilePopup()">&times;</span>
         </div>
-
-        <!-- Profile Popup -->
-        <div id="profilePopup" class="popup">
-
-            <div class="popup-content">
-
-                <span class="close" onclick="toggleProfilePopup()">&times;</span>
-
-            </div>
-
-        </div>
-
+      </div>
     </nav>
 
     <!-- Main Dashboard Layout -->
     <div class="dashboard">
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <h2>Menu</h2>
 
-        <!-- Sidebar -->
-        <aside class="sidebar">
+        <ul>
+          <li>
+            <a
+              href="#"
+              onclick="
+                showSection('booking');
+                return false;
+              "
+            >
+              🏨 Booking Room
+            </a>
+          </li>
 
-            <h2>Menu</h2>
+          <li>
+            <a
+              href="#"
+              onclick="
+                showSection('food');
+                return false;
+              "
+            >
+              🍽️ Food
+            </a>
+          </li>
 
-            <ul>
+          <li>
+            <a
+              href="#"
+              onclick="
+                showSection('drinks');
+                return false;
+              "
+            >
+              🍹 Drinks
+            </a>
+          </li>
 
-                <li>
-                    <a href="#" onclick="showSection('booking'); return false;">
-                        🏨 Booking Room
-                    </a>
-                </li>
+          <li>
+            <a
+              href="#"
+              onclick="
+                showSection('shop');
+                return false;
+              "
+            >
+              🛒 Shop Items
+            </a>
+          </li>
 
-                <li>
-                    <a href="#" onclick="showSection('food'); return false;">
-                        🍽️ Food
-                    </a>
-                </li>
+          <li>
+            <a
+              href="#"
+              onclick="
+                showSection('expenses');
+                return false;
+              "
+            >
+              📜 Expense
+            </a>
+          </li>
 
-                <li>
-                    <a href="#" onclick="showSection('drinks'); return false;">
-                        🍹 Drinks
-                    </a>
-                </li>
+          <li>
+            <a
+              href="#"
+              onclick="
+                showSection('history');
+                return false;
+              "
+            >
+              💰 History
+            </a>
+          </li>
 
-                <li>
-                    <a href="#" onclick="showSection('shop'); return false;">
-                        🛒 Shop Items
-                    </a>
-                </li>
+          <li>
+            <a
+              href="#"
+              onclick="
+                showSection('rooms');
+                return false;
+              "
+            >
+              🛏️ Rooms
+            </a>
+          </li>
+        </ul>
+      </aside>
 
-                <li>
-                    <a href="#" onclick="showSection('expenses'); return false;">
-                        📜 Expense
-                    </a>
-                </li>
+      <!-- Dashboard Content -->
+      <main class="content">
+        <div id="dynamicContent">
+          <!-- Welcome Section -->
+          <section class="welcome-panel">
+            <div class="welcome-header">
+              <div>
+                <h2>Welcome, <span id="welcomeName">Staff</span>! 👋</h2>
 
-                <li>
-                    <a href="#" onclick="showSection('history'); return false;">
-                        💰 History
-                    </a>
-                </li>
-
-                <li>
-                    <a href="#" onclick="showSection('rooms'); return false;">
-                        🛏️ Rooms
-                    </a>
-                </li>
-
-            </ul>
-
-        </aside>
-
-
-        <!-- Dashboard Content -->
-        <main class="content">
-
-            <div id="dynamicContent">
-
-                <h3>Welcome! Select a menu item to begin.</h3>
-
+                <p>
+                  Welcome to the Royal George Guesthouse Staff Dashboard. Manage
+                  your daily activities efficiently and professionally.
+                </p>
+              </div>
             </div>
 
-        </main>
+            <!-- Getting Started -->
+            <div class="dashboard-section">
+              <h3><i class="fas fa-clipboard-list"></i> Getting Started</h3>
 
+              <div class="instruction-grid">
+                <div class="instruction-card">
+                  <i class="fas fa-calendar-check"></i>
+                  <h4>Bookings</h4>
+                  <p>
+                    Register new guests and record their accommodation details.
+                  </p>
+                </div>
+
+                <div class="instruction-card">
+                  <i class="fas fa-history"></i>
+                  <h4>Booking History</h4>
+                  <p>Search and review existing guest bookings.</p>
+                </div>
+
+                <div class="instruction-card">
+                  <i class="fas fa-utensils"></i>
+                  <h4>Food & Drinks</h4>
+                  <p>Record food and drink purchases accurately.</p>
+                </div>
+
+                <div class="instruction-card">
+                  <i class="fas fa-shopping-bag"></i>
+                  <h4>Shop</h4>
+                  <p>Record shop item sales and quantities.</p>
+                </div>
+
+                <div class="instruction-card">
+                  <i class="fas fa-money-bill-wave"></i>
+                  <h4>Expenses</h4>
+                  <p>Record business expenses and payment details.</p>
+                </div>
+
+                <div class="instruction-card">
+                  <i class="fas fa-door-open"></i>
+                  <h4>Room Status</h4>
+                  <p>
+                    Check and update the availability and readiness of rooms.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Staff Reminders -->
+            <div class="dashboard-section reminders-section">
+              <h3>
+                <i class="fas fa-exclamation-circle"></i> Important Staff
+                Reminders
+              </h3>
+
+              <ul class="reminder-list">
+                <li>
+                  <i class="fas fa-check-circle"></i>
+                  Always enter accurate guest and transaction information.
+                </li>
+
+                <li>
+                  <i class="fas fa-check-circle"></i>
+                  Ensure all payments are properly recorded.
+                </li>
+
+                <li>
+                  <i class="fas fa-check-circle"></i>
+                  Update room status whenever necessary.
+                </li>
+
+                <li>
+                  <i class="fas fa-check-circle"></i>
+                  Keep your login credentials private.
+                </li>
+
+                <li>
+                  <i class="fas fa-check-circle"></i>
+                  Report system errors or operational issues to management.
+                </li>
+              </ul>
+            </div>
+
+            <!-- Management Notice Board -->
+            <div class="dashboard-section notice-section">
+              <h3><i class="fas fa-bullhorn"></i> Management Notice Board</h3>
+
+              <p>
+                Important announcements, operational updates and staff
+                information from management will be displayed here.
+              </p>
+
+              <span class="notice-status">
+                <i class="fas fa-info-circle"></i>
+                No new announcements at the moment.
+              </span>
+            </div>
+
+            <!-- Footer Message -->
+            <div class="dashboard-welcome-footer">
+              <p>Royal George Guesthouse | Internal Staff Management System</p>
+              <small
+                >Work together. Serve better. Make every guest feel
+                welcome.</small
+              >
+            </div>
+          </section>
+        </div>
+      </main>
     </div>
 
     <!-- Footer -->
     <footer class="footer">
-        <p>
-            Developed by <strong>BOKEDGE TECH SOLUTIONS</strong>
-            &copy; 2026 | RoyalSys
-        </p>
-
+      <p>
+        Developed by <strong>BOKEDGE TECH SOLUTIONS</strong>
+        &copy; 2026 | RoyalSys
+      </p>
     </footer>
 
     <!-- Toastify JS -->
     <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
     <!-- Dashboard JavaScript -->
     <script src="./dashboard.js" defer></script>
-
-</body>
+  </body>
 </html>
