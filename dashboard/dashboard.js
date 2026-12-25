@@ -536,26 +536,27 @@ function formatDate(dateString) {
   });
 }
 
+// OPEN SIGN OUT MODAL
 function logout() {
-  localStorage.removeItem("token");
-  localStorage.removeItem("userToken");
-  localStorage.removeItem("userId");
-  window.location.href = "../index.html";
+    document.getElementById("logoutModal").classList.add("show");
 }
 
-let notificationTimer;
-
-function showNotification(message, type = "success") {
-  const notification = document.getElementById("notification");
-  notification.textContent = message;
-  notification.className = `notification show ${type}`;
-
-  // Hide after 5 seconds
-  clearTimeout(notificationTimer);
-  notificationTimer = setTimeout(() => {
-    notification.className = "notification hidden";
-  }, 5000);
+// CLOSE SIGN OUT MODAL
+function closeLogoutModal() {
+    document.getElementById("logoutModal").classList.remove("show");
 }
+
+// CONFIRM SIGN OUT
+function confirmLogout() {
+    localStorage.removeItem("token");
+    localStorage.removeItem("userToken");
+    localStorage.removeItem("userId");
+
+    sessionStorage.clear();
+
+    window.location.href = "../index.html";
+}
+
 
 // ======================================
 // LOAD LOGGED-IN USER PROFILE IMAGE

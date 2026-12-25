@@ -7,9 +7,9 @@
 
     <title>Dashboard | Royal George Guest House</title>
     <link
-  rel="stylesheet"
-  href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
-  />
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+    />
     <!-- Favicon -->
     <link rel="icon" type="image/x-icon" href="../images/favicon.ico" />
 
@@ -282,7 +282,39 @@
         </div>
       </main>
     </div>
+    <!-- Sign Out Confirmation Modal -->
+    <div id="logoutModal" class="logout-modal">
+      <div class="logout-modal-content">
+        <div class="logout-icon">
+          <i class="fas fa-sign-out-alt"></i>
+        </div>
 
+        <h3>Sign Out?</h3>
+
+        <p>
+          Are you sure you want to sign out of your Royal George Guesthouse
+          account?
+        </p>
+
+        <div class="logout-actions">
+          <button
+            type="button"
+            class="cancel-logout"
+            onclick="closeLogoutModal()"
+          >
+            Cancel
+          </button>
+
+          <button
+            type="button"
+            class="confirm-logout"
+            onclick="confirmLogout()"
+          >
+            Yes, Sign Out
+          </button>
+        </div>
+      </div>
+    </div>
     <!-- Footer -->
     <footer class="footer">
       <p>
