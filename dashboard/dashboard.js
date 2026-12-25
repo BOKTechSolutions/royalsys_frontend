@@ -438,6 +438,7 @@ function bookingCard(booking) {
   `;
 }
 
+
 function setupHistorySearch() {
   const form = document.getElementById("historyForm");
   const resultsBox = document.getElementById("historyResults");
@@ -454,6 +455,7 @@ function setupHistorySearch() {
       showNotification("Please enter a client name to search.", "error");
       return;
     }
+
     if (!token) {
       showNotification("You must be logged in to search bookings.", "error");
       return;
@@ -465,30 +467,45 @@ function setupHistorySearch() {
     try {
       const response = await fetch(
         `${API_BASE}/bookings/search?clientName=${encodeURIComponent(query)}`,
-        { headers: { Authorization: `Bearer ${token}` } }
+        {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        }
       );
+
       const results = await readResponse(response);
 
-      if (!response.ok || !Array.isArray(results)) {
+      if (
+        !response.ok ||
+        !results.success ||
+        !Array.isArray(results.bookings)
+      ) {
         showNotification(
-          "Error: " + (results.error || results.message || `Request failed (${response.status})`),
+          "Error: " +
+          (results.error || results.message || `Request failed (${response.status})`),
           "error"
         );
         return;
       }
 
-      resultsBox.innerHTML = results.length
-        ? results.map(bookingCard).join("")
+      const bookings = results.bookings;
+
+      resultsBox.innerHTML = bookings.length
+        ? bookings.map(bookingCard).join("")
         : "<p>No bookings found for that name.</p>";
+
     } catch (error) {
       console.error("Error fetching history:", error);
       showNotification("Failed to fetch booking history.", "error");
+
     } finally {
       button.disabled = false;
       button.textContent = "Search";
     }
   });
 }
+
 
 // ======================================
 // HELPERS
