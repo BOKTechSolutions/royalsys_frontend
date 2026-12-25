@@ -19,14 +19,15 @@ const bookingStatusFilter = document.getElementById("booking-status-filter");
 const refreshBookingsBtn = document.getElementById("refresh-bookings-btn");
 const dailyActivityList = document.getElementById("daily-activity-list");
 
-
 // ========================================
 // ACTIVITY HISTORY ELEMENTS
 // ========================================
 
 const activityHistoryList = document.getElementById("activity-history-list");
 const activityHistoryCount = document.getElementById("activity-history-count");
-const activityHistoryPagination = document.getElementById("activity-history-pagination");
+const activityHistoryPagination = document.getElementById(
+  "activity-history-pagination",
+);
 
 const activitySearch = document.getElementById("activity-search");
 const activityDateFrom = document.getElementById("activity-date-from");
@@ -34,11 +35,19 @@ const activityDateTo = document.getElementById("activity-date-to");
 const activityTypeFilter = document.getElementById("activity-type-filter");
 const activityStaffFilter = document.getElementById("activity-staff-filter");
 
-const applyActivityFiltersBtn = document.getElementById("apply-activity-filters");
-const clearActivityFiltersBtn = document.getElementById("clear-activity-filters");
-const refreshActivityHistoryBtn = document.getElementById("refresh-activity-history");
+const applyActivityFiltersBtn = document.getElementById(
+  "apply-activity-filters",
+);
+const clearActivityFiltersBtn = document.getElementById(
+  "clear-activity-filters",
+);
+const refreshActivityHistoryBtn = document.getElementById(
+  "refresh-activity-history",
+);
 
 
+let revenueBreakdownChart = null;
+let financialOverviewChart = null;
 
 // ========================================
 // ACTIVITY HISTORY STATE
@@ -47,7 +56,6 @@ const refreshActivityHistoryBtn = document.getElementById("refresh-activity-hist
 let activityCurrentPage = 1;
 const activityPageLimit = 10;
 let activitySearchTimer = null;
-
 
 // Store all bookings retrieved from the backend
 // ========================================
@@ -63,6 +71,8 @@ let totalBookingPages = 1;
 let totalBookingRecords = 0;
 
 let bookingSearchTimer = null;
+
+let allStaff = [];
 
 // ========================================
 // HELPERS
@@ -134,10 +144,6 @@ function formatDateForInput(value) {
   return `${year}-${month}-${day}`;
 }
 
-
-
-
-
 // ========================================
 // DAILY ACTIVITY
 // ========================================
@@ -158,10 +164,9 @@ function formatActivityDate(value) {
     hour: "numeric",
     minute: "2-digit",
     hour12: true,
-    timeZone: "Africa/Accra"
+    timeZone: "Africa/Accra",
   }).format(date);
 }
-
 
 // ========================================
 // DISPLAY DAILY ACTIVITIES
@@ -185,48 +190,47 @@ function displayDailyActivities(activities) {
     booking_created: {
       title: "New Booking",
       icon: "fa-calendar-plus",
-      className: "booking"
+      className: "booking",
     },
 
     payment_received: {
       title: "Payment Received",
       icon: "fa-money-bill-wave",
-      className: "payment"
+      className: "payment",
     },
 
     booking_updated: {
       title: "Booking Updated",
       icon: "fa-pen-to-square",
-      className: "update"
-    }
+      className: "update",
+    },
   };
 
-  dailyActivityList.innerHTML = activities.map(activity => {
-    const type = activityTypes[activity.action] || {
-      title: "Activity",
-      icon: "fa-clock",
-      className: "default"
-    };
+  dailyActivityList.innerHTML = activities
+    .map((activity) => {
+      const type = activityTypes[activity.action] || {
+        title: "Activity",
+        icon: "fa-clock",
+        className: "default",
+      };
 
-    const staffName =
-      activity.performedBy?.fullName || "Unknown user";
+      const staffName = activity.performedBy?.fullName || "Unknown user";
 
-    const staffRole =
-      activity.performedBy?.role || "Staff";
+      const staffRole = activity.performedBy?.role || "Staff";
 
-    const description = activity.description || "Activity recorded.";
+      const description = activity.description || "Activity recorded.";
 
-    const paymentDetails =
-      activity.action === "payment_received"
-        ? `
+      const paymentDetails =
+        activity.action === "payment_received"
+          ? `
           <div class="activity-payment-details">
             <strong>${formatCurrency(activity.amount)}</strong>
             <span>${escapeHTML(activity.paymentMethod || "Unknown method")}</span>
           </div>
         `
-        : "";
+          : "";
 
-    return `
+      return `
       <div class="activity-item">
 
         <div class="activity-icon ${type.className}">
@@ -256,9 +260,9 @@ function displayDailyActivities(activities) {
 
       </div>
     `;
-  }).join("");
+    })
+    .join("");
 }
-
 
 // ========================================
 // LOAD DAILY ACTIVITIES FROM BACKEND
@@ -291,9 +295,9 @@ async function loadDailyActivity() {
       {
         method: "GET",
         headers: {
-          Authorization: `Bearer ${token}`
-        }
-      }
+          Authorization: `Bearer ${token}`,
+        },
+      },
     );
 
     if (response.status === 401 || response.status === 403) {
@@ -311,7 +315,6 @@ async function loadDailyActivity() {
     }
 
     displayDailyActivities(data.activities || []);
-
   } catch (error) {
     console.error("Daily activity loading error:", error);
 
@@ -324,8 +327,6 @@ async function loadDailyActivity() {
     `;
   }
 }
-
-
 
 // ========================================
 // LOAD ACTIVITY HISTORY
@@ -357,7 +358,7 @@ async function loadActivityHistory(page = 1) {
       type: activityTypeFilter?.value || "all",
       staff: activityStaffFilter?.value || "all",
       from: activityDateFrom?.value || "",
-      to: activityDateTo?.value || ""
+      to: activityDateTo?.value || "",
     });
 
     const response = await fetch(
@@ -365,9 +366,9 @@ async function loadActivityHistory(page = 1) {
       {
         method: "GET",
         headers: {
-          Authorization: `Bearer ${token}`
-        }
-      }
+          Authorization: `Bearer ${token}`,
+        },
+      },
     );
 
     const data = await response.json();
@@ -383,10 +384,8 @@ async function loadActivityHistory(page = 1) {
     if (activityHistoryCount) {
       const total = data.pagination?.totalRecords || 0;
 
-      activityHistoryCount.textContent =
-        `${total} ${total === 1 ? "activity record" : "activity records"} found`;
+      activityHistoryCount.textContent = `${total} ${total === 1 ? "activity record" : "activity records"} found`;
     }
-
   } catch (error) {
     console.error("Activity history loading error:", error);
 
@@ -402,7 +401,6 @@ async function loadActivityHistory(page = 1) {
     }
   }
 }
-
 
 // ========================================
 // POPULATE ACTIVITY STAFF FILTER
@@ -431,14 +429,12 @@ function populateActivityStaffFilter(staffOptions) {
   // Preserve the selected staff member if still available
   if (
     [...activityStaffFilter.options].some(
-      option => option.value === selectedStaff
+      (option) => option.value === selectedStaff,
     )
   ) {
     activityStaffFilter.value = selectedStaff;
   }
 }
-
-
 
 // ========================================
 // ACTIVITY HISTORY PAGINATION
@@ -502,9 +498,6 @@ function displayActivityHistoryPagination(pagination) {
     });
 }
 
-
-
-
 // ========================================
 // ACTIVITY HISTORY EVENT LISTENERS
 // ========================================
@@ -556,51 +549,50 @@ function displayActivityHistory(activities) {
     return;
   }
 
-  activityHistoryList.innerHTML = activities.map((activity) => {
-    let title = "Activity Recorded";
-    let icon = "fa-clock";
+  activityHistoryList.innerHTML = activities
+    .map((activity) => {
+      let title = "Activity Recorded";
+      let icon = "fa-clock";
 
-    switch (activity.action) {
-      case "booking_created":
-        title = "New Booking";
-        icon = "fa-calendar-plus";
-        break;
+      switch (activity.action) {
+        case "booking_created":
+          title = "New Booking";
+          icon = "fa-calendar-plus";
+          break;
 
-      case "payment_received":
-        title = "Payment Received";
-        icon = "fa-money-bill-wave";
-        break;
+        case "payment_received":
+          title = "Payment Received";
+          icon = "fa-money-bill-wave";
+          break;
 
-      case "booking_updated":
-        title = "Booking Updated";
-        icon = "fa-pen-to-square";
-        break;
-    }
+        case "booking_updated":
+          title = "Booking Updated";
+          icon = "fa-pen-to-square";
+          break;
+      }
 
-    const staffName =
-      activity.performedBy?.fullName || "Unknown Staff";
+      const staffName = activity.performedBy?.fullName || "Unknown Staff";
 
-    const staffRole =
-      activity.performedBy?.role || "Staff";
+      const staffRole = activity.performedBy?.role || "Staff";
 
-    const guestName = activity.guestName
-      ? `<span class="activity-guest">
+      const guestName = activity.guestName
+        ? `<span class="activity-guest">
            <i class="fa-solid fa-user"></i>
            ${escapeHTML(activity.guestName)}
          </span>`
-      : "";
+        : "";
 
-    const paymentDetails =
-      activity.action === "payment_received"
-        ? `
+      const paymentDetails =
+        activity.action === "payment_received"
+          ? `
           <div class="activity-payment-details">
             <strong>${formatCurrency(activity.amount || 0)}</strong>
             <span>${escapeHTML(activity.paymentMethod || "Payment method not specified")}</span>
           </div>
         `
-        : "";
+          : "";
 
-    return `
+      return `
       <div class="activity-item">
         <div class="activity-icon">
           <i class="fa-solid ${icon}"></i>
@@ -628,7 +620,8 @@ function displayActivityHistory(activities) {
         </div>
       </div>
     `;
-  }).join("");
+    })
+    .join("");
 }
 
 // ========================================
@@ -754,7 +747,6 @@ if (menuToggle && sidebar) {
   });
 }
 
-
 // ========================================
 // DASHBOARD PAGE NAVIGATION
 // ========================================
@@ -766,25 +758,54 @@ const pageSections = document.querySelectorAll(".page-section");
 const pageHeadings = {
   overview: {
     title: "Dashboard Overview",
-    subtitle: "Welcome back to your administration panel."
+    subtitle: "Welcome back to your administration panel.",
   },
 
   "booking-management": {
     title: "Booking Management",
-    subtitle: "View and manage all guest reservations."
-  },
-
-  "activity-history": {
-    title: "Activity History",
-    subtitle: "Monitor activities performed by your team."
+    subtitle: "View and manage all guest reservations.",
   },
 
   food: {
     title: "Food Management",
-    subtitle: "Monitor food sales, revenue and inventory."
-  }
-};
+    subtitle: "Monitor food sales, revenue and inventory.",
+  },
 
+  drinks: {
+    title: "Drinks Management",
+    subtitle: "Monitor drink sales, revenue and inventory.",
+  },
+
+  shop: {
+    title: "Shop Management",
+    subtitle: "Monitor shop sales, revenue and inventory.",
+  },
+
+  staff: {
+    title: "Staff Management",
+    subtitle: "Manage staff accounts, roles and access.",
+  },
+
+  expenses: {
+    title: "Expenses Management",
+    subtitle: "Monitor and manage expenses recorded by staff.",
+  },
+
+  reports: {
+    title: "Reports & Analytics",
+    subtitle: "Review revenue, expenses and business performance.",
+  },
+
+  "activity-history": {
+    title: "Activity History",
+    subtitle: "Monitor activities performed by your team.",
+  },
+
+  settings: {
+    title: "Settings",
+    subtitle: "Manage your administration preferences and system settings.",
+  },
+};
 
 // ========================================
 // SWITCH BETWEEN DASHBOARD SECTIONS
@@ -799,13 +820,18 @@ function showDashboardPage(pageId) {
   }
 
   if (pageId === "activity-history") {
-  loadActivityHistory(1);
-}
+    loadActivityHistory(1);
+  }
 
-if (pageId === "food") {
-  loadFoodSales();
-  loadFoodRevenue();
-}
+  if (pageId === "food") {
+    loadFoodSales();
+    loadFoodRevenue();
+  }
+
+  // Load staff whenever Staff Management is opened.
+  if (pageId === "staff") {
+    loadStaff();
+  }
 
   // Hide all sections.
   pageSections.forEach((section) => {
@@ -817,10 +843,7 @@ if (pageId === "food") {
 
   // Update sidebar active link.
   menuItems.forEach((item) => {
-    item.classList.toggle(
-      "active",
-      item.getAttribute("href") === `#${pageId}`
-    );
+    item.classList.toggle("active", item.getAttribute("href") === `#${pageId}`);
   });
 
   // Update topbar heading.
@@ -852,11 +875,748 @@ if (pageId === "food") {
   // Return to top of the page.
   window.scrollTo({
     top: 0,
-    behavior: "smooth"
+    behavior: "smooth",
   });
 }
 
+// ========================================
+// LOAD DRINK SALES HISTORY
+// ========================================
 
+async function loadDrinkSales(period = "all", from = "", to = "") {
+  const salesBody = document.getElementById("drink-sales-body");
+
+  if (!salesBody) return;
+
+  const token = getToken();
+
+  if (!token) {
+    salesBody.innerHTML = `
+      <tr>
+        <td colspan="7" class="empty-state">
+          Please log in again to view drink sales.
+        </td>
+      </tr>
+    `;
+    return;
+  }
+
+  salesBody.innerHTML = `
+    <tr>
+      <td colspan="7" class="empty-state">
+        Loading drink sales...
+      </td>
+    </tr>
+  `;
+
+  try {
+    const params = new URLSearchParams({ period });
+
+    if (period === "custom") {
+      params.append("from", from);
+      params.append("to", to);
+    }
+
+    const response = await fetch(
+      `${backendURL}/api/admin/drink-sales?${params.toString()}`,
+      {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      },
+    );
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(data.message || "Unable to load drink sales.");
+    }
+
+    const sales = data.sales || [];
+
+    if (sales.length === 0) {
+      salesBody.innerHTML = `
+        <tr>
+          <td colspan="7" class="empty-state">
+            No drink purchases have been recorded yet.
+          </td>
+        </tr>
+      `;
+      return;
+    }
+
+    salesBody.innerHTML = sales
+      .map(
+        (sale) => `
+      <tr>
+        <td>${escapeHTML(formatActivityDate(sale.createdAt))}</td>
+        <td>${escapeHTML(sale.drinkName || "N/A")}</td>
+        <td>${Number(sale.quantity) || 0}</td>
+        <td>${formatCurrency(sale.unitPrice)}</td>
+        <td>${formatCurrency(sale.totalAmount)}</td>
+        <td>${escapeHTML(sale.recordedBy?.fullName || "Unknown Staff")}</td>
+        <td>
+          <span class="status ${sale.paymentStatus === "paid" ? "confirmed" : "pending"}">
+            ${escapeHTML(sale.paymentStatus || "Unknown")}
+          </span>
+        </td>
+      </tr>
+    `,
+      )
+      .join("");
+  } catch (error) {
+    console.error("Drink sales loading error:", error);
+
+    salesBody.innerHTML = `
+      <tr>
+        <td colspan="7" class="empty-state">
+          Unable to load drink sales. Please try again.
+        </td>
+      </tr>
+    `;
+  }
+}
+
+// ========================================
+// LOAD SHOP SALES HISTORY
+// ========================================
+
+async function loadShopSales(period = "all", from = "", to = "") {
+  const salesBody = document.getElementById("shop-sales-body");
+
+  if (!salesBody) return;
+
+  const token = getToken();
+
+  if (!token) {
+    salesBody.innerHTML = `
+      <tr>
+        <td colspan="7" class="empty-state">
+          Please log in again to view shop sales.
+        </td>
+      </tr>
+    `;
+    return;
+  }
+
+  salesBody.innerHTML = `
+    <tr>
+      <td colspan="7" class="empty-state">
+        Loading shop sales...
+      </td>
+    </tr>
+  `;
+
+  try {
+    const params = new URLSearchParams({ period });
+
+    if (period === "custom") {
+      params.append("from", from);
+      params.append("to", to);
+    }
+
+    const response = await fetch(
+      `${backendURL}/api/admin/shop-sales?${params.toString()}`,
+      {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      },
+    );
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(data.message || "Unable to load shop sales.");
+    }
+
+    const sales = data.sales || [];
+
+    if (sales.length === 0) {
+      salesBody.innerHTML = `
+        <tr>
+          <td colspan="7" class="empty-state">
+            No shop purchases have been recorded yet.
+          </td>
+        </tr>
+      `;
+      return;
+    }
+
+    salesBody.innerHTML = sales
+      .map(
+        (sale) => `
+      <tr>
+        <td>${escapeHTML(formatActivityDate(sale.createdAt))}</td>
+        <td>${escapeHTML(sale.itemName || "N/A")}</td>
+        <td>${Number(sale.quantity) || 0}</td>
+        <td>${formatCurrency(sale.unitPrice)}</td>
+        <td>${formatCurrency(sale.totalAmount)}</td>
+        <td>${escapeHTML(sale.recordedBy?.fullName || "Unknown Staff")}</td>
+        <td>
+          <span class="status ${sale.paymentStatus === "paid" ? "confirmed" : "pending"}">
+            ${escapeHTML(sale.paymentStatus || "Unknown")}
+          </span>
+        </td>
+      </tr>
+    `,
+      )
+      .join("");
+  } catch (error) {
+    console.error("Shop sales loading error:", error);
+
+    salesBody.innerHTML = `
+      <tr>
+        <td colspan="7" class="empty-state">
+          Unable to load shop sales. Please try again.
+        </td>
+      </tr>
+    `;
+  }
+}
+
+// ========================================
+// LOAD EXPENSES
+// ========================================
+
+async function loadExpenses() {
+  const expensesBody = document.getElementById("expenses-table-body");
+
+  if (!expensesBody) return;
+
+  const token = getToken();
+
+  if (!token) {
+    expensesBody.innerHTML = `
+      <tr><td colspan="7">Please log in again to view expenses.</td></tr>
+    `;
+    return;
+  }
+
+  expensesBody.innerHTML = `
+    <tr><td colspan="7">Loading expenses...</td></tr>
+  `;
+
+  try {
+    const response = await fetch(`${backendURL}/api/admin/expenses`, {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(data.message || "Unable to load expenses.");
+    }
+
+    window.allExpenses = data.expenses || [];
+    const allExpenses = window.allExpenses;
+
+    const from = document.getElementById("expense-date-from")?.value;
+    const to = document.getElementById("expense-date-to")?.value;
+    const category =
+      document.getElementById("expense-category-filter")?.value || "all";
+
+    const expenses = allExpenses.filter((expense) => {
+      const expenseDate = new Date(expense.createdAt);
+
+      const afterFrom = !from || expenseDate >= new Date(`${from}T00:00:00`);
+      const beforeTo = !to || expenseDate <= new Date(`${to}T23:59:59.999`);
+      const matchesCategory =
+        category === "all" || expense.category === category;
+
+      return afterFrom && beforeTo && matchesCategory;
+    });
+
+    const totalExpenses = expenses.reduce(
+      (total, expense) => total + (Number(expense.amount) || 0),
+      0,
+    );
+
+    const highestExpense = expenses.reduce(
+      (highest, expense) => Math.max(highest, Number(expense.amount) || 0),
+      0,
+    );
+
+    setText("total-expenses", formatCurrency(totalExpenses));
+    setText("expense-transactions", expenses.length);
+    setText("highest-expense", formatCurrency(highestExpense));
+
+    if (expenses.length === 0) {
+      expensesBody.innerHTML = `
+        <tr><td colspan="7">No expenses match your filters.</td></tr>
+      `;
+      return;
+    }
+
+    expensesBody.innerHTML = expenses
+      .map(
+        (expense) => `
+      <tr>
+        <td>${escapeHTML(formatActivityDate(expense.createdAt))}</td>
+        <td>${escapeHTML(expense.name || "N/A")}</td>
+        <td>${escapeHTML(expense.category || "Other")}</td>
+        <td>${formatCurrency(expense.amount)}</td>
+        <td>${escapeHTML(expense.paymentMethod || "N/A")}</td>
+        <td>${escapeHTML(expense.userId?.fullName || "Unknown Staff")}</td>
+
+        <td class="expense-actions">
+  <button
+    type="button"
+    class="expense-edit-btn"
+    onclick="editExpense('${expense._id}')"
+    title="Edit expense"
+  >
+    <i class="fa-solid fa-pen-to-square"></i>
+  </button>
+
+  <button
+    type="button"
+    class="expense-delete-btn"
+    onclick="deleteExpense('${expense._id}')"
+    title="Delete expense"
+  >
+    <i class="fa-solid fa-trash"></i>
+  </button>
+</td>
+
+      </tr>
+    `,
+      )
+      .join("");
+  } catch (error) {
+    console.error("Expenses loading error:", error);
+
+    expensesBody.innerHTML = `
+      <tr><td colspan="7">Unable to load expenses. Please try again.</td></tr>
+    `;
+  }
+}
+
+// ========================================
+// EXPENSE MANAGEMENT CONTROLS
+// ========================================
+
+function initializeExpenseControls() {
+  const refreshButton = document.getElementById("refresh-expenses-btn");
+  const applyFilterButton = document.getElementById("apply-expense-filter");
+
+  // Refresh expenses
+  if (refreshButton && !refreshButton.dataset.initialized) {
+    refreshButton.dataset.initialized = "true";
+
+    refreshButton.addEventListener("click", async () => {
+      refreshButton.disabled = true;
+      refreshButton.innerHTML = `
+        <i class="fa-solid fa-spinner fa-spin"></i> Refreshing...
+      `;
+
+      try {
+        await loadExpenses();
+      } finally {
+        refreshButton.disabled = false;
+        refreshButton.innerHTML = `
+          <i class="fa-solid fa-rotate"></i> Refresh
+        `;
+      }
+    });
+  }
+
+  // Apply date and category filters
+  if (applyFilterButton && !applyFilterButton.dataset.initialized) {
+    applyFilterButton.dataset.initialized = "true";
+
+    applyFilterButton.addEventListener("click", () => {
+      const from = document.getElementById("expense-date-from").value;
+      const to = document.getElementById("expense-date-to").value;
+
+      if (from && to && new Date(from) > new Date(to)) {
+        alert("The starting date cannot be later than the ending date.");
+        return;
+      }
+
+      loadExpenses();
+    });
+  }
+}
+
+initializeExpenseControls();
+
+// ========================================
+// EXPENSE NOTIFICATIONS
+// ========================================
+
+function showExpenseToast(message, type = "success") {
+  Toastify({
+    text: message,
+    duration: 3000,
+    gravity: "top",
+    position: "right",
+    close: true,
+    style: {
+      background: type === "success" ? "#198754" : "#dc3545",
+    },
+  }).showToast();
+}
+
+// ========================================
+// EDIT EXPENSE
+// ========================================
+
+window.editExpense = function (expenseId) {
+  const expense = (window.allExpenses || []).find(
+    (item) => String(item._id) === String(expenseId),
+  );
+
+  if (!expense) {
+    showExpenseToast("Expense record not found.", "error");
+    return;
+  }
+
+  document.getElementById("edit-expense-id").value = expense._id;
+  document.getElementById("edit-expense-name").value = expense.name || "";
+  document.getElementById("edit-expense-category").value =
+    expense.category || "Other";
+  document.getElementById("edit-expense-amount").value = expense.amount || "";
+  document.getElementById("edit-expense-payment").value =
+    expense.paymentMethod || "Cash";
+  document.getElementById("edit-expense-description").value =
+    expense.description || "";
+
+  document.getElementById("edit-expense-modal").style.display = "flex";
+};
+
+// ========================================
+// CLOSE EDIT EXPENSE MODAL
+// ========================================
+
+function closeExpenseModal() {
+  document.getElementById("edit-expense-modal").style.display = "none";
+}
+
+document
+  .getElementById("close-expense-modal")
+  ?.addEventListener("click", closeExpenseModal);
+
+document
+  .getElementById("cancel-expense-edit")
+  ?.addEventListener("click", closeExpenseModal);
+
+document
+  .getElementById("edit-expense-modal")
+  ?.addEventListener("click", (event) => {
+    if (event.target.id === "edit-expense-modal") {
+      closeExpenseModal();
+    }
+  });
+
+// ========================================
+// SAVE EDITED EXPENSE
+// ========================================
+
+document
+  .getElementById("edit-expense-form")
+  ?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const token = getToken();
+    const expenseId = document.getElementById("edit-expense-id").value;
+
+    if (!token) {
+      showExpenseToast(
+        "Your session has expired. Please log in again.",
+        "error",
+      );
+      return;
+    }
+
+    const amount = Number(document.getElementById("edit-expense-amount").value);
+
+    const expenseData = {
+      name: document.getElementById("edit-expense-name").value.trim(),
+      category: document.getElementById("edit-expense-category").value,
+      amount,
+      paymentMethod: document.getElementById("edit-expense-payment").value,
+      description: document
+        .getElementById("edit-expense-description")
+        .value.trim(),
+    };
+
+    if (!expenseData.name || !Number.isFinite(amount) || amount <= 0) {
+      showExpenseToast("Please enter valid expense details.", "error");
+      return;
+    }
+
+    const saveButton = document.getElementById("save-expense-edit");
+
+    saveButton.disabled = true;
+    saveButton.textContent = "Saving...";
+
+    try {
+      const response = await fetch(
+        `${backendURL}/api/admin/expenses/${encodeURIComponent(expenseId)}`,
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify(expenseData),
+        },
+      );
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Unable to update expense.");
+      }
+
+      closeExpenseModal();
+
+      await loadExpenses();
+
+      showExpenseToast("Expense updated successfully!");
+    } catch (error) {
+      console.error("Update expense error:", error);
+      showExpenseToast(error.message || "Failed to update expense.", "error");
+    } finally {
+      saveButton.disabled = false;
+      saveButton.innerHTML =
+        '<i class="fa-solid fa-floppy-disk"></i> Save Changes';
+    }
+  });
+
+// ========================================
+// DELETE EXPENSE
+// ========================================
+
+window.deleteExpense = function (expenseId) {
+  if (document.getElementById("delete-expense-confirm")) return;
+
+  const popup = document.createElement("div");
+  popup.id = "delete-expense-confirm";
+
+  popup.style.cssText = `
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.55);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 100000;
+    padding: 20px;
+  `;
+
+  popup.innerHTML = `
+    <div style="
+      background: white;
+      padding: 28px;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 380px;
+      text-align: center;
+    ">
+      <div style="font-size: 32px; color: #dc3545; margin-bottom: 12px;">
+        <i class="fa-solid fa-trash"></i>
+      </div>
+
+      <h3 style="color: #17345f; margin-bottom: 10px;">
+        Delete Expense?
+      </h3>
+
+      <p style="color: #666; margin-bottom: 22px;">
+        Are you sure you want to permanently delete this expense?
+        This action cannot be undone.
+      </p>
+
+      <div style="display: flex; gap: 10px;">
+        <button type="button" id="cancel-delete-expense"
+          style="flex:1; padding:11px; border:0; border-radius:6px; cursor:pointer;">
+          Cancel
+        </button>
+
+        <button type="button" id="confirm-delete-expense"
+          style="flex:1; padding:11px; background:#dc3545; color:white; border:0; border-radius:6px; cursor:pointer;">
+          Delete
+        </button>
+      </div>
+    </div>
+  `;
+
+  document.body.appendChild(popup);
+
+  document.getElementById("cancel-delete-expense").onclick = () => {
+    popup.remove();
+  };
+
+  document.getElementById("confirm-delete-expense").onclick = async () => {
+    const token = getToken();
+
+    if (!token) {
+      popup.remove();
+      showExpenseToast(
+        "Your session has expired. Please log in again.",
+        "error",
+      );
+      return;
+    }
+
+    const deleteButton = document.getElementById("confirm-delete-expense");
+
+    deleteButton.disabled = true;
+    deleteButton.textContent = "Deleting...";
+
+    try {
+      const response = await fetch(
+        `${backendURL}/api/admin/expenses/${encodeURIComponent(expenseId)}`,
+        {
+          method: "DELETE",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        },
+      );
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Unable to delete expense.");
+      }
+
+      popup.remove();
+
+      await loadExpenses();
+
+      showExpenseToast("Expense deleted successfully!");
+    } catch (error) {
+      console.error("Delete expense error:", error);
+
+      popup.remove();
+
+      showExpenseToast(error.message || "Failed to delete expense.", "error");
+    }
+  };
+};
+
+// ========================================
+// LOAD SHOP REVENUE SUMMARY
+// ========================================
+
+async function loadShopRevenue() {
+  const token = getToken();
+
+  if (!token) return;
+
+  setText("shop-total-revenue", "Loading...");
+  setText("shop-items-sold", "Loading...");
+  setText("shop-transactions", "Loading...");
+  setText("best-selling-shop-item", "Loading...");
+  setText("best-selling-shop-item-quantity", "Loading...");
+
+  try {
+    const response = await fetch(`${backendURL}/api/admin/shop-revenue`, {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(data.message || "Unable to load shop revenue.");
+    }
+
+    setText("shop-total-revenue", formatCurrency(data.totalRevenue));
+
+    setText("shop-items-sold", data.totalItemsSold ?? 0);
+
+    setText("shop-transactions", data.totalTransactions ?? 0);
+
+    if (data.bestSellingShopItem) {
+      setText("best-selling-shop-item", data.bestSellingShopItem._id);
+
+      setText(
+        "best-selling-shop-item-quantity",
+        `${data.bestSellingShopItem.quantitySold} items sold`,
+      );
+    } else {
+      setText("best-selling-shop-item", "--");
+
+      setText("best-selling-shop-item-quantity", "No sales recorded yet");
+    }
+  } catch (error) {
+    console.error("Shop revenue loading error:", error);
+
+    setText("shop-total-revenue", "--");
+    setText("shop-items-sold", "--");
+    setText("shop-transactions", "--");
+    setText("best-selling-shop-item", "--");
+
+    setText("best-selling-shop-item-quantity", "Unable to load shop revenue");
+  }
+}
+
+// ========================================
+// LOAD DRINK REVENUE SUMMARY
+// ========================================
+
+async function loadDrinkRevenue() {
+  const token = getToken();
+
+  if (!token) return;
+
+  setText("drink-total-revenue", "Loading...");
+  setText("drink-items-sold", "Loading...");
+  setText("drink-transactions", "Loading...");
+  setText("best-selling-drink", "Loading...");
+  setText("best-selling-drink-quantity", "Loading...");
+
+  try {
+    const response = await fetch(`${backendURL}/api/admin/drink-revenue`, {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(data.message || "Unable to load drink revenue.");
+    }
+
+    setText("drink-total-revenue", formatCurrency(data.totalRevenue));
+
+    setText("drink-items-sold", data.totalItemsSold ?? 0);
+
+    setText("drink-transactions", data.totalTransactions ?? 0);
+
+    if (data.bestSellingDrink) {
+      setText("best-selling-drink", data.bestSellingDrink._id);
+
+      setText(
+        "best-selling-drink-quantity",
+        `${data.bestSellingDrink.quantitySold} drinks sold`,
+      );
+    } else {
+      setText("best-selling-drink", "--");
+      setText("best-selling-drink-quantity", "No sales recorded yet");
+    }
+  } catch (error) {
+    console.error("Drink revenue loading error:", error);
+
+    setText("drink-total-revenue", "--");
+    setText("drink-items-sold", "--");
+    setText("drink-transactions", "--");
+    setText("best-selling-drink", "--");
+    setText("best-selling-drink-quantity", "Unable to load drink revenue");
+  }
+}
 
 // ========================================
 // NAVIGATION CLICK EVENTS
@@ -879,8 +1639,8 @@ document.addEventListener("click", (event) => {
   event.preventDefault();
 
   showDashboardPage(pageId);
-});
 
+});
 
 // ========================================
 // HANDLE DIRECT PAGE HASH
@@ -957,15 +1717,28 @@ async function loadAdminProfile() {
       return false;
     }
 
+    // ADMIN NAME
     const fullName = data.user.fullName || "Administrator";
 
     setText("admin-name", fullName);
     updateWelcomeGreeting(fullName);
 
+    // ADMIN PROFILE IMAGE
+    const adminImage = document.getElementById("admin-profile-image");
+
+    if (adminImage) {
+      adminImage.src =
+        data.user.profileImage || "../images/business-logocompany9.png";
+
+      adminImage.onerror = function () {
+        this.onerror = null;
+        this.src = "../images/business-logocompany9.png";
+      };
+    }
+
     return true;
   } catch (error) {
     console.error("Admin profile error:", error);
-
     return false;
   }
 }
@@ -1076,6 +1849,174 @@ async function loadDashboardStats() {
   }
 }
 
+// ==========================================
+// LOAD STAFF ACCOUNTS
+// ==========================================
+
+
+async function loadStaff() {
+  const tbody = document.getElementById("staff-table-body");
+
+  if (!tbody) return;
+
+  try {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="6">Loading staff accounts...</td>
+      </tr>
+    `;
+
+    const response = await fetch(`${backendURL}/api/admin/staff`, {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${getToken()}`,
+      },
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(data.message || "Failed to load staff.");
+    }
+
+    allStaff = data.users || [];
+
+    // Update summary cards
+    setText("total-staff-count", allStaff.length);
+
+    setText(
+      "total-admin-count",
+      allStaff.filter((user) => user.role === "admin").length
+    );
+
+    setText(
+      "total-regular-staff",
+      allStaff.filter((user) => user.role === "staff").length
+    );
+
+    // Get search and role filter values
+    const searchInput = document.getElementById("staff-search");
+    const roleFilter = document.getElementById("staff-role-filter");
+
+    const searchTerm = searchInput?.value.trim().toLowerCase() || "";
+    const selectedRole = roleFilter?.value || "all";
+
+    // Apply search and role filters
+    const filteredStaff = allStaff.filter((user) => {
+      const matchesSearch =
+        (user.fullName || "").toLowerCase().includes(searchTerm) ||
+        (user.email || "").toLowerCase().includes(searchTerm) ||
+        (user.phone || "").toLowerCase().includes(searchTerm);
+
+      const matchesRole =
+        selectedRole === "all" || user.role === selectedRole;
+
+      return matchesSearch && matchesRole;
+    });
+
+    if (!filteredStaff.length) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="6">No matching staff accounts found.</td>
+        </tr>
+      `;
+      return;
+    }
+
+    tbody.innerHTML = filteredStaff
+      .map((user) => {
+
+        // Account status
+        const isActive = user.isActive !== false;
+
+        const statusBadge = isActive
+          ? `<span class="staff-status-badge staff-status-active">Active</span>`
+          : `<span class="staff-status-badge staff-status-inactive">Inactive</span>`;
+
+        // Role badge
+        const roleBadge = user.role === "admin"
+          ? `<span class="staff-role-badge staff-role-admin">Administrator</span>`
+          : `<span class="staff-role-badge staff-role-regular">Staff</span>`;
+
+        // Activate / Deactivate button
+        const statusButton = isActive
+          ? `
+            <button
+              type="button"
+              class="staff-status-toggle-btn staff-deactivate-btn"
+              data-user-id="${escapeHTML(user._id)}"
+              data-is-active="true"
+              title="Deactivate Account"
+            >
+              <i class="fa-solid fa-user-slash"></i>
+              Deactivate
+            </button>
+          `
+          : `
+            <button
+              type="button"
+              class="staff-status-toggle-btn staff-activate-btn"
+              data-user-id="${escapeHTML(user._id)}"
+              data-is-active="false"
+              title="Activate Account"
+            >
+              <i class="fa-solid fa-user-check"></i>
+              Activate
+            </button>
+          `;
+
+        return `
+          <tr>
+            <td>${escapeHTML(user.fullName || "-")}</td>
+
+            <td>${escapeHTML(user.email || "-")}</td>
+
+            <td>${escapeHTML(user.phone || "-")}</td>
+
+            <td>${roleBadge}</td>
+
+            <td>${statusBadge}</td>
+
+            <td>
+              <div class="expense-actions">
+
+                <button
+                  type="button"
+                  class="staff-view-btn"
+                  data-user-id="${escapeHTML(user._id)}"
+                  title="View Staff Details"
+                >
+                  <i class="fa-solid fa-eye"></i>
+                </button>
+
+                <button
+                  type="button"
+                  class="staff-edit-btn"
+                  data-user-id="${escapeHTML(user._id)}"
+                  title="Edit Staff Information"
+                >
+                  <i class="fa-solid fa-pen-to-square"></i>
+                </button>
+
+                ${statusButton}
+
+              </div>
+            </td>
+          </tr>
+        `;
+      })
+      .join("");
+
+  } catch (error) {
+    console.error("Staff loading error:", error);
+
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="6">Unable to load staff accounts.</td>
+      </tr>
+    `;
+  }
+}
 
 
 // ========================================
@@ -1109,22 +2050,22 @@ async function loadFoodSales(period = "all", from = "", to = "") {
   `;
 
   try {
-const params = new URLSearchParams({ period });
+    const params = new URLSearchParams({ period });
 
-if (period === "custom") {
-  params.append("from", from);
-  params.append("to", to);
-}
-
-const response = await fetch(
-  `${backendURL}/api/admin/food-sales?${params.toString()}`,
-  {
-    method: "GET",
-    headers: {
-      Authorization: `Bearer ${token}`
+    if (period === "custom") {
+      params.append("from", from);
+      params.append("to", to);
     }
-  }
-);
+
+    const response = await fetch(
+      `${backendURL}/api/admin/food-sales?${params.toString()}`,
+      {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      },
+    );
 
     const data = await response.json();
 
@@ -1145,7 +2086,9 @@ const response = await fetch(
       return;
     }
 
-    salesBody.innerHTML = sales.map(sale => `
+    salesBody.innerHTML = sales
+      .map(
+        (sale) => `
       <tr>
         <td>${escapeHTML(formatActivityDate(sale.createdAt))}</td>
         <td>${escapeHTML(sale.foodName || "N/A")}</td>
@@ -1159,8 +2102,9 @@ const response = await fetch(
           </span>
         </td>
       </tr>
-    `).join("");
-
+    `,
+      )
+      .join("");
   } catch (error) {
     console.error("Food sales loading error:", error);
 
@@ -1174,7 +2118,6 @@ const response = await fetch(
   }
 }
 
-
 // ========================================
 // LOAD FOOD REVENUE STATISTICS
 // ========================================
@@ -1191,15 +2134,12 @@ async function loadFoodRevenue() {
   setText("best-selling-food-quantity", "Loading...");
 
   try {
-    const response = await fetch(
-      `${backendURL}/api/admin/food-revenue`,
-      {
-        method: "GET",
-        headers: {
-          Authorization: `Bearer ${token}`
-        }
-      }
-    );
+    const response = await fetch(`${backendURL}/api/admin/food-revenue`, {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
 
     const data = await response.json();
 
@@ -1215,13 +2155,12 @@ async function loadFoodRevenue() {
       setText("best-selling-food", data.bestSellingFood._id);
       setText(
         "best-selling-food-quantity",
-        `${data.bestSellingFood.quantitySold} portions sold`
+        `${data.bestSellingFood.quantitySold} portions sold`,
       );
     } else {
       setText("best-selling-food", "--");
       setText("best-selling-food-quantity", "No sales recorded yet");
     }
-
   } catch (error) {
     console.error("Food revenue loading error:", error);
 
@@ -1232,127 +2171,6 @@ async function loadFoodRevenue() {
     setText("best-selling-food-quantity", "Unable to load statistics");
   }
 }
-
-
-
-// ========================================
-// LOAD FOOD REVENUE STATISTICS
-// ========================================
-
-async function loadFoodRevenue() {
-  const token = getToken();
-
-  if (!token) return;
-
-  setText("food-total-revenue", "Loading...");
-  setText("food-items-sold", "...");
-  setText("food-transactions", "...");
-  setText("best-selling-food", "...");
-  setText("best-selling-food-quantity", "Loading...");
-
-  try {
-    const response = await fetch(
-      `${backendURL}/api/admin/food-revenue`,
-      {
-        method: "GET",
-        headers: {
-          Authorization: `Bearer ${token}`
-        }
-      }
-    );
-
-    const data = await response.json();
-
-    if (!response.ok || !data.success) {
-      throw new Error(data.message || "Unable to load food revenue.");
-    }
-
-    setText("food-total-revenue", formatCurrency(data.totalRevenue));
-    setText("food-items-sold", data.totalItemsSold ?? 0);
-    setText("food-transactions", data.totalTransactions ?? 0);
-
-    if (data.bestSellingFood) {
-      setText("best-selling-food", data.bestSellingFood._id);
-      setText(
-        "best-selling-food-quantity",
-        `${data.bestSellingFood.quantitySold} portions sold`
-      );
-    } else {
-      setText("best-selling-food", "--");
-      setText("best-selling-food-quantity", "No sales recorded yet");
-    }
-
-  } catch (error) {
-    console.error("Food revenue loading error:", error);
-
-    setText("food-total-revenue", "--");
-    setText("food-items-sold", "--");
-    setText("food-transactions", "--");
-    setText("best-selling-food", "--");
-    setText("best-selling-food-quantity", "Unable to load statistics");
-  }
-}
-
-// ========================================
-// LOAD FOOD REVENUE STATISTICS
-// ========================================
-
-async function loadFoodRevenue() {
-  const token = getToken();
-
-  if (!token) return;
-
-  setText("food-total-revenue", "Loading...");
-  setText("food-items-sold", "...");
-  setText("food-transactions", "...");
-  setText("best-selling-food", "...");
-  setText("best-selling-food-quantity", "Loading...");
-
-  try {
-    const response = await fetch(
-      `${backendURL}/api/admin/food-revenue`,
-      {
-        method: "GET",
-        headers: {
-          Authorization: `Bearer ${token}`
-        }
-      }
-    );
-
-    const data = await response.json();
-
-    if (!response.ok || !data.success) {
-      throw new Error(data.message || "Unable to load food revenue.");
-    }
-
-    setText("food-total-revenue", formatCurrency(data.totalRevenue));
-    setText("food-items-sold", data.totalItemsSold ?? 0);
-    setText("food-transactions", data.totalTransactions ?? 0);
-
-    if (data.bestSellingFood) {
-      setText("best-selling-food", data.bestSellingFood._id);
-      setText(
-        "best-selling-food-quantity",
-        `${data.bestSellingFood.quantitySold} portions sold`
-      );
-    } else {
-      setText("best-selling-food", "--");
-      setText("best-selling-food-quantity", "No sales recorded yet");
-    }
-
-  } catch (error) {
-    console.error("Food revenue loading error:", error);
-
-    setText("food-total-revenue", "--");
-    setText("food-items-sold", "--");
-    setText("food-transactions", "--");
-    setText("best-selling-food", "--");
-    setText("best-selling-food-quantity", "Unable to load statistics");
-  }
-}
-
-
-
 
 // ========================================
 // DASHBOARD LOADING STATES
@@ -2237,10 +3055,10 @@ function openBookingModal(booking, mode = "view") {
 
       // Refresh bookings and dashboard statistics.
       await Promise.all([
-  loadAllBookings(),
-  loadDashboardStats(),
-  loadDailyActivity()
-]);
+        loadAllBookings(),
+        loadDashboardStats(),
+        loadDailyActivity(),
+      ]);
 
       // Find the refreshed booking.
       const refreshedBooking = allBookings.find(
@@ -2364,10 +3182,10 @@ function openBookingModal(booking, mode = "view") {
 
         // Refresh bookings and dashboard statistics.
         await Promise.all([
-  loadAllBookings(),
-  loadDashboardStats(),
-  loadDailyActivity()
-]);
+          loadAllBookings(),
+          loadDashboardStats(),
+          loadDailyActivity(),
+        ]);
 
         // Find updated booking.
         const updatedBooking = allBookings.find(
@@ -2469,10 +3287,10 @@ if (refreshBtn) {
 
     try {
       await Promise.all([
-  loadDashboardStats(),
-  loadAllBookings(),
-  loadDailyActivity()
-]);
+        loadDashboardStats(),
+        loadAllBookings(),
+        loadDailyActivity(),
+      ]);
     } finally {
       if (icon) {
         icon.classList.remove("fa-spin");
@@ -2482,7 +3300,6 @@ if (refreshBtn) {
     }
   });
 }
-
 
 // REFRESH FOOD MANAGEMENT DATA
 const refreshFoodBtn = document.getElementById("refresh-food-btn");
@@ -2495,9 +3312,9 @@ refreshFoodBtn?.addEventListener("click", async () => {
       loadFoodSales(
         foodDateFilter?.value || "all",
         foodDateFrom?.value || "",
-        foodDateTo?.value || ""
+        foodDateTo?.value || "",
       ),
-      loadFoodRevenue()
+      loadFoodRevenue(),
     ]);
   } catch (error) {
     console.error("Food data refresh error:", error);
@@ -2506,6 +3323,55 @@ refreshFoodBtn?.addEventListener("click", async () => {
   }
 });
 
+// ========================================
+// REFRESH DRINKS MANAGEMENT DATA
+// ========================================
+
+const refreshDrinksBtn = document.getElementById("refresh-drinks-btn");
+
+refreshDrinksBtn?.addEventListener("click", async () => {
+  refreshDrinksBtn.disabled = true;
+
+  try {
+    await Promise.all([
+      loadDrinkSales(
+        drinkDateFilter?.value || "all",
+        drinkDateFrom?.value || "",
+        drinkDateTo?.value || "",
+      ),
+      loadDrinkRevenue(),
+    ]);
+  } catch (error) {
+    console.error("Drinks data refresh error:", error);
+  } finally {
+    refreshDrinksBtn.disabled = false;
+  }
+});
+
+// ========================================
+// REFRESH SHOP MANAGEMENT DATA
+// ========================================
+
+const refreshShopBtn = document.getElementById("refresh-shop-btn");
+
+refreshShopBtn?.addEventListener("click", async () => {
+  refreshShopBtn.disabled = true;
+
+  try {
+    await Promise.all([
+      loadShopSales(
+        shopDateFilter?.value || "all",
+        shopDateFrom?.value || "",
+        shopDateTo?.value || "",
+      ),
+      loadShopRevenue(),
+    ]);
+  } catch (error) {
+    console.error("Shop data refresh error:", error);
+  } finally {
+    refreshShopBtn.disabled = false;
+  }
+});
 
 // FOOD SALES DATE FILTERS
 const foodDateFilter = document.getElementById("food-date-filter");
@@ -2550,32 +3416,167 @@ applyFoodDateFilter?.addEventListener("click", async () => {
 });
 
 // ========================================
-// LOGOUT
+// DRINK SALES DATE FILTERS
 // ========================================
+
+const drinkDateFilter = document.getElementById("drink-date-filter");
+const drinkCustomDateRange = document.getElementById("drink-custom-date-range");
+const drinkDateFrom = document.getElementById("drink-date-from");
+const drinkDateTo = document.getElementById("drink-date-to");
+const applyDrinkDateFilter = document.getElementById("apply-drink-date-filter");
+
+// Show or hide custom date fields
+drinkDateFilter?.addEventListener("change", () => {
+  const isCustom = drinkDateFilter.value === "custom";
+
+  if (drinkCustomDateRange) {
+    drinkCustomDateRange.hidden = !isCustom;
+  }
+});
+
+// Apply selected date filter
+applyDrinkDateFilter?.addEventListener("click", async () => {
+  const period = drinkDateFilter.value;
+
+  const from = drinkDateFrom.value;
+  const to = drinkDateTo.value;
+
+  if (period === "custom") {
+    if (!from || !to) {
+      alert("Please select both the start date and end date.");
+      return;
+    }
+
+    if (from > to) {
+      alert("The start date cannot be later than the end date.");
+      return;
+    }
+  }
+
+  applyDrinkDateFilter.disabled = true;
+
+  try {
+    await loadDrinkSales(period, from, to);
+  } finally {
+    applyDrinkDateFilter.disabled = false;
+  }
+});
+
+// ========================================
+// SHOP SALES DATE FILTERS
+// ========================================
+
+const shopDateFilter = document.getElementById("shop-date-filter");
+const shopCustomDateRange = document.getElementById("shop-custom-date-range");
+const shopDateFrom = document.getElementById("shop-date-from");
+const shopDateTo = document.getElementById("shop-date-to");
+const applyShopDateFilter = document.getElementById("apply-shop-date-filter");
+
+// Show or hide custom date fields
+shopDateFilter?.addEventListener("change", () => {
+  const isCustom = shopDateFilter.value === "custom";
+
+  if (shopCustomDateRange) {
+    shopCustomDateRange.hidden = !isCustom;
+  }
+});
+
+// Apply selected date filter
+applyShopDateFilter?.addEventListener("click", async () => {
+  const period = shopDateFilter.value;
+
+  const from = shopDateFrom.value;
+  const to = shopDateTo.value;
+
+  if (period === "custom") {
+    if (!from || !to) {
+      alert("Please select both the start date and end date.");
+      return;
+    }
+
+    if (from > to) {
+      alert("The start date cannot be later than the end date.");
+      return;
+    }
+  }
+
+  applyShopDateFilter.disabled = true;
+
+  try {
+    await loadShopSales(period, from, to);
+  } finally {
+    applyShopDateFilter.disabled = false;
+  }
+});
+
+// ===== LOGOUT WITH CUSTOM CONFIRMATION =====
 
 if (logoutBtn) {
   logoutBtn.addEventListener("click", () => {
-    const confirmLogout = confirm("Are you sure you want to sign out?");
+    // Prevent multiple confirmation popups
+    if (document.getElementById("logout-confirm-popup")) return;
 
-    if (!confirmLogout) return;
+    const popup = document.createElement("div");
+    popup.id = "logout-confirm-popup";
 
-    localStorage.removeItem("userToken");
-    localStorage.removeItem("userId");
-    localStorage.removeItem("userRole");
+    popup.innerHTML = `
+      <div class="logout-confirm-card">
+        <div class="logout-confirm-icon">
+          <i class="fa-solid fa-right-from-bracket"></i>
+        </div>
 
-    sessionStorage.clear();
+        <h3>Sign Out?</h3>
 
-    window.location.replace("../index.html");
+        <p>Are you sure you want to sign out of your account?</p>
+
+        <div class="logout-confirm-actions">
+          <button type="button" id="cancel-logout">
+            Cancel
+          </button>
+
+          <button type="button" id="confirm-logout">
+            Yes, Logout
+          </button>
+        </div>
+      </div>
+    `;
+
+    document.body.appendChild(popup);
+
+    // Cancel logout
+    document.getElementById("cancel-logout").onclick = () => {
+      popup.remove();
+    };
+
+    // Confirm logout
+    document.getElementById("confirm-logout").onclick = () => {
+      localStorage.removeItem("userToken");
+      localStorage.removeItem("userId");
+      localStorage.removeItem("userRole");
+
+      sessionStorage.clear();
+
+      Toastify({
+        text: "Logged out successfully!",
+        duration: 1200,
+        gravity: "top",
+        position: "right",
+        style: {
+          background: "#198754",
+        },
+      }).showToast();
+
+      setTimeout(() => {
+        window.location.replace("../index.html");
+      }, 1200);
+    };
   });
 }
-
-
-
-
 
 // ========================================
 // INITIALIZE DASHBOARD
 // ========================================
+
 async function initializeDashboard() {
   try {
     const isAdmin = await loadAdminProfile();
@@ -2585,12 +3586,1100 @@ async function initializeDashboard() {
     await Promise.all([
       loadDashboardStats(),
       loadAllBookings(),
-      loadDailyActivity()
-    ]);
+      loadDailyActivity(),
 
+      // Drinks Management
+      loadDrinkSales(),
+      loadDrinkRevenue(),
+
+      // Shop Management
+      loadShopSales(),
+      loadShopRevenue(),
+
+      loadExpenses(),
+    ]);
   } catch (error) {
     console.error("Dashboard initialization error:", error);
   }
 }
 
 initializeDashboard();
+
+// ========================================
+// REPORTS & ANALYTICS
+// ========================================
+
+// Store the latest report for export and printing
+let currentReportsData = null;
+let currentReportPeriod = "";
+
+// Reports elements
+const reportsDateFilter = document.getElementById("reports-date-filter");
+const reportsDateFrom = document.getElementById("reports-date-from");
+const reportsDateTo = document.getElementById("reports-date-to");
+const reportsCustomDateRange = document.getElementById(
+  "reports-custom-date-range",
+);
+
+const applyReportsFilterBtn = document.getElementById("apply-reports-filter");
+
+const refreshReportsBtn = document.getElementById("refresh-reports-btn");
+
+// ========================================
+// SHOW / HIDE CUSTOM DATE FILTER
+// ========================================
+
+if (reportsDateFilter) {
+  reportsDateFilter.addEventListener("change", () => {
+    if (reportsCustomDateRange) {
+      reportsCustomDateRange.hidden = reportsDateFilter.value !== "custom";
+    }
+  });
+}
+
+// ========================================
+// LOAD REPORTS
+// ========================================
+
+async function loadReports() {
+  const token = getToken();
+
+  if (!token) {
+    console.error("No authentication token found.");
+    return;
+  }
+
+  if (!reportsDateFilter) return;
+
+  const period = reportsDateFilter.value || "month";
+
+  const params = new URLSearchParams();
+  params.set("period", period);
+
+  if (period === "custom") {
+    const from = reportsDateFrom?.value;
+    const to = reportsDateTo?.value;
+
+    if (!from || !to) {
+      console.error("Please select both custom dates.");
+      return;
+    }
+
+    if (from > to) {
+      console.error("The start date cannot be after the end date.");
+      return;
+    }
+
+    params.set("from", from);
+    params.set("to", to);
+  }
+
+  try {
+    if (refreshReportsBtn) {
+      refreshReportsBtn.disabled = true;
+    }
+
+    const response = await fetch(
+      `${backendURL}/api/admin/reports?${params.toString()}`,
+      {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      },
+    );
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(data.message || "Failed to load reports.");
+    }
+    currentReportsData = data;
+    currentReportPeriod = period;
+
+    // Summary statistics
+    const statistics = data.statistics;
+    const breakdown = data.revenueBreakdown;
+    const financial = data.financialOverview;
+
+    setText("reports-total-revenue", formatCurrency(statistics.totalRevenue));
+
+    setText("reports-total-expenses", formatCurrency(statistics.totalExpenses));
+
+    setText("reports-net-profit", formatCurrency(statistics.netProfit));
+
+    setText("reports-total-bookings", statistics.totalBookings);
+
+    // Revenue breakdown
+    setText(
+      "reports-booking-revenue",
+      formatCurrency(breakdown.bookingRevenue),
+    );
+
+    setText("reports-food-revenue", formatCurrency(breakdown.foodRevenue));
+
+    setText("reports-drink-revenue", formatCurrency(breakdown.drinkRevenue));
+
+    setText("reports-shop-revenue", formatCurrency(breakdown.shopRevenue));
+
+    // Update charts
+    updateRevenueBreakdownChart(breakdown);
+    updateFinancialOverviewChart(financial);
+
+    // Load detailed transactions using the same date filter
+    await loadReportTransactions();
+  } catch (error) {
+    console.error("Reports loading error:", error);
+  } finally {
+    if (refreshReportsBtn) {
+      refreshReportsBtn.disabled = false;
+    }
+  }
+}
+
+// ========================================
+// REVENUE BREAKDOWN CHART
+// ========================================
+
+function updateRevenueBreakdownChart(breakdown) {
+  const canvas = document.getElementById("revenueBreakdownChart");
+
+  if (!canvas || typeof Chart === "undefined") return;
+
+  if (
+    revenueBreakdownChart &&
+    typeof revenueBreakdownChart.destroy === "function"
+  ) {
+    revenueBreakdownChart.destroy();
+  }
+
+  revenueBreakdownChart = null;
+  revenueBreakdownChart = new Chart(canvas, {
+    type: "bar",
+
+    data: {
+      labels: ["Room Bookings", "Food Sales", "Drinks Sales", "Shop Sales"],
+
+      datasets: [
+        {
+          label: "Revenue (GH₵)",
+          data: [
+            breakdown.bookingRevenue,
+            breakdown.foodRevenue,
+            breakdown.drinkRevenue,
+            breakdown.shopRevenue,
+          ],
+          backgroundColor: ["#17345f", "#41679c", "#28a745", "#e0a800"],
+          borderRadius: 7,
+        },
+      ],
+    },
+
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+
+      plugins: {
+        legend: {
+          display: false,
+        },
+      },
+
+      scales: {
+        y: {
+          beginAtZero: true,
+        },
+      },
+    },
+  });
+}
+
+// ==========================================
+// STAFF MANAGEMENT EVENTS
+// ==========================================
+
+// Staff search filter
+const staffSearch = document.getElementById("staff-search");
+
+if (staffSearch) {
+  staffSearch.addEventListener("input", loadStaff);
+}
+
+// Staff role filter
+const staffRoleFilter = document.getElementById("staff-role-filter");
+
+if (staffRoleFilter) {
+  staffRoleFilter.addEventListener("change", loadStaff);
+}
+
+
+// ========================================
+// LOAD DETAILED TRANSACTIONS
+// ========================================
+
+async function loadReportTransactions() {
+  const token = getToken();
+  const tbody = document.getElementById("reports-transactions-body");
+
+  if (!token || !tbody || !reportsDateFilter) return;
+
+  const period = reportsDateFilter.value || "month";
+
+  const params = new URLSearchParams();
+  params.set("period", period);
+
+  if (period === "custom") {
+    const from = reportsDateFrom?.value;
+    const to = reportsDateTo?.value;
+
+    if (!from || !to || from > to) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="5">Please select a valid date range.</td>
+        </tr>
+      `;
+      return;
+    }
+
+    params.set("from", from);
+    params.set("to", to);
+  }
+
+  tbody.innerHTML = `
+    <tr>
+      <td colspan="5">Loading transactions...</td>
+    </tr>
+  `;
+
+  try {
+    const response = await fetch(
+      `${backendURL}/api/admin/transactions?${params.toString()}`,
+      {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      },
+    );
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(data.message || "Failed to load transactions.");
+    }
+
+    allReportTransactions = data.transactions || [];
+
+    renderReportTransactions();
+
+  } catch (error) {
+    console.error("Transaction loading error:", error);
+
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="5">Unable to load transactions. Please try again.</td>
+      </tr>
+    `;
+  }
+}
+
+// ========================================
+// TRANSACTION SEARCH AND FILTER VARIABLES
+// ========================================
+
+let allReportTransactions = [];
+
+const transactionSearchInput = document.getElementById(
+  "reports-transaction-search",
+);
+
+const transactionCategoryFilter = document.getElementById(
+  "reports-transaction-category",
+);
+
+function renderReportTransactions() {
+  const tbody = document.getElementById("reports-transactions-body");
+  if (!tbody) return;
+
+  const searchTerm = (transactionSearchInput?.value || "").trim().toLowerCase();
+
+  const selectedCategory = transactionCategoryFilter?.value || "all";
+
+  const filteredTransactions = allReportTransactions.filter((transaction) => {
+    const matchesCategory =
+      selectedCategory === "all" ||
+      (selectedCategory === "expense"
+        ? transaction.type === "Expense"
+        : transaction.category === selectedCategory);
+
+    const searchableText = [
+      transaction.customer,
+      transaction.type,
+      transaction.category,
+      transaction.description,
+      transaction.paymentMethod,
+    ]
+      .join(" ")
+      .toLowerCase();
+
+    return matchesCategory && searchableText.includes(searchTerm);
+  });
+
+  const total = filteredTransactions.reduce(
+    (sum, transaction) => sum + (Number(transaction.amount) || 0),
+    0,
+  );
+
+  setText("reports-transaction-count", filteredTransactions.length);
+  setText("reports-transaction-total", formatCurrency(total));
+
+  if (!filteredTransactions.length) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="5">No matching transactions found.</td>
+      </tr>
+    `;
+    return;
+  }
+
+  tbody.innerHTML = filteredTransactions
+    .map(
+      (transaction) => `
+    <tr>
+      <td>
+        ${escapeHTML(new Date(transaction.date).toLocaleDateString("en-GH"))}
+      </td>
+
+      <td>${escapeHTML(transaction.type)}</td>
+
+      <td>${escapeHTML(transaction.category)}</td>
+
+      <td>${escapeHTML(transaction.description)}</td>
+
+      <td>${formatCurrency(transaction.amount)}</td>
+    </tr>
+  `,
+    )
+    .join("");
+}
+
+// Transaction search listener
+if (transactionSearchInput) {
+  transactionSearchInput.addEventListener("input", renderReportTransactions);
+}
+
+// Transaction category filter listener
+if (transactionCategoryFilter) {
+  transactionCategoryFilter.addEventListener(
+    "change",
+    renderReportTransactions,
+  );
+}
+
+// ========================================
+// FINANCIAL OVERVIEW CHART
+// ========================================
+
+function updateFinancialOverviewChart(financial) {
+  const canvas = document.getElementById("financialOverviewChart");
+
+  if (!canvas || typeof Chart === "undefined") return;
+
+  if (
+    financialOverviewChart &&
+    typeof financialOverviewChart.destroy === "function"
+  ) {
+    financialOverviewChart.destroy();
+  }
+
+  financialOverviewChart = null;
+  financialOverviewChart = new Chart(canvas, {
+    type: "bar",
+
+    data: {
+      labels: ["Revenue", "Expenses", "Net Profit"],
+
+      datasets: [
+        {
+          label: "Amount (GH₵)",
+          data: [financial.revenue, financial.expenses, financial.profit],
+          backgroundColor: ["#28a745", "#dc3545", "#17345f"],
+          borderRadius: 7,
+        },
+      ],
+    },
+
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+
+      plugins: {
+        legend: {
+          display: false,
+        },
+      },
+
+      scales: {
+        y: {
+          beginAtZero: true,
+        },
+      },
+    },
+  });
+}
+
+// ========================================
+// REPORT BUTTON EVENTS
+// ========================================
+
+if (applyReportsFilterBtn) {
+  applyReportsFilterBtn.addEventListener("click", loadReports);
+}
+
+if (refreshReportsBtn) {
+  refreshReportsBtn.addEventListener("click", loadReports);
+}
+
+// ========================================
+// INITIAL REPORT LOAD
+// ========================================
+
+loadReports();
+
+// ========================================
+// REPORT EXPORT - CSV / EXCEL
+// ========================================
+
+const exportReportsBtn = document.getElementById("export-reports-btn");
+const printReportsBtn = document.getElementById("print-reports-btn");
+
+function getReportPeriodLabel() {
+  const period = currentReportPeriod;
+
+  if (period === "custom") {
+    return `${reportsDateFrom?.value || ""} to ${reportsDateTo?.value || ""}`;
+  }
+
+  const labels = {
+    all: "All Time",
+    today: "Today",
+    week: "This Week",
+    month: "This Month",
+    year: "This Year",
+  };
+
+  return labels[period] || period;
+}
+
+function exportReportsToCSV() {
+  if (!currentReportsData) {
+    alert("Please load a report before exporting.");
+    return;
+  }
+
+  const { statistics, revenueBreakdown } = currentReportsData;
+
+  const rows = [
+    ["ROYAL GEORGE GUESTHOUSE"],
+    ["FINANCIAL REPORT"],
+    ["Report Period", getReportPeriodLabel()],
+    ["Generated On", new Date().toLocaleString("en-GH")],
+    [],
+    ["FINANCIAL SUMMARY"],
+    ["Description", "Amount (GHS)"],
+    ["Total Revenue", statistics.totalRevenue],
+    ["Total Expenses", statistics.totalExpenses],
+    ["Estimated Net Profit", statistics.netProfit],
+    ["Total Bookings", statistics.totalBookings],
+    [],
+    ["REVENUE BREAKDOWN"],
+    ["Department", "Revenue (GHS)"],
+    ["Room Bookings", revenueBreakdown.bookingRevenue],
+    ["Food Sales", revenueBreakdown.foodRevenue],
+    ["Drinks Sales", revenueBreakdown.drinkRevenue],
+    ["Shop Sales", revenueBreakdown.shopRevenue],
+  ];
+
+  const csvContent = rows
+    .map((row) =>
+      row
+        .map((value) => {
+          const text = String(value ?? "");
+          return `"${text.replace(/"/g, '""')}"`;
+        })
+        .join(","),
+    )
+    .join("\r\n");
+
+  const blob = new Blob(["\uFEFF" + csvContent], {
+    type: "text/csv;charset=utf-8;",
+  });
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = `Royal-George-Report-${new Date().toISOString().slice(0, 10)}.csv`;
+
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+
+  URL.revokeObjectURL(url);
+}
+
+// ========================================
+// PRINT / SAVE REPORT AS PDF
+// ========================================
+
+function printReportsAsPDF() {
+  if (!currentReportsData) {
+    alert("Please load a report before printing.");
+    return;
+  }
+
+  const { statistics, revenueBreakdown } = currentReportsData;
+
+  const printWindow = window.open("", "_blank");
+
+  if (!printWindow) {
+    alert("Please allow pop-ups to print your report.");
+    return;
+  }
+
+  const money = (amount) => formatCurrency(amount);
+
+  printWindow.document.write(`
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+      <meta charset="UTF-8">
+      <title>Royal George Guesthouse Financial Report</title>
+
+      <style>
+        body {
+          font-family: Arial, sans-serif;
+          color: #222;
+          padding: 35px;
+          max-width: 900px;
+          margin: auto;
+        }
+
+        .report-header {
+          text-align: center;
+          border-bottom: 3px solid #17345f;
+          padding-bottom: 20px;
+          margin-bottom: 25px;
+        }
+
+        .report-header h1 {
+          color: #17345f;
+          margin-bottom: 8px;
+        }
+
+        .report-header p {
+          color: #666;
+          margin: 5px 0;
+        }
+
+        h2 {
+          color: #17345f;
+          margin-top: 30px;
+        }
+
+        table {
+          width: 100%;
+          border-collapse: collapse;
+          margin-top: 15px;
+        }
+
+        th, td {
+          border: 1px solid #ddd;
+          padding: 12px;
+          text-align: left;
+        }
+
+        th {
+          background: #17345f;
+          color: white;
+        }
+
+        .total-row {
+          font-weight: bold;
+          background: #f1f4f8;
+        }
+
+        .profit {
+          color: #198754;
+        }
+
+        .footer {
+          margin-top: 45px;
+          padding-top: 15px;
+          border-top: 1px solid #ddd;
+          text-align: center;
+          color: #777;
+          font-size: 12px;
+        }
+
+        @media print {
+          body {
+            padding: 0;
+          }
+
+          button {
+            display: none;
+          }
+        }
+      </style>
+    </head>
+
+    <body>
+
+      <div class="report-header">
+        <h1>ROYAL GEORGE GUESTHOUSE</h1>
+        <h2>Financial Report</h2>
+        <p>Report Period: ${escapeHTML(getReportPeriodLabel())}</p>
+        <p>Generated: ${escapeHTML(new Date().toLocaleString("en-GH"))}</p>
+      </div>
+
+      <h2>Financial Summary</h2>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Description</th>
+            <th>Amount</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr>
+            <td>Total Revenue</td>
+            <td>${money(statistics.totalRevenue)}</td>
+          </tr>
+
+          <tr>
+            <td>Total Expenses</td>
+            <td>${money(statistics.totalExpenses)}</td>
+          </tr>
+
+          <tr class="total-row">
+            <td>Estimated Net Profit</td>
+            <td class="profit">${money(statistics.netProfit)}</td>
+          </tr>
+
+          <tr>
+            <td>Total Bookings</td>
+            <td>${statistics.totalBookings}</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2>Revenue Breakdown</h2>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Department</th>
+            <th>Revenue</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr>
+            <td>Room Bookings</td>
+            <td>${money(revenueBreakdown.bookingRevenue)}</td>
+          </tr>
+
+          <tr>
+            <td>Food Sales</td>
+            <td>${money(revenueBreakdown.foodRevenue)}</td>
+          </tr>
+
+          <tr>
+            <td>Drinks Sales</td>
+            <td>${money(revenueBreakdown.drinkRevenue)}</td>
+          </tr>
+
+          <tr>
+            <td>Shop Sales</td>
+            <td>${money(revenueBreakdown.shopRevenue)}</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="footer">
+        Royal George Guesthouse | Internal Financial Report
+      </div>
+
+      <script>
+        window.onload = function() {
+          window.print();
+        };
+      <\/script>
+
+    </body>
+    </html>
+  `);
+
+  printWindow.document.close();
+}
+
+// ========================================
+// EXPORT BUTTON EVENTS
+// ========================================
+
+if (exportReportsBtn) {
+  exportReportsBtn.addEventListener("click", exportReportsToCSV);
+}
+
+if (printReportsBtn) {
+  printReportsBtn.addEventListener("click", printReportsAsPDF);
+}
+
+
+
+// ==========================================
+// STAFF DETAILS MODAL
+// ==========================================
+
+const staffModal = document.getElementById("staff-modal");
+
+function openStaffDetails(user) {
+  if (!user || !staffModal) return;
+
+  document.getElementById("staff-detail-name").textContent =
+    user.fullName || "-";
+
+  document.getElementById("staff-detail-email").textContent =
+    user.email || "-";
+
+  document.getElementById("staff-detail-phone").textContent =
+    user.phone || "-";
+
+  document.getElementById("staff-detail-role").textContent =
+    user.role || "-";
+
+  const createdDate = user.createdAt
+    ? new Date(user.createdAt).toLocaleDateString("en-GH", {
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      })
+    : "-";
+
+  document.getElementById("staff-detail-date").textContent =
+    createdDate;
+
+  staffModal.style.display = "flex";
+}
+
+// VIEW BUTTON EVENT
+const staffTableBody = document.getElementById("staff-table-body");
+
+if (staffTableBody) {
+  staffTableBody.addEventListener("click", (event) => {
+    const viewButton = event.target.closest(".staff-view-btn");
+
+    if (!viewButton) return;
+
+    const userId = viewButton.dataset.userId;
+
+    const selectedStaff = allStaff.find(
+      user => String(user._id) === String(userId)
+    );
+
+    if (selectedStaff) {
+      openStaffDetails(selectedStaff);
+    }
+  });
+}
+
+// CLOSE MODAL BUTTONS
+function closeStaffModal() {
+  if (staffModal) {
+    staffModal.style.display = "none";
+  }
+}
+
+document.getElementById("close-staff-modal")
+  ?.addEventListener("click", closeStaffModal);
+
+document.getElementById("close-staff-details")
+  ?.addEventListener("click", closeStaffModal);
+
+// CLOSE WHEN CLICKING OUTSIDE THE MODAL
+if (staffModal) {
+  staffModal.addEventListener("click", (event) => {
+    if (event.target === staffModal) {
+      closeStaffModal();
+    }
+  });
+}
+
+
+// ==========================================
+// OPEN EDIT STAFF MODAL
+// ==========================================
+
+const editStaffModal = document.getElementById("edit-staff-modal");
+
+function openEditStaffModal(user) {
+  if (!user || !editStaffModal) return;
+
+  document.getElementById("edit-staff-id").value = user._id || "";
+  document.getElementById("edit-staff-name").value = user.fullName || "";
+  document.getElementById("edit-staff-email").value = user.email || "";
+  document.getElementById("edit-staff-phone").value = user.phone || "";
+
+  editStaffModal.style.display = "flex";
+}
+
+// EDIT BUTTON EVENT
+if (staffTableBody) {
+  staffTableBody.addEventListener("click", (event) => {
+    const editButton = event.target.closest(".staff-edit-btn");
+
+    if (!editButton) return;
+
+    const userId = editButton.dataset.userId;
+
+    const selectedStaff = allStaff.find(
+      user => String(user._id) === String(userId)
+    );
+
+    if (selectedStaff) {
+      openEditStaffModal(selectedStaff);
+    }
+  });
+}
+
+// CLOSE EDIT MODAL
+function closeEditStaffModal() {
+  if (editStaffModal) {
+    editStaffModal.style.display = "none";
+  }
+}
+
+document.getElementById("close-edit-staff-modal")
+  ?.addEventListener("click", closeEditStaffModal);
+
+document.getElementById("cancel-edit-staff")
+  ?.addEventListener("click", closeEditStaffModal);
+
+// CLOSE WHEN CLICKING OUTSIDE
+if (editStaffModal) {
+  editStaffModal.addEventListener("click", (event) => {
+    if (event.target === editStaffModal) {
+      closeEditStaffModal();
+    }
+  });
+}
+
+
+// ==========================================
+// ACTIVATE / DEACTIVATE STAFF ACCOUNT
+// ==========================================
+
+if (staffTableBody) {
+  staffTableBody.addEventListener("click", async (event) => {
+
+    const statusButton = event.target.closest(
+      ".staff-status-toggle-btn"
+    );
+
+    if (!statusButton) return;
+
+    const userId = statusButton.dataset.userId;
+    const currentlyActive =
+      statusButton.dataset.isActive === "true";
+
+    const newStatus = !currentlyActive;
+
+    const selectedStaff = allStaff.find(
+      user => String(user._id) === String(userId)
+    );
+
+    if (!selectedStaff) return;
+
+    // Prevent changing your own account status
+    if (
+      String(selectedStaff._id) ===
+      String(localStorage.getItem("userId")) &&
+      newStatus === false
+    ) {
+      Toastify({
+        text: "You cannot deactivate your own account.",
+        duration: 3000,
+        gravity: "top",
+        position: "right",
+        backgroundColor: "#dc3545"
+      }).showToast();
+
+      return;
+    }
+
+    const action = newStatus ? "activate" : "deactivate";
+
+    try {
+      statusButton.disabled = true;
+      statusButton.innerHTML =
+        '<i class="fa-solid fa-spinner fa-spin"></i> Processing...';
+
+      const response = await fetch(
+        `${backendURL}/api/admin/staff/${encodeURIComponent(userId)}/status`,
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${getToken()}`
+          },
+          body: JSON.stringify({
+            isActive: newStatus
+          })
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(
+          data.message || `Unable to ${action} account.`
+        );
+      }
+
+      // Refresh staff table with updated database information
+      await loadStaff();
+
+      Toastify({
+        text: data.message,
+        duration: 3000,
+        gravity: "top",
+        position: "right",
+        backgroundColor: "#198754"
+      }).showToast();
+
+    } catch (error) {
+      console.error("Staff status update error:", error);
+
+      Toastify({
+        text: error.message || "Unable to update account status.",
+        duration: 4000,
+        gravity: "top",
+        position: "right",
+        backgroundColor: "#dc3545"
+      }).showToast();
+
+      await loadStaff();
+    }
+  });
+}
+
+
+// ==========================================
+// SAVE EDITED STAFF INFORMATION
+// ==========================================
+
+const editStaffForm = document.getElementById("edit-staff-form");
+
+if (editStaffForm) {
+  editStaffForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const userId = document.getElementById("edit-staff-id").value;
+    const saveButton = document.getElementById("save-edit-staff");
+
+    const fullName = document.getElementById("edit-staff-name").value.trim();
+    const email = document.getElementById("edit-staff-email").value.trim();
+    const phone = document.getElementById("edit-staff-phone").value.trim();
+
+    if (!userId || !fullName || !email) {
+      Toastify({
+        text: "Please provide the full name and email address.",
+        duration: 3000,
+        gravity: "top",
+        position: "right",
+        backgroundColor: "#dc3545"
+      }).showToast();
+
+      return;
+    }
+
+    try {
+      saveButton.disabled = true;
+      saveButton.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving...';
+
+      const response = await fetch(
+        `${backendURL}/api/admin/staff/${encodeURIComponent(userId)}`,
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${getToken()}`
+          },
+          body: JSON.stringify({
+            fullName,
+            email,
+            phone
+          })
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Failed to update staff information.");
+      }
+
+      // Update the local staff record.
+      const index = allStaff.findIndex(
+        user => String(user._id) === String(userId)
+      );
+
+      if (index !== -1) {
+        allStaff[index] = {
+          ...allStaff[index],
+          ...data.user
+        };
+      }
+
+      closeEditStaffModal();
+
+      // Refresh the staff table.
+      await loadStaff();
+
+      Toastify({
+        text: data.message || "Staff information updated successfully.",
+        duration: 3000,
+        gravity: "top",
+        position: "right",
+        backgroundColor: "#198754"
+      }).showToast();
+
+    } catch (error) {
+      console.error("Update staff error:", error);
+
+      Toastify({
+        text: error.message || "Unable to update staff information.",
+        duration: 4000,
+        gravity: "top",
+        position: "right",
+        backgroundColor: "#dc3545"
+      }).showToast();
+
+    } finally {
+      saveButton.disabled = false;
+      saveButton.innerHTML =
+        '<i class="fa-solid fa-floppy-disk"></i> Save Changes';
+    }
+  });
+}
+
+const refreshStaffBtn = document.getElementById("refresh-staff-btn");
+
+if (refreshStaffBtn) {
+  refreshStaffBtn.addEventListener("click", () => {
+    loadStaff();
+  });
+}

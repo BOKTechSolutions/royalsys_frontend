@@ -1,9 +1,11 @@
-// ===== CONFIGURATION =====
+
+// ======================================
+// CONFIGURATION
+// ======================================
+
 const backendURL = "https://rg-backend-iinternal.onrender.com";
 const userId = localStorage.getItem("userId");
 const token = localStorage.getItem("userToken");
-
-
 
 // ======================================
 // TOASTIFY NOTIFICATIONS
@@ -12,17 +14,17 @@ const token = localStorage.getItem("userToken");
 function showToast(message, type = "success") {
   const styles = {
     success: {
-      background: "linear-gradient(to right, #16a34a, #15803d)"
+      background: "linear-gradient(to right, #16a34a, #15803d)",
     },
     error: {
-      background: "linear-gradient(to right, #dc2626, #b91c1c)"
+      background: "linear-gradient(to right, #dc2626, #b91c1c)",
     },
     warning: {
-      background: "linear-gradient(to right, #f59e0b, #d97706)"
+      background: "linear-gradient(to right, #f59e0b, #d97706)",
     },
     info: {
-      background: "linear-gradient(to right, #2563eb, #1d4ed8)"
-    }
+      background: "linear-gradient(to right, #2563eb, #1d4ed8)",
+    },
   };
 
   if (typeof Toastify === "undefined") {
@@ -37,50 +39,151 @@ function showToast(message, type = "success") {
     position: "right",
     stopOnFocus: true,
     close: true,
-    style: styles[type] || styles.info
+    style: styles[type] || styles.info,
   }).showToast();
 }
 
+// ======================================
+// AUTHENTICATION CHECK
+// ======================================
 
-// Redirect if not logged in
 if (!userId || !token) {
   window.location.href = "/frontend/index.html";
 }
 
-// ===== LOAD USER DATA =====
+// ======================================
+// ACCOUNT OVERVIEW ELEMENTS
+// ======================================
+
+const overviewProfileImage = document.getElementById("overviewProfileImage");
+const overviewFullName = document.getElementById("overviewFullName");
+const overviewEmail = document.getElementById("overviewEmail");
+const overviewRole = document.getElementById("overviewRole");
+const accountStatus = document.getElementById("accountStatus");
+
+// ======================================
+// LOAD USER DATA
+// ======================================
+
 window.addEventListener("DOMContentLoaded", async () => {
+  if (!userId || !token) return;
+
   try {
     const res = await fetch(`${backendURL}/api/user/${userId}`, {
-      headers: { Authorization: `Bearer ${token}` },
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
     });
 
     if (!res.ok) {
-      const t = await res.text();
-      console.error("Load user failed:", res.status, t);
+      const errorText = await res.text();
+      console.error("Load user failed:", res.status, errorText);
+      showToast("Unable to load your profile.", "error");
       return;
     }
 
-    const data = await res.json(); // ✅ you were missing this
+    const data = await res.json();
 
-    if (data.success) {
-      const user = data.user;
-      document.getElementById("fullName").value = user.fullName || "";
-      document.getElementById("email").value = user.email || "";
-      document.getElementById("phone").value = user.phone || "";
-      document.getElementById("profileImage").src = user.profileImage || "/images/img.jpg";
-      document.getElementById("toggle2FA").checked = !!user.twoFactorEnabled;
-      document.getElementById("2faStatus").textContent = user.twoFactorEnabled ? "Enabled" : "Disabled";
-    } else {
+    if (!data.success || !data.user) {
       console.warn("Failed to load user:", data.message);
+      return;
     }
-  } catch (err) {
-    console.error("Error loading user data:", err);
+
+    const user = data.user;
+
+    // ==================================
+    // BACK TO DASHBOARD LINK
+    // ==================================
+
+    const backToDashboard = document.getElementById("backToDashboard");
+
+    if (backToDashboard) {
+      backToDashboard.href =
+        user.role === "admin"
+          ? "../../admin/admin.html"
+          : "../../dashboard/dashboard.html";
+    }
+
+    // ==================================
+    // ACCOUNT OVERVIEW
+    // ==================================
+
+    const imageUrl = user.profileImage || "/images/img.jpg";
+
+    if (overviewProfileImage) {
+      overviewProfileImage.src = imageUrl;
+    }
+
+    if (overviewFullName) {
+      overviewFullName.textContent = user.fullName || "Not provided";
+    }
+
+    if (overviewEmail) {
+      overviewEmail.textContent = user.email || "Not provided";
+    }
+
+    if (overviewRole) {
+      overviewRole.textContent =
+        user.role === "admin"
+          ? "Administrator"
+          : user.role === "staff"
+            ? "Staff"
+            : "Unknown";
+    }
+
+    // Active here means the authenticated profile was successfully loaded.
+    // This does not verify a separate database account-status field.
+    if (accountStatus) {
+      accountStatus.textContent = "Active";
+    }
+
+    // ==================================
+    // PROFILE EDITING FIELDS
+    // ==================================
+
+    const fullNameInput = document.getElementById("fullName");
+    const emailInput = document.getElementById("email");
+    const phoneInput = document.getElementById("phone");
+
+    if (fullNameInput) {
+      fullNameInput.value = user.fullName || "";
+    }
+
+    if (emailInput) {
+      emailInput.value = user.email || "";
+    }
+
+    if (phoneInput) {
+      phoneInput.value = user.phone || "";
+    }
+
+    // ==================================
+    // TWO-FACTOR AUTHENTICATION DISPLAY
+    // ==================================
+
+    const toggle2FA = document.getElementById("toggle2FA");
+    const twoFAStatus = document.getElementById("2faStatus");
+
+    if (toggle2FA) {
+      toggle2FA.checked = !!user.twoFactorEnabled;
+    }
+
+    if (twoFAStatus) {
+      twoFAStatus.textContent = user.twoFactorEnabled
+        ? "Enabled"
+        : "Disabled";
+    }
+
+  } catch (error) {
+    console.error("Error loading user data:", error);
+    showToast("An error occurred while loading your profile.", "error");
   }
 });
- 
 
+// ======================================
+// UPDATE PROFILE INFORMATION
+// ======================================
 
-// ===== UPDATE PROFILE INFORMATION =====
 const updateProfileForm = document.getElementById("updateProfileForm");
 
 if (updateProfileForm) {
@@ -92,7 +195,7 @@ if (updateProfileForm) {
     const phone = document.getElementById("phone").value.trim();
 
     if (!fullName || !email) {
-      showToast("Please provide your full name and email.", "warning");;
+      showToast("Please provide your full name and email.", "warning");
       return;
     }
 
@@ -100,9 +203,14 @@ if (updateProfileForm) {
       'button[type="submit"]'
     );
 
-    const originalText = submitButton.textContent;
-    submitButton.disabled = true;
-    submitButton.textContent = "Saving...";
+    const originalText = submitButton
+      ? submitButton.textContent
+      : "Save Changes";
+
+    if (submitButton) {
+      submitButton.disabled = true;
+      submitButton.textContent = "Saving...";
+    }
 
     try {
       const res = await fetch(`${backendURL}/api/user/${userId}`, {
@@ -124,18 +232,29 @@ if (updateProfileForm) {
         throw new Error(data.message || "Failed to update profile.");
       }
 
-      // Update local display using the saved response
-      if (data.user) {
-        document.getElementById("fullName").value =
-          data.user.fullName || fullName;
+      const updatedUser = data.user || {};
 
-        document.getElementById("email").value =
-          data.user.email || email;
+      // Update the editable fields
+      document.getElementById("fullName").value =
+        updatedUser.fullName || fullName;
 
-        document.getElementById("phone").value =
-          data.user.phone || phone;
+      document.getElementById("email").value =
+        updatedUser.email || email;
+
+      document.getElementById("phone").value =
+        updatedUser.phone || phone;
+
+      // Update Account Overview immediately
+      if (overviewFullName) {
+        overviewFullName.textContent =
+          updatedUser.fullName || fullName;
       }
-      
+
+      if (overviewEmail) {
+        overviewEmail.textContent =
+          updatedUser.email || email;
+      }
+
       showToast("Profile updated successfully!", "success");
 
     } catch (error) {
@@ -143,28 +262,51 @@ if (updateProfileForm) {
       showToast(error.message || "Unable to update profile.", "error");
 
     } finally {
-      submitButton.disabled = false;
-      submitButton.textContent = originalText;
+      if (submitButton) {
+        submitButton.disabled = false;
+        submitButton.textContent = originalText;
+      }
     }
   });
 }
 
+// ======================================
+// PROFILE IMAGE PREVIEW AND UPLOAD
+// ======================================
 
-
-// ===== IMAGE PREVIEW + UPLOAD =====
 const uploadInput = document.getElementById("uploadImage");
-const profileImage = document.getElementById("profileImage");
 
-if (uploadInput && profileImage) {
+if (uploadInput && overviewProfileImage) {
+
   uploadInput.addEventListener("change", async function (e) {
+
     const file = e.target.files[0];
+
     if (!file) return;
 
-    // Preview immediately
+    // Validate image type
+    if (!file.type.startsWith("image/")) {
+      showToast("Please select a valid image.", "warning");
+      uploadInput.value = "";
+      return;
+    }
+
+    // Validate image size (5MB)
+    if (file.size > 5 * 1024 * 1024) {
+      showToast("Image size must not exceed 5MB.", "warning");
+      uploadInput.value = "";
+      return;
+    }
+
+    const previousImage = overviewProfileImage.src;
+
+    // Preview image
     const reader = new FileReader();
+
     reader.onload = function (event) {
-      profileImage.src = event.target.result;
+      overviewProfileImage.src = event.target.result;
     };
+
     reader.readAsDataURL(file);
 
     // Prepare upload
@@ -172,71 +314,115 @@ if (uploadInput && profileImage) {
     formData.append("profileImage", file);
     formData.append("userId", userId);
 
-    const labelEl = uploadInput.nextElementSibling; // only works if your label is next sibling
-    const originalText = labelEl ? labelEl.innerText : "";
-    if (labelEl) labelEl.innerText = "Uploading...";
+    const uploadLabel = document.querySelector(
+      '.profile-picture-upload .upload-btn'
+    );
+
+    const originalText = uploadLabel
+      ? uploadLabel.innerHTML
+      : "";
+
+    if (uploadLabel) {
+      uploadLabel.innerHTML =
+        '<i class="fa-solid fa-spinner fa-spin"></i> Uploading...';
+    }
+
     uploadInput.disabled = true;
 
     try {
-      const res = await fetch(`${backendURL}/api/user/upload-profile-image`, {
-        method: "POST",
-        headers: { Authorization: `Bearer ${token}` },
-        body: formData,
-      });
+      const res = await fetch(
+        `${backendURL}/api/user/upload-profile-image`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+          body: formData,
+        }
+      );
 
-      const text = await res.text();
-      if (!res.ok) throw new Error(`HTTP ${res.status}: ${text}`);
+      const result = await res.json();
 
-      const result = JSON.parse(text);
-
-      if (result.success) {
-        profileImage.src = result.imageUrl;
-        showToast("Profile picture updated successfully!", "success");
-      } else {
-        showToast("Image upload failed. Please try again.", "error");
-        console.error("Upload failed:", result.message);
+      if (!res.ok || !result.success) {
+        throw new Error(
+          result.message || "Image upload failed."
+        );
       }
+
+      if (!result.imageUrl) {
+        throw new Error("The server did not return an image URL.");
+      }
+
+      // Update Account Overview with saved image
+      overviewProfileImage.src = result.imageUrl;
+
+      showToast(
+        "Profile picture updated successfully!",
+        "success"
+      );
+
     } catch (error) {
       console.error("Image upload error:", error);
-      showToast("An error occurred while uploading your image.", "error");
+
+      // Restore previous image if upload fails
+      overviewProfileImage.src = previousImage;
+
+      showToast(
+        error.message || "Unable to upload your image.",
+        "error"
+      );
+
     } finally {
-      if (labelEl) labelEl.innerText = originalText;
+      if (uploadLabel) {
+        uploadLabel.innerHTML = originalText;
+      }
+
       uploadInput.disabled = false;
+      uploadInput.value = "";
     }
   });
+
 } else {
-  console.warn("uploadImage or profileImage element not found.");
+  console.warn(
+    "uploadImage or overviewProfileImage element not found."
+  );
 }
 
+// ======================================
+// LOGOUT
+// ======================================
 
-// ===== LOGOUT =====
 function logout() {
+  localStorage.removeItem("userId");
+  localStorage.removeItem("userToken");
+  localStorage.removeItem("token");
 
-    // Clear authentication information
-    localStorage.removeItem("userId");
-    localStorage.removeItem("userToken");
-    localStorage.removeItem("token");
+  sessionStorage.clear();
 
-    // Clear session storage
-    sessionStorage.clear();
-
-    // Redirect to login page
-    window.location.href = "../../index.html";
+  window.location.href = "../../index.html";
 }
 
+// ======================================
+// CHANGE PASSWORD
+// ======================================
 
-// ===== CHANGE PASSWORD =====
 const changePasswordForm = document.getElementById("changePasswordForm");
 
 if (changePasswordForm) {
+
   changePasswordForm.addEventListener("submit", async (e) => {
+
     e.preventDefault();
 
-    const currentPassword = document.getElementById("currentPassword").value.trim();
-    const newPassword = document.getElementById("newPassword").value.trim();
-    const confirmPassword = document.getElementById("confirmPassword").value.trim();
+    const currentPassword = document
+      .getElementById("currentPassword").value.trim();
 
-    // basic validation
+    const newPassword = document
+      .getElementById("newPassword").value.trim();
+
+    const confirmPassword = document
+      .getElementById("confirmPassword").value.trim();
+
     if (!currentPassword || !newPassword || !confirmPassword) {
       showToast("Please fill all password fields.", "warning");
       return;
@@ -252,45 +438,59 @@ if (changePasswordForm) {
       return;
     }
 
-    try {
-      // ✅ IMPORTANT: change this URL to your real backend route
-      const res = await fetch(`${backendURL}/api/user/change-password`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          userId,
-          currentPassword,
-          newPassword,
-        }),
-      });
+    const submitButton = changePasswordForm.querySelector(
+      'button[type="submit"]'
+    );
 
-      const text = await res.text();
-      let data;
-      try {
-        data = JSON.parse(text);
-      } catch {
-        throw new Error(`Backend did not return JSON: ${text}`);
-      }
+    if (submitButton) {
+      submitButton.disabled = true;
+      submitButton.textContent = "Updating...";
+    }
+
+    try {
+      const res = await fetch(
+        `${backendURL}/api/user/change-password`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            userId,
+            currentPassword,
+            newPassword,
+          }),
+        }
+      );
+
+      const data = await res.json();
 
       if (!res.ok || !data.success) {
-        showToast(data.message || "Password change failed.", "error");
-        console.error("Change password failed:", res.status, data);
-        return;
+        throw new Error(
+          data.message || "Password change failed."
+        );
       }
-
 
       showToast("Password changed successfully!", "success");
       changePasswordForm.reset();
-    } catch (err) {
-      console.error("Change password error:", err);
-      showToast("An error occurred while changing your password.", "error");
+
+    } catch (error) {
+      console.error("Change password error:", error);
+
+      showToast(
+        error.message || "An error occurred while changing your password.",
+        "error"
+      );
+
+    } finally {
+      if (submitButton) {
+        submitButton.disabled = false;
+        submitButton.textContent = "Change Password";
+      }
     }
   });
+
 } else {
   console.warn("changePasswordForm element not found.");
 }
-
-

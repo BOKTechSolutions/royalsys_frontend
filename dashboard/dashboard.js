@@ -1,652 +1,500 @@
-function showSection(section){
-  const content = document.getElementById("dynamicContent");
+const API_BASE = "https://rg-backend-iinternal.onrender.com/api";
 
-  // Define all sections in an object
-  const sections = {
-    booking: `
-            <h3>Booking Section</h3>
-            <form id="bookingForm">
-                <div class="form-group">
-                    <label for="clientName">Client Name</label>
-                    <input type="text" id="clientName" placeholder="Enter Client Name" required>
-                </div>
-                <div class="form-group">
-                    <label for="phoneNumber">Phone Number</label>
-                    <input type="text" id="phoneNumber" placeholder="Enter Phone Number" required>
-                </div>
-                <div class="form-group">
-                     <label for="daysOfStay">Days of Stay</label>
-                    <input type="number" id="daysOfStay" placeholder="Enter Days of Stay" required>
-                </div>
-                <div class="form-group">
-                    <label for="paymentMethod">Payment Method</label>
-                    <select id="paymentMethod">
-                        <option value="cash">Cash</option>
-                        <option value="momo">Mobile Money</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label for="amountPaid">Amount Paid</label>
-                    <input type="number" id="amountPaid" placeholder="Enter Amount Paid" required>
-                </div>
-                <div class="form-group">
-                    <label for="roomBooked">Room Booked</label>
-                    <select id="roomBooked" required>
-                        <option value="" disabled selected>Select a room</option>
-                        <!-- Rooms 1 to 24 -->
-                        <option value="Room 1">Room 1</option>
-                        <option value="Room 2">Room 2</option>
-                        <option value="Room 3">Room 3</option>
-                        <option value="Room 4">Room 4</option>
-                        <option value="Room 5">Room 5</option>
-                        <option value="Room 6">Room 6</option>
-                        <option value="Room 7">Room 7</option>
-                        <option value="Room 8">Room 8</option>
-                        <option value="Room 9">Room 9</option>
-                        <option value="Room 10">Room 10</option>
-                        <option value="Room 11">Room 11</option>
-                        <option value="Room 12">Room 12</option>
-                        <option value="Room 13">Room 13</option>
-                        <option value="Room 14">Room 14</option>
-                        <option value="Room 15">Room 15</option>
-                        <option value="Room 16">Room 16</option>
-                        <option value="Room 17">Room 17</option>
-                        <option value="Room 18">Room 18</option>
-                        <option value="Room 19">Room 19</option>
-                        <option value="Room 20">Room 20</option>
-                        <option value="Room 21">Room 21</option>
-                        <option value="Room 22">Room 22</option>
-                        <option value="Room 23">Room 23</option>
-                        <option value="Room 24">Room 24</option>
-                        <!-- Other rooms... -->
-                        <option value="Conference Hall">Conference Hall</option>
-                    </select>
-                </div>
+// ======================================
+// DROPDOWN HELPERS
+// Use "Name", or ["Saved value", "Label shown"] when they differ
+// ======================================
+function options(items) {
+  return items
+    .map((item) => {
+      const [value, label] = Array.isArray(item) ? item : [item, item];
+      return `<option value="${value}">${label}</option>`;
+    })
+    .join("");
+}
 
-                <div class="form-group">
-                    <label for="arrivalDate">Date of Arrival</label>
-                    <input type="date" id="arrivalDate" required>
-                </div>
-                <div class="form-group">
-                    <label for="timeIn">Time-in (Check-in Time)</label>
-                    <input type="time" id="timeIn" required>
-                </div>
-                <div class="form-group">
-                    <label for="departureDate">Date of Departure</label>
-                    <input type="date" id="departureDate" required>
-                </div>
-                <div class="form-group">
-                    <label for="timeOfDeparture">Time of Departure</label>
-                    <input type="time" id="timeOfDeparture" required>
-                </div>
-                <div class="form-group full-width">
-                    <button type="submit">Save Booking</button>
-                </div>
-            </form>
-        `,
+function optionGroups(groups) {
+  return Object.entries(groups)
+    .map(([title, items]) => `<optgroup label="${title}">${options(items)}</optgroup>`)
+    .join("");
+}
 
-    history: `
-            <h3>Booking History</h3>
-            <form id="historyForm">
-                <label for="search">Search by Client Name</label>
-                <input type="text" id="search" placeholder="Enter Client Name">
-                <button type="submit">Search</button>
-            </form>
-            <div id="historyResults"></div>
-            <div class="booking-card"></div>
-        `,
+const ROOM_NUMBERS = Array.from({ length: 24 }, (_, i) => i + 1);
 
-    food: `
-<h3>Foods</h3>
-<form id="foodForm">
-    <label for="foodItem">Select Food Item</label>
-    <select id="foodItem" required>
+const FOOD_MENU = {
+  "Fufu Dishes": [
+    "Fufu with Palmnut soup", "Fufu with Groundnut soup", "Fufu with Ebunuebunu soup",
+    "Fufu with Goat light soup", "Fufu with Chicken light soup",
+    "Fufu with Beef light soup", "Fufu with Lamb light soup",
+  ],
+  "Banku Dishes": [
+    "Banku with Okra stew", "Banku with Palmnut soup", "Banku with Groundnut soup",
+    "Banku with Ebunuebunu soup", "Banku with Goat light soup",
+    "Banku with Chicken light soup", "Banku with Beef light soup",
+    "Banku with Grilled Tilapia & red/black sauce",
+  ],
+  "Rice Balls Dishes": [
+    "Rice balls with Palmnut soup", "Rice balls with Groundnut soup",
+    "Rice balls with Ebunuebunu soup", "Rice balls with Goat light soup",
+    "Rice balls with Chicken light soup", "Rice balls with Beef light soup",
+  ],
+  "Rice Dishes": [
+    "Fried rice + fish", "Fried rice + chicken", "Jollof + grilled fish",
+    "Jollof + grilled chicken", "Plain rice + soup", "Plain rice + palava sauce",
+    "Plain rice and egg stew", "Plain rice and tomato stew", "Assorted rice",
+    ["Plain rice and Stew", "Plain rice and stew"],
+  ],
+  "Yam &amp; Plantain Dishes": [
+    "Fried Yam + grilled tilapia", "Fried yam + chicken", "Boiled yam + soup",
+    "Boiled yam + palava sauce", "Boiled yam + abomu",
+    "Apem ampasie + palava sauce", "Apem ampasie + abomu",
+  ],
+  "Other Local Dishes": [
+    "Aprapransa", "Gari foto + fish", "Gari foto + chicken", "Gizzard meals", "Indomie",
+  ],
+  "Continental Dishes": [
+    "Pasta",
+    ["Roast chicken and vegetables", "Roast chicken + vegetables"],
+    "Roast meal, roast potatoes",
+  ],
+};
+
+const DRINK_MENU = {
+  "1: Beers": [
+    "Shandy", "Club - B", "Club - S", "Original - B", "Original - S", "Guinness",
+    "Hunters", "Savana", ["Orijin", "ORIJIN"], "Eagle", "Budweiser",
+    ["Carisberg", "Carlsberg"],
+  ],
+  "2: Soft drinks": [
+    "Pet malt", "Bottled malt", "Can malt", ["Betta-malt", "Beta-malt"],
+    ["Can Coke", "Can-Coke"], "Pet Coke", "Pet Fanta", "Bel-Active", "BB Cocktail",
+  ],
+  "3: Milk Shakes": ["Vitamilk"],
+  "4: Energy Drinks": ["Lucozade", "Redbull", "Vody"],
+  "5: Spirits": ["Jackdaniels", "Vodka", "SmirnOFF", "Kiss"],
+  "6: Carton Drinks": ["Don-simon", "Cerease", "Frutelli", "Tampico"],
+  "7: Water": ["Medium Water", "Big Water"],
+};
+
+const SHOP_ITEMS = [
+  "Sure Spray Women", "Sure Spray Men", "Body Splash Women", "Body Splash Men",
+  "Nivea Roll-on", "Sponge", "Kiss Condom", "Fiesta Condom", "Pepsodent Medium",
+  "VIP Toothbrushes", "Colgate Toothbrush", "Yazz Toothbrush", "Baby Oil Small",
+  "Baby Oil Big", "London Biscuit", "Nutrisnax Biscuit", "Milk Shortcake Big",
+  "Milk Shortcake Small", "Perk Biscuit", "Mentos Tablet", "Mentos Sachet",
+  "Nkatie Burger Big", "Nkatie Burger Small", "3to perfume",
+];
+
+const EXPENSE_CATEGORIES = [
+  "Utilities", "Salaries", "Maintenance", "Supplies", "Food Purchases",
+  "Transportation", "Internet", "Other",
+];
+
+const PAYMENT_OPTIONS = options(["Cash", "Mobile Money"]);
+
+// Shared price + quantity inputs (decimals such as 12.50 are allowed)
+function priceAndQuantity(prefix) {
+  return `
+    <label for="${prefix}Price">Price (GH₵)</label>
+    <input type="number" id="${prefix}Price" placeholder="Enter Price" min="0.01" step="0.01" required>
+
+    <label for="${prefix}Quantity">Quantity</label>
+    <input type="number" id="${prefix}Quantity" placeholder="Enter Quantity" min="1" step="1" required>
+  `;
+}
+
+// ======================================
+// SECTION TEMPLATES
+// ======================================
+const sections = {
+  booking: `
+    <h3>Booking Section</h3>
+    <form id="bookingForm">
+      <div class="form-group">
+        <label for="clientName">Client Name</label>
+        <input type="text" id="clientName" placeholder="Enter Client Name" required>
+      </div>
+      <div class="form-group">
+        <label for="phoneNumber">Phone Number</label>
+        <input type="tel" id="phoneNumber" placeholder="Enter Phone Number" required>
+      </div>
+      <div class="form-group">
+        <label for="daysOfStay">Days of Stay</label>
+        <input type="number" id="daysOfStay" placeholder="Enter Days of Stay" min="1" step="1" required>
+      </div>
+      <div class="form-group">
+        <label for="paymentMethod">Payment Method</label>
+        <select id="paymentMethod">${options([["cash", "Cash"], ["momo", "Mobile Money"]])}</select>
+      </div>
+      <div class="form-group">
+        <label for="amountPaid">Amount Paid (GH₵)</label>
+        <input type="number" id="amountPaid" placeholder="Enter Amount Paid" min="0" step="0.01" required>
+      </div>
+      <div class="form-group">
+        <label for="roomBooked">Room Booked</label>
+        <select id="roomBooked" required>
+          <option value="" disabled selected>Select a room</option>
+          ${options(ROOM_NUMBERS.map((n) => `Room ${n}`))}
+          <option value="Conference Hall">Conference Hall</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="arrivalDate">Date of Arrival</label>
+        <input type="date" id="arrivalDate" required>
+      </div>
+      <div class="form-group">
+        <label for="timeIn">Time-in (Check-in Time)</label>
+        <input type="time" id="timeIn" required>
+      </div>
+      <div class="form-group">
+        <label for="departureDate">Date of Departure</label>
+        <input type="date" id="departureDate" required>
+      </div>
+      <div class="form-group">
+        <label for="timeOfDeparture">Time of Departure</label>
+        <input type="time" id="timeOfDeparture" required>
+      </div>
+      <div class="form-group full-width">
+        <button type="submit">Save Booking</button>
+      </div>
+    </form>
+  `,
+
+  history: `
+    <h3>Booking History</h3>
+    <form id="historyForm">
+      <label for="search">Search by Client Name</label>
+      <input type="text" id="search" placeholder="Enter Client Name">
+      <button type="submit">Search</button>
+    </form>
+    <div id="historyResults"></div>
+  `,
+
+  food: `
+    <h3>Foods</h3>
+    <form id="foodForm">
+      <label for="foodItem">Select Food Item</label>
+      <select id="foodItem" required>
         <option value="">-- Select a Food --</option>
-        <optgroup label="Fufu Dishes">
-            <option value="Fufu with Palmnut soup">Fufu with Palmnut soup</option>
-            <option value="Fufu with Groundnut soup">Fufu with Groundnut soup</option>
-            <option value="Fufu with Ebunuebunu soup">Fufu with Ebunuebunu soup</option>
-            <option value="Fufu with Goat light soup">Fufu with Goat light soup</option>
-            <option value="Fufu with Chicken light soup">Fufu with Chicken light soup</option>
-            <option value="Fufu with Beef light soup">Fufu with Beef light soup</option>
-            <option value="Fufu with Lamb light soup">Fufu with Lamb light soup</option>
-        </optgroup>
+        ${optionGroups(FOOD_MENU)}
+      </select>
+      ${priceAndQuantity("food")}
+      <button type="submit">Save Food</button>
+    </form>
+  `,
 
-        <optgroup label="Banku Dishes">
-            <option value="Banku with Okra stew">Banku with Okra stew</option>
-            <option value="Banku with Palmnut soup">Banku with Palmnut soup</option>
-            <option value="Banku with Groundnut soup">Banku with Groundnut soup</option>
-            <option value="Banku with Ebunuebunu soup">Banku with Ebunuebunu soup</option>
-            <option value="Banku with Goat light soup">Banku with Goat light soup</option>
-            <option value="Banku with Chicken light soup">Banku with Chicken light soup</option>
-            <option value="Banku with Beef light soup">Banku with Beef light soup</option>
-            <option value="Banku with Grilled Tilapia & red/black sauce">Banku with Grilled Tilapia & red/black sauce</option>
-        </optgroup>
-        
-        <optgroup label="Rice Balls Dishes">
-            <option value="Rice balls with Palmnut soup">Rice balls with Palmnut soup</option>
-            <option value="Rice balls with Groundnut soup">Rice balls with Groundnut soup</option>
-            <option value="Rice balls with Ebunuebunu soup">Rice balls with Ebunuebunu soup</option>
-            <option value="Rice balls with Goat light soup">Rice balls with Goat light soup</option>
-            <option value="Rice balls with Chicken light soup">Rice balls with Chicken light soup</option>
-            <option value="Rice balls with Beef light soup">Rice balls with Beef light soup</option>
-        </optgroup>
-
-        <optgroup label="Rice Dishes">
-            <option value="Fried rice +  fish">Fried rice + fish</option>
-            <option value="Fried rice + chicken/ fish">Fried rice + chicken</option>
-            <option value="Jollof + grilled fish">Jollof + grilled  fish</option>
-            <option value="Jollof + grilled chicken">Jollof + grilled chicken</option>
-            <option value="Plain rice + soup">Plain rice + soup</option>
-            <option value="Plain rice + palava sauce">Plain rice + palava sauce</option>
-            <option value="Plain rice and egg stew">Plain rice and egg stew</option>
-            <option value="Plain rice and tomato stew">Plain rice and tomato stew</option>
-            <option value="Assorted rice">Assorted rice</option>
-            <option value="Plain rice and Stew">Plain rice and stew</option>
-        </optgroup>
-
-        <optgroup label="Yam & Plantain Dishes">
-            <option value="Fried Yam + grilled tilapia">Fried Yam + grilled tilapia</option>
-            <option value="Fried yam + chicken">Fried yam + chicken</option>
-            <option value="Boiled yam + soup">Boiled yam + soup</option>
-            <option value="Boiled yam + palava sauce">Boiled yam + palava sauce</option>
-            <option value="Boiled yam + abomu">Boiled yam + abomu</option>
-            <option value="Apem ampasie + palava sauce">Apem ampasie + palava sauce</option>
-            <option value="Apem ampasie +  abomu">Apem ampasie + abomu</option>
-        </optgroup>
-
-        <optgroup label="Other Local Dishes">
-            <option value="Aprapransa">Aprapransa</option>
-            <option value="Gari foto + fish">Gari foto + fish </option>
-            <option value="Gari foto + chicken">Gari foto + chicken</option>
-            <option value="Gizzard meals">Gizzard meals</option>
-            <option value="Indomie">Indomie</option>
-        </optgroup>
-
-        <optgroup label="Continental Dishes">
-            <option value="Pasta">Pasta</option>
-            <option value="Roast chicken and vegetables">roast chicken + vegetables</option>
-            <option value="Roast meal, roast potatoes">Roast meal, roast potatoes</option>
-        </optgroup>
-    </select>
-
-    <label for="foodPrice">Price</label>
-    <input type="number" id="foodPrice" placeholder="Enter Price" required>
-
-    <label for="foodQuantity">Quantity</label>
-    <input type="number" id="foodQuantity" placeholder="Enter Quantity" required>
-
-    <button type="submit">Save Food</button>
-</form>
-
-        `,
-
-    drinks: `
-            <h3>Drinks</h3>
-<form id="drinkForm">
-    <label for="drinkItem">Select Drink</label>
-    <select id="drinkItem" required>
+  drinks: `
+    <h3>Drinks</h3>
+    <form id="drinkForm">
+      <label for="drinkItem">Select Drink</label>
+      <select id="drinkItem" required>
         <option value="">-- Select a Drink --</option>
+        ${optionGroups(DRINK_MENU)}
+      </select>
+      ${priceAndQuantity("drink")}
+      <label for="drinkPaymentMethod">Payment Method</label>
+      <select id="drinkPaymentMethod" required>${PAYMENT_OPTIONS}</select>
+      <button type="submit">Record Drink Purchase</button>
+    </form>
+  `,
 
-        <optgroup label="1: Beers">
-            <option value="Shandy">Shandy</option>
-            <option value="Club - B">Club - B</option>
-            <option value="Club - S">Club - S</option>
-            <option value="Original - B">Original - B</option>
-            <option value="Original - S">Original - S</option>
-            <option value="Guinness">Guinness</option>
-            <option value="Hunters">Hunters</option>
-            <option value="Savana">Savana</option>
-            <option value="Orijin">ORIJIN</option>
-            <option value="Eagle">Eagle</option>
-            <option value="Budweiser">Budweiser</option>
-            <option value="Carisberg">Carisberg</option>
-        </optgroup>
-
-        <optgroup label="2:Soft drinks">
-            <option value="Pet malt">Pet malt</option>
-            <option value="Bottled malt">Bottled malt</option>
-            <option value="Can malt">Can malt</option>
-            <option value="Betta-malt">Beta-malt</option>
-            <option value="Can Coke">Can-Coke</option>
-            <option value="Pet Coke">Pet Coke</option>
-            <option value="Pet Fanta">Pet Fanta</option>
-            <option value="Bel-Active">Bel-Active</option>
-            <option value="BB Cocktail">BB Cocktail</option>
-        </optgroup>
-
-        <optgroup label="3: Milk Shakes">
-            <option value="Vitamilk">Vitamilk</option>
-        </optgroup>
-
-        <optgroup label="4: Energy Drinks">
-            <option value="Lucozade">Lucozade</option>
-            <option value="Redbull">Redbull</option>
-            <option value="Vody">Vody</option>
-        </optgroup>
-
-        <optgroup label="5: Spirits">
-            <option value="Jackdaniels">Jackdaniels</option>
-            <option value="Vodka">Vodka</option>
-            <option value="SmirnOFF">SmirnOFF</option>
-            <option value="Kiss">Kiss</option>
-        </optgroup>
-
-        <optgroup label="6: Carton Drinks">
-            <option value="Don-simon">Don-simon</option>
-            <option value="Cerease">Cerease</option>
-            <option value="Frutelli">Frutelli</option>
-            <option value="Tampico">Tampico</option>
-        </optgroup>
-
-        <optgroup label="7: Water">
-            <option value="Medium Water">Medium Water</option>
-            <option value="Big Water">Big Water</option>
-        </optgroup>
-    </select>
-
-    <label for="drinkPrice">Price</label>
-    <input type="number" id="drinkPrice" placeholder="Enter Price" required>
-
-    <label for="drinkQuantity">Quantity</label>
-    <input type="number" id="drinkQuantity" placeholder="Enter Quantity" required>
-
-    <button type="submit">Add Drink</button>
-</form>
-        `,
-        rooms: `
-  <h3>Room Status Panel</h3>
-  <div id="roomsPanel" class="rooms-grid">
-    ${[...Array(24)].map((_, i) => {
-      const roomNumber = i + 1;
-      return `
-        <div class="room-card" id="room-${roomNumber}" data-room="${roomNumber}" data-booked="false" data-ready="false">
-          <h4>Room ${roomNumber}</h4>
+  rooms: `
+    <h3>Room Status Panel</h3>
+    <div id="roomsPanel" class="rooms-grid">
+      ${ROOM_NUMBERS.map((n) => `
+        <div class="room-card" id="room-${n}" data-room="${n}" data-booked="false" data-ready="false">
+          <h4>Room ${n}</h4>
           <p>Status: <span class="status-text">Not Booked</span></p>
-          <button onclick="toggleBooking(${roomNumber})">Book Now</button>
-          <button onclick="toggleClean(${roomNumber})">Mark Cleaned</button>
-          <button onclick="toggleReady(${roomNumber})">Ready for Booking</button>
+          <button onclick="toggleBooking(${n})">Book Now</button>
+          <button onclick="toggleClean(${n})">Mark Cleaned</button>
+          <button onclick="toggleReady(${n})">Ready for Booking</button>
         </div>
-      `;
-    }).join('')}
-  </div>
-`
-,
+      `).join("")}
+    </div>
+  `,
 
-shop: `
+  shop: `
     <h3>Shop Items</h3>
     <form id="shopForm">
-        <label for="shopItem">Item Name</label>
-        <select id="shopItem" required>
-            <option value="">-- Select Item --</option>
-            <option value="Sure Spray Women">Sure Spray Women</option>
-            <option value="Sure Spray Men">Sure Spray Men</option>
-            <option value="Body Splash Women">Body Splash Women</option>
-            <option value="Body Splash Men">Body Splash Men</option>
-            <option value="Nivea Roll-on">Nivea Roll-on</option>
-            <option value="Sponge">Sponge</option>
-            <option value="Kiss Condom">Kiss Condom</option>
-            <option value="Fiesta Condom">Fiesta Condom</option>
-            <option value="Pepsodent Medium">Pepsodent Medium</option>
-            <option value="VIP Toothbrushes">VIP Toothbrushes</option>
-            <option value="Colgate Toothbrush">Colgate Toothbrush</option>
-            <option value="Yazz Toothbrush">Yazz Toothbrush</option>
-            <option value="Baby Oil Small">Baby Oil Small</option>
-            <option value="Baby Oil Big">Baby Oil Big</option>
-            <option value="London Biscuit">London Biscuit</option>
-            <option value="Nutrisnax Biscuit">Nutrisnax Biscuit</option>
-            <option value="Milk Shortcake Big">Milk Shortcake Big</option>
-            <option value="Milk Shortcake Small">Milk Shortcake Small</option>
-            <option value="Perk Biscuit">Perk Biscuit</option>
-            <option value="Mentos Tablet">Mentos Tablet</option>
-            <option value="Mentos Sachet">Mentos Sachet</option>
-            <option value="Nkatie Burger Big">Nkatie Burger Big</option>
-            <option value="Nkatie Burger Small">Nkatie Burger Small</option>
-            <option value="3to perfume">3to perfume</option>
-        </select>
-        
-        <label for="shopPrice">Price</label>
-        <input type="number" id="shopPrice" placeholder="Enter Price" required>
-
-        <label for="shopQuantity">Quantity</label>
-        <input type="number" id="shopQuantity" placeholder="Enter Quantity" required>
-        
-        <button type="submit">Save Item</button>
+      <label for="shopItem">Item Name</label>
+      <select id="shopItem" required>
+        <option value="">-- Select Item --</option>
+        ${options(SHOP_ITEMS)}
+      </select>
+      ${priceAndQuantity("shop")}
+      <label for="shopPaymentMethod">Payment Method</label>
+      <select id="shopPaymentMethod" required>${PAYMENT_OPTIONS}</select>
+      <button type="submit">Record Shop Purchase</button>
     </form>
-`,
+  `,
 
-expenses: `
-    <h3>Expenses</h3>
+  expenses: `
+    <h3>Record New Expense</h3>
     <form id="expenseForm">
-        <label for="expenseName">Description</label>
-        <textarea id="expenseName" placeholder="Enter description of the expense" rows="3" required></textarea>
-        
-        <label for="expenseAmount">Amount</label>
-        <input type="number" id="expenseAmount" placeholder="Enter Amount" required>
-        
-        <button type="submit">Save Expense</button>
+      <label for="expenseName">Expense Name</label>
+      <input type="text" id="expenseName" placeholder="e.g. Electricity Bill" required>
+
+      <label for="expenseCategory">Expense Category</label>
+      <select id="expenseCategory" required>
+        <option value="">Select Category</option>
+        ${options(EXPENSE_CATEGORIES)}
+      </select>
+
+      <label for="expenseAmount">Amount (GH₵)</label>
+      <input type="number" id="expenseAmount" placeholder="Enter amount" min="0.01" step="0.01" required>
+
+      <label for="expensePaymentMethod">Payment Method</label>
+      <select id="expensePaymentMethod" required>
+        <option value="">Select Payment Method</option>
+        ${PAYMENT_OPTIONS}
+      </select>
+
+      <label for="expenseDescription">Additional Description</label>
+      <textarea id="expenseDescription" placeholder="Additional details (optional)" rows="3"></textarea>
+
+      <button type="submit">Save Expense</button>
     </form>
-`,
+  `,
+};
 
+// ======================================
+// SHOW A SECTION
+// ======================================
+function showSection(section) {
+  const content = document.getElementById("dynamicContent");
+
+  if (!sections[section]) {
+    console.error("Unknown section:", section);
+    content.innerHTML = "<h3>Section not found</h3>";
+    return;
+  }
+
+  content.innerHTML = sections[section];
+
+  if (section === "history") {
+    setupHistorySearch();
+  } else if (formConfigs[section]) {
+    setupForm(formConfigs[section]);
+  }
+}
+
+// ======================================
+// FORM SETTINGS
+// ======================================
+const getValue = (id) => document.getElementById(id).value.trim();
+
+function saleData(prefix) {
+  return {
+    name: getValue(`${prefix}Item`),
+    price: parseFloat(getValue(`${prefix}Price`)),
+    quantity: parseInt(getValue(`${prefix}Quantity`), 10),
   };
+}
 
-  // Inject HTML content
-content.innerHTML = sections[section] || "<h3>Section not found</h3>";
+const formConfigs = {
+  booking: {
+    formId: "bookingForm",
+    endpoint: "bookings",
+    busyText: "Saving...",
+    successMsg: "Booking saved successfully!",
+    getData: () => ({
+      clientName: getValue("clientName"),
+      phoneNumber: getValue("phoneNumber"),
+      daysOfStay: parseInt(getValue("daysOfStay"), 10),
+      paymentMethod: getValue("paymentMethod"),
+      amountPaid: parseFloat(getValue("amountPaid")),
+      roomBooked: getValue("roomBooked"),
+      arrivalDate: getValue("arrivalDate"),
+      departureDate: getValue("departureDate"),
+      timeIn: formatTimeTo24Hour(getValue("timeIn")),
+      timeOfDeparture: formatTimeTo24Hour(getValue("timeOfDeparture")),
+    }),
+  },
+  food: {
+    formId: "foodForm",
+    endpoint: "food-sales",
+    busyText: "Recording Sale...",
+    successMsg: "Food purchase recorded successfully!",
+    getData: () => saleData("food"),
+  },
+  drinks: {
+    formId: "drinkForm",
+    endpoint: "drink-sales",
+    busyText: "Recording...",
+    successMsg: "Drink purchase recorded successfully!",
+    getData: () => ({ ...saleData("drink"), paymentMethod: getValue("drinkPaymentMethod") }),
+  },
+  shop: {
+    formId: "shopForm",
+    endpoint: "shop-sales",
+    busyText: "Recording...",
+    successMsg: "Shop purchase recorded successfully!",
+    getData: () => ({ ...saleData("shop"), paymentMethod: getValue("shopPaymentMethod") }),
+  },
+  expenses: {
+    formId: "expenseForm",
+    endpoint: "expenses",
+    busyText: "Saving...",
+    successMsg: "Expense saved successfully!",
+    getData: () => ({
+      name: getValue("expenseName"),
+      category: getValue("expenseCategory"),
+      amount: parseFloat(getValue("expenseAmount")),
+      paymentMethod: getValue("expensePaymentMethod"),
+      description: getValue("expenseDescription"),
+    }),
+  },
+};
 
-  // Reusable Function to Send Form Data
-async function sendFormData(form, data, endpoint, successMsg) {
-    const token = localStorage.getItem("userToken");
+function setupForm({ formId, endpoint, busyText, successMsg, getData }) {
+  const form = document.getElementById(formId);
+  if (!form) return;
 
-    if (!token) {
-        showNotification("Your session has expired. Please log in again.", "error");
-        return;
-    }
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const button = form.querySelector('button[type="submit"]');
+    const originalText = button.textContent;
+    button.disabled = true;
+    button.textContent = busyText;
 
     try {
-        const response = await fetch(
-            `https://rg-backend-iinternal.onrender.com/api/${endpoint}`,
-            {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    "Authorization": `Bearer ${token}`
-                },
-                body: JSON.stringify(data)
-            }
-        );
-
-        // Safely handle JSON and non-JSON responses
-        const responseText = await response.text();
-        let result = {};
-
-        try {
-            result = responseText ? JSON.parse(responseText) : {};
-        } catch {
-            result = { error: responseText || "Unexpected server response" };
-        }
-
-        if (!response.ok) {
-            showNotification(
-                result.error || result.message || `Request failed (${response.status})`,
-                "error"
-            );
-            return;
-        }
-
-        showNotification(successMsg, "success");
-        form.reset();
-
-    } catch (error) {
-        console.error("Save error:", error);
-        showNotification(
-            "Unable to connect to the server. Please try again.",
-            "error"
-        );
+      await sendFormData(form, getData(), endpoint, successMsg);
+    } finally {
+      button.disabled = false;
+      button.textContent = originalText;
     }
+  });
 }
 
-  // Booking Form Submission
-  if (section === "booking") {
-    const bookingForm = document.getElementById("bookingForm");
-  
-    if (bookingForm) {
-      bookingForm.addEventListener("submit", async (event) => {
-        event.preventDefault();
-  
-        const submitButton = bookingForm.querySelector('button[type="submit"]');
-        submitButton.disabled = true;
-        submitButton.textContent = "Saving...";
-  
-        try {
-          const bookingData = {
-            clientName: document.getElementById("clientName").value.trim(),
-            phoneNumber: document.getElementById("phoneNumber").value.trim(),
-            daysOfStay: parseInt(document.getElementById("daysOfStay").value.trim()),
-            paymentMethod: document.getElementById("paymentMethod").value.trim(),
-            amountPaid: parseFloat(document.getElementById("amountPaid").value.trim()),
-            roomBooked: document.getElementById("roomBooked").value.trim(),
-            arrivalDate: document.getElementById("arrivalDate").value.trim(),
-            departureDate: document.getElementById("departureDate").value.trim(),
-            timeIn: formatTimeTo24Hour(document.getElementById("timeIn").value.trim()),
-            timeOfDeparture: formatTimeTo24Hour(document.getElementById("timeOfDeparture").value.trim()),
-          };
-  
-          await sendFormData(
-            bookingForm,
-            bookingData,
-            "bookings",
-            "Booking saved successfully!"
-          );
-        } finally {
-          submitButton.disabled = false;
-          submitButton.textContent = "Save Booking";
-        }
-      });
-    }
+// ======================================
+// SEND FORM DATA
+// ======================================
+async function readResponse(response) {
+  const text = await response.text();
+  try {
+    return text ? JSON.parse(text) : {};
+  } catch {
+    return { error: text || "Unexpected server response" };
   }
-  
+}
 
+async function sendFormData(form, data, endpoint, successMsg) {
+  const token = localStorage.getItem("userToken");
 
-if (section === "food") {
-  const foodForm = document.getElementById("foodForm");
+  if (!token) {
+    showNotification("Your session has expired. Please log in again.", "error");
+    return;
+  }
 
-  if (foodForm) {
-    foodForm.addEventListener("submit", async (event) => {
-      event.preventDefault();
-
-      const submitButton = foodForm.querySelector('button[type="submit"]');
-
-      submitButton.disabled = true;
-      submitButton.textContent = "Recording Sale...";
-
-      try {
-        const foodData = {
-          name: document.getElementById("foodItem").value.trim(),
-          price: parseFloat(document.getElementById("foodPrice").value),
-          quantity: parseInt(document.getElementById("foodQuantity").value, 10)
-        };
-
-        await sendFormData(
-          foodForm,
-          foodData,
-          "food-sales",
-          "Food purchase recorded successfully!"
-        );
-
-      } finally {
-        submitButton.disabled = false;
-        submitButton.textContent = "Save Food";
-      }
+  try {
+    const response = await fetch(`${API_BASE}/${endpoint}`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(data),
     });
+
+    const result = await readResponse(response);
+
+    if (!response.ok) {
+      showNotification(
+        result.error || result.message || `Request failed (${response.status})`,
+        "error"
+      );
+      return;
+    }
+
+    showNotification(successMsg, "success");
+    form.reset();
+  } catch (error) {
+    console.error("Save error:", error);
+    showNotification("Unable to connect to the server. Please try again.", "error");
   }
 }
-  
 
-  // Drink Form Submission
-  if (section === "drinks") {
-    const drinkForm = document.getElementById("drinkForm");
-  
-    if (drinkForm) {
-      drinkForm.addEventListener("submit", async (event) => {
-        event.preventDefault();
-  
-        const submitButton = drinkForm.querySelector('button[type="submit"]');
-        submitButton.disabled = true;
-        submitButton.textContent = "Saving...";
-  
-        try {
-          const drinkData = {
-            name: document.getElementById("drinkItem").value.trim(),
-            price: parseFloat(document.getElementById("drinkPrice").value.trim()),
-            quantity: parseInt(
-              document.getElementById("drinkQuantity").value.trim()
-            ),
-          };
-  
-          await sendFormData(
-            drinkForm,
-            drinkData,
-            "drinks",
-            "Drink saved successfully!"
-          );
-        } finally {
-          submitButton.disabled = false;
-          submitButton.textContent = "Save Drink";
-        }
-      });
+// ======================================
+// BOOKING HISTORY
+// ======================================
+function escapeHTML(value) {
+  const map = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+  return String(value ?? "").replace(/[&<>"']/g, (char) => map[char]);
+}
+
+function bookingCard(booking) {
+  return `
+    <div class="booking-card">
+      <h4>${escapeHTML(booking.clientName)}</h4>
+      <p><strong>Phone:</strong> ${escapeHTML(booking.phoneNumber)}</p>
+      <p><strong>Room:</strong> ${escapeHTML(booking.roomBooked)}</p>
+      <p><strong>Arrival:</strong> ${formatDate(booking.arrivalDate)} at ${escapeHTML(formatTimeTo24Hour(booking.timeIn))}</p>
+      <p><strong>Departure:</strong> ${formatDate(booking.departureDate)} at ${escapeHTML(formatTimeTo24Hour(booking.timeOfDeparture))}</p>
+      <p><strong>Days of Stay:</strong> ${escapeHTML(booking.daysOfStay)}</p>
+      <p><strong>Payment:</strong> ${escapeHTML(booking.paymentMethod)}</p>
+      <p><strong>Amount Paid:</strong> GH₵${Number(booking.amountPaid || 0).toLocaleString()}</p>
+    </div>
+  `;
+}
+
+function setupHistorySearch() {
+  const form = document.getElementById("historyForm");
+  const resultsBox = document.getElementById("historyResults");
+  if (!form) return;
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const query = getValue("search");
+    const token = localStorage.getItem("userToken");
+    const button = form.querySelector('button[type="submit"]');
+
+    if (!query) {
+      showNotification("Please enter a client name to search.", "error");
+      return;
     }
-  }
-  
-
-  // Shop Item Form Submission
-  if (section === "shop") {
-    const shopForm = document.getElementById("shopForm");
-  
-    if (shopForm) {
-      shopForm.addEventListener("submit", async (event) => {
-        event.preventDefault();
-  
-        const submitButton = shopForm.querySelector('button[type="submit"]');
-        submitButton.disabled = true;
-        submitButton.textContent = "Saving...";
-  
-        try {
-          const shopData = {
-            name: document.getElementById("shopItem").value.trim(),
-            price: parseFloat(document.getElementById("shopPrice").value.trim()),
-            quantity: parseInt(
-              document.getElementById("shopQuantity").value.trim()
-            ),
-          };
-  
-          await sendFormData(
-            shopForm,
-            shopData,
-            "shop",
-            "Shop item saved successfully!"
-          );
-        } finally {
-          submitButton.disabled = false;
-          submitButton.textContent = "Save Item";
-        }
-      });
+    if (!token) {
+      showNotification("You must be logged in to search bookings.", "error");
+      return;
     }
-  }
-  
 
-  // Expense Form Submission
-  if (section === "expenses") {
-    const expenseForm = document.getElementById("expenseForm");
-  
-    if (expenseForm) {
-      expenseForm.addEventListener("submit", async (event) => {
-        event.preventDefault();
-  
-        const submitButton = expenseForm.querySelector('button[type="submit"]');
-        submitButton.disabled = true;
-        submitButton.textContent = "Saving...";
-  
-        try {
-          const expenseData = {
-            name: document.getElementById("expenseName").value.trim(),
-            amount: parseFloat(
-              document.getElementById("expenseAmount").value.trim()
-            ),
-          };
-  
-          await sendFormData(
-            expenseForm,
-            expenseData,
-            "expenses",
-            "Expense saved successfully!"
-          );
-        } finally {
-          submitButton.disabled = false;
-          submitButton.textContent = "Save Expense";
-        }
-      });
-    }
-  }
-  
+    button.disabled = true;
+    button.textContent = "Searching...";
 
-    // History Form Submission
-    if (section === "history") {
-      const historyForm = document.getElementById("historyForm");
-      const historyResults = document.getElementById("historyResults");
-    
-      if (historyForm) {
-        historyForm.addEventListener("submit", async (event) => {
-          event.preventDefault();
-    
-          const searchQuery = document.getElementById("search").value.trim();
-          const token = localStorage.getItem("userToken");
-          const submitButton = historyForm.querySelector('button[type="submit"]');
-    
-          if (!searchQuery) {
-            showNotification("Please enter a client name to search.", "error");
-            return;
-          }
-    
-          if (!token) {
-            showNotification("You must be logged in to search bookings.", "error");
-            return;
-          }
-    
-          submitButton.disabled = true;
-          submitButton.textContent = "Searching...";
-    
-          try {
-            const response = await fetch(
-              `https://rg-backend-iinternal.onrender.com/api/bookings/search?clientName=${encodeURIComponent(searchQuery)}`,
-              {
-                method: "GET",
-                headers: {
-                  "Authorization": `Bearer ${token}`,
-                  "Content-Type": "application/json"
-                }
-              }
-            );
-    
-            const results = await response.json();
-    
-            if (response.ok) {
-              if (results.length === 0) {
-                historyResults.innerHTML = "<p>No bookings found for that name.</p>";
-              } else {
-                historyResults.innerHTML = results
-                  .map((booking) => `
-                    <div class="booking-card">
-                      <h4>${booking.clientName}</h4>
-                      <p><strong>Phone:</strong> ${booking.phoneNumber}</p>
-                      <p><strong>Room:</strong> ${booking.roomBooked}</p>
-                      <p><strong>Arrival:</strong> ${formatDate(booking.arrivalDate)} at ${formatTimeTo24Hour(booking.timeIn)}</p>
-                      <p><strong>Departure:</strong> ${formatDate(booking.departureDate)} at ${formatTimeTo24Hour(booking.timeOfDeparture)}</p>
-                      <p><strong>Days of Stay:</strong> ${booking.daysOfStay}</p>
-                      <p><strong>Payment:</strong> ${booking.paymentMethod}</p>
-                       <p><strong>Amount Paid:</strong> GH₵${Number(booking.amountPaid).toLocaleString()}</p>
-                    </div>
-                  `)
-                  .join("");
-              }
-            } else {
-              showNotification("Error: " + (results.error || "Unauthorized"), "error");
-            }
-          } catch (error) {
-            console.error("Error fetching history:", error);
-            showNotification("Failed to fetch booking history.", "error");
-          } finally {
-            submitButton.disabled = false;
-            submitButton.textContent = "Search";
-          }
-        });
+    try {
+      const response = await fetch(
+        `${API_BASE}/bookings/search?clientName=${encodeURIComponent(query)}`,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      const results = await readResponse(response);
+
+      if (!response.ok || !Array.isArray(results)) {
+        showNotification(
+          "Error: " + (results.error || results.message || `Request failed (${response.status})`),
+          "error"
+        );
+        return;
       }
+
+      resultsBox.innerHTML = results.length
+        ? results.map(bookingCard).join("")
+        : "<p>No bookings found for that name.</p>";
+    } catch (error) {
+      console.error("Error fetching history:", error);
+      showNotification("Failed to fetch booking history.", "error");
+    } finally {
+      button.disabled = false;
+      button.textContent = "Search";
     }
-    
+  });
 }
 
-
-// Function to format time to 24-hour format
+// ======================================
+// HELPERS
+// ======================================
 function formatTimeTo24Hour(timeStr) {
+  if (!timeStr) return "";
   if (!timeStr.includes(" ")) return timeStr;
 
   const [time, modifier] = timeStr.split(" ");
@@ -658,14 +506,12 @@ function formatTimeTo24Hour(timeStr) {
     hours = 0;
   }
 
-  return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(
-    2,
-    "0"
-  )}`;
+  return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
 }
 
 function formatDate(dateString) {
   const date = new Date(dateString);
+  if (!dateString || Number.isNaN(date.getTime())) return "N/A";
   return date.toLocaleDateString("en-GB", {
     day: "2-digit",
     month: "short",
@@ -673,79 +519,61 @@ function formatDate(dateString) {
   });
 }
 
-
-// Logout function (recommended)
 function logout() {
-  // Clear saved auth/session
   localStorage.removeItem("token");
   localStorage.removeItem("userToken");
   localStorage.removeItem("userId");
-
-  // Optional: clear everything (if you don't store other important data)
-  // localStorage.clear();
-
-  // Redirect to login page
   window.location.href = "../index.html";
 }
 
-// notification function
+let notificationTimer;
+
 function showNotification(message, type = "success") {
   const notification = document.getElementById("notification");
   notification.textContent = message;
   notification.className = `notification show ${type}`;
 
-  // Hide after 3 seconds
-  setTimeout(() => {
+  // Hide after 5 seconds
+  clearTimeout(notificationTimer);
+  notificationTimer = setTimeout(() => {
     notification.className = "notification hidden";
   }, 5000);
 }
 
-
 // ======================================
 // LOAD LOGGED-IN USER PROFILE IMAGE
 // ======================================
-
 async function loadDashboardProfileImage() {
-    const userId = localStorage.getItem("userId");
-    const token = localStorage.getItem("userToken");
-    const userImage = document.getElementById("userImage");
+  const userId = localStorage.getItem("userId");
+  const token = localStorage.getItem("userToken");
+  const userImage = document.getElementById("userImage");
 
-    if (!userImage) {
-        console.warn("Dashboard image element #userImage was not found.");
-        return;
+  if (!userImage) {
+    console.warn("Dashboard image element #userImage was not found.");
+    return;
+  }
+  if (!userId || !token) {
+    console.warn("User ID or authentication token is missing.");
+    return;
+  }
+
+  try {
+    const response = await fetch(`${API_BASE}/user/${encodeURIComponent(userId)}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+
+    if (!response.ok) {
+      throw new Error(`Profile request failed: ${response.status}`);
     }
 
-    if (!userId || !token) {
-        console.warn("User ID or authentication token is missing.");
-        return;
+    const data = await response.json();
+
+    if (data.success && data.user && data.user.profileImage) {
+      userImage.src = data.user.profileImage;
     }
-
-    try {
-        const response = await fetch(
-            `https://rg-backend-iinternal.onrender.com/api/user/${encodeURIComponent(userId)}`,
-            {
-                method: "GET",
-                headers: {
-                    "Authorization": `Bearer ${token}`
-                }
-            }
-        );
-
-        if (!response.ok) {
-            throw new Error(`Profile request failed: ${response.status}`);
-        }
-
-        const data = await response.json();
-
-        if (data.success && data.user && data.user.profileImage) {
-            userImage.src = data.user.profileImage;
-        }
-
-    } catch (error) {
-        console.error("Failed to load dashboard profile image:", error);
-    }
+  } catch (error) {
+    console.error("Failed to load dashboard profile image:", error);
+  }
 }
 
-// Load profile image when dashboard opens
 document.addEventListener("DOMContentLoaded", loadDashboardProfileImage);
-

@@ -1,148 +1,504 @@
-/*style.css*/
 
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@600&family=Orbitron:wght@600&display=swap');
-body {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-family: sans-serif;
-    line-height: 1.5;
-    min-height: 100vh;
-    background: #f3f3f3;
-    flex-direction: column;
+/* ==========================================
+   ROYAL GEORGE GUESTHOUSE
+   LOGIN PAGE STYLES
+========================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap');
+
+* {
     margin: 0;
-}
-
-.main {
-    background-color: #fff;
-    border-radius: 15px;
-    box-shadow: 0 0 20px rgba(0, 0, 0, 0.2);
-    padding: 10px 20px;
-    transition: transform 0.2s;
-    width: 500px;
-    text-align: center;
-}
-
-h1 {
-    color: black;
-}
-
-label {
-    display: block;
-    width: 100%;
-    margin-top: 10px;
-    margin-bottom: 5px;
-    text-align: left;
-    color: #555;
-    font-weight: bold;
-}
-
-input {
-    display: block;
-    width: 100%;
-    margin-bottom: 15px;
-    padding: 10px;
+    padding: 0;
     box-sizing: border-box;
-    border: 1px solid #ddd;
-    border-radius: 5px;
 }
 
-button {
-    padding: 15px;
-    border-radius: 10px;
-    margin-top: 15px;
-    margin-bottom: 15px;
-    border: none;
-    color: black;
-    cursor: pointer;
-    font-weight: 600;
-    background-color: gold;
+:root {
+    --primary: #17345f;
+    --primary-dark: #102747;
+    --gold: #c49a52;
+    --gold-light: #e2c58f;
+    --text-dark: #202b3c;
+    --text-muted: #7c8797;
+    --border: #e3e8ef;
+    --background: #ffffff;
+}
+
+body {
+    font-family: 'DM Sans', sans-serif;
+    background: #f5f7fa;
+    color: var(--text-dark);
+    min-height: 100vh;
+}
+
+/* ==========================================
+   MAIN LAYOUT
+========================================== */
+
+.login-page {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    min-height: 100vh;
     width: 100%;
-    font-size: 16px;
 }
 
-.wrap {
+/* ==========================================
+   LEFT IMAGE SECTION
+========================================== */
+
+.login-visual {
+    position: relative;
+    min-height: 100vh;
+
+    background:
+        linear-gradient(
+            180deg,
+            rgba(13, 31, 54, 0.35),
+            rgba(10, 29, 52, 0.88)
+        ),
+        url('/images/login-image.jpg');
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+
+    display: flex;
+    align-items: center;
+    padding: 55px 65px;
+    overflow: hidden;
+}
+
+.visual-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        135deg,
+        rgba(23, 52, 95, 0.35),
+        transparent 65%
+    );
+}
+
+.visual-content {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    min-height: calc(100vh - 110px);
+
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    color: white;
+}
+
+/* ==========================================
+   BRAND
+========================================== */
+
+.visual-brand,
+.mobile-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 13px;
+    text-decoration: none;
+    color: inherit;
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.brand-icon {
+    width: 47px;
+    height: 47px;
+    border: 1px solid rgba(255,255,255,0.6);
+    border-radius: 10px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 21px;
+    color: var(--gold-light);
+}
+
+.visual-brand small,
+.mobile-brand small {
+    display: block;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 4px;
+    margin-top: 4px;
+}
+
+
+.brand-logo {
+  width: 80px;
+  height: 80px;
+  object-fit: contain;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+/* ==========================================
+   IMAGE TEXT
+========================================== */
+
+.visual-message {
+    max-width: 560px;
+    margin-top: 60px;
+    margin-bottom: 45px;
+}
+
+.welcome-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+
+    color: var(--gold-light);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+
+    margin-bottom: 25px;
+}
+
+.visual-message h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(36px, 4vw, 57px);
+    line-height: 1.2;
+    font-weight: 600;
+    margin-bottom: 24px;
+}
+
+.visual-message h1 span {
+    display: block;
+    color: var(--gold-light);
+}
+
+.visual-message p {
+    color: rgba(255,255,255,0.82);
+    font-size: 15px;
+    line-height: 1.9;
+    max-width: 460px;
+}
+
+.visual-divider {
+    width: 65px;
+    height: 3px;
+    background: var(--gold);
+    margin: 35px 0 22px;
+}
+
+.visual-footer {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    color: rgba(255,255,255,0.9);
+    font-size: 13px;
+}
+
+.visual-footer i {
+    color: var(--gold-light);
+    font-size: 17px;
+}
+
+.visual-copyright {
+    font-size: 11px;
+    color: rgba(255,255,255,0.65);
+}
+
+/* ==========================================
+   RIGHT LOGIN SECTION
+========================================== */
+
+.login-section {
+    background: var(--background);
     display: flex;
     justify-content: center;
     align-items: center;
+    padding: 50px 45px;
 }
 
+.login-container {
+    width: 100%;
+    max-width: 430px;
+}
 
-.password-container {
+.mobile-brand {
+    display: none;
+}
+
+/* ==========================================
+   LOGIN HEADING
+========================================== */
+
+.login-heading {
+    margin-bottom: 38px;
+}
+
+.login-eyebrow {
+    display: inline-block;
+    color: var(--gold);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin-bottom: 15px;
+}
+
+.login-heading h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 39px;
+    color: var(--primary-dark);
+    font-weight: 600;
+    margin-bottom: 13px;
+}
+
+.login-heading p {
+    color: var(--text-muted);
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+/* ==========================================
+   FORM INPUTS
+========================================== */
+
+.form-group {
+    margin-bottom: 23px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-dark);
+    margin-bottom: 10px;
+}
+
+.input-wrapper {
     position: relative;
+    width: 100%;
     display: flex;
     align-items: center;
 }
 
-.password-container input[type="password"],
-.password-container input[type="text"] {
+.input-wrapper input {
     width: 100%;
-    padding-right: 30px; /* space for the icon */
+    height: 55px;
+
+    border: 1px solid var(--border);
+    border-radius: 9px;
+
+    background: #fbfcfe;
+
+    padding: 0 48px 0 45px;
+
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--text-dark);
+
+    outline: none;
+    transition: all 0.25s ease;
+}
+
+.input-wrapper input::placeholder {
+    color: #a6afbb;
+}
+
+.input-wrapper input:focus {
+    border-color: var(--primary);
+    background: white;
+    box-shadow: 0 0 0 3px rgba(23,52,95,0.08);
+}
+
+.input-icon {
+    position: absolute;
+    left: 16px;
+    color: #98a3b2;
+    font-size: 15px;
+    z-index: 2;
+}
+
+/* ==========================================
+   PASSWORD VISIBILITY
+========================================== */
+
+.password-container input {
+    padding-right: 50px;
 }
 
 .toggle-password {
     position: absolute;
-    right: 10px;
-    top: 50%;
-    transform: translateY(-70%);
+    right: 16px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 28px;
+    height: 35px;
+
+    color: #98a3b2;
     cursor: pointer;
-    user-select: none;
-    font-size: 18px;
-    color: #555;
+    z-index: 3;
+    transition: color 0.2s ease;
 }
 
 .toggle-password:hover {
-    color: #007BFF;
+    color: var(--primary);
 }
 
-.admin-option {
+/* ==========================================
+   FORGOT PASSWORD
+========================================== */
+
+.forgot-password {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: -7px;
+    margin-bottom: 27px;
+}
+
+.forgot-password a {
+    color: var(--primary);
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.forgot-password a:hover {
+    color: var(--gold);
+}
+
+/* ==========================================
+   LOGIN BUTTON
+========================================== */
+
+.login-button {
+    width: 100%;
+    height: 55px;
+
+    border: none;
+    border-radius: 9px;
+
+    background: var(--primary);
+    color: white;
+
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+
     display: flex;
     align-items: center;
-    margin: 15px 0;
-    font-size: 16px;
-    color: #333;
-}
+    justify-content: center;
+    gap: 12px;
 
-.admin-option input[type="checkbox"] {
-    margin-right: 10px;
-    width: 18px;
-    height: 18px;
-    accent-color: #007BFF; /* Customize checkbox color */
-}
-
-.admin-option label {
     cursor: pointer;
-    user-select: none;
+    transition: all 0.25s ease;
 }
 
-/* CSS for loading spinner */
+.login-button:hover {
+    background: var(--primary-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(23,52,95,0.18);
+}
+
+.login-button:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.login-button i {
+    font-size: 13px;
+}
+
+/* ==========================================
+   LOADING SPINNER
+========================================== */
+
 #loading-spinner {
     display: none;
-    border: 4px solid rgba(255, 255, 255, 0.3);
-    border-top: 4px solid #3498db;
+    border: 4px solid #e6eaf0;
+    border-top: 4px solid var(--primary);
     border-radius: 50%;
     width: 30px;
     height: 30px;
     animation: spin 1s linear infinite;
-    margin: 0 auto;
+    margin: 15px auto 0;
 }
 
-/* Keyframes for the spinner animation */
 @keyframes spin {
-    0% { transform: rotate(0deg); }
-    100% { transform: rotate(360deg); }
+    0% {
+        transform: rotate(0deg);
+    }
+
+    100% {
+        transform: rotate(360deg);
+    }
 }
 
-/* Wrapper to hold both button and label */
+/* ==========================================
+   SIGNUP SECTION
+========================================== */
+
+.login-bottom {
+    margin-top: 29px;
+    text-align: center;
+}
+
+.login-bottom p {
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.login-bottom a {
+    color: var(--primary);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.login-bottom a:hover {
+    color: var(--gold);
+}
+
+/* ==========================================
+   SECURITY NOTE
+========================================== */
+
+.security-note {
+    margin-top: 45px;
+    padding-top: 22px;
+    border-top: 1px solid #edf0f4;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+
+    color: #8a95a4;
+    font-size: 11px;
+    text-align: center;
+}
+
+.security-note i {
+    color: #3b9871;
+    font-size: 14px;
+}
+
+.mobile-copyright {
+    display: none;
+}
+
+/* ==========================================
+   SUPPORT CHAT
+========================================== */
+
 .support-chat-wrapper {
     position: fixed;
-    bottom: 60px;   /* distance from bottom */
-    right: 80px;    /* distance from right */
+    bottom: 30px;
+    right: 30px;
     text-align: center;
     z-index: 1000;
 }
 
-/* Chat button style */
 .support-chat {
     background-color: #FFD700;
     color: #333;
@@ -160,42 +516,134 @@ button {
     text-decoration: none;
 }
 
-/* Hover effect */
 .support-chat:hover {
     background-color: #FFC107;
     transform: scale(1.1);
     box-shadow: 0 6px 15px rgba(255, 193, 7, 0.5);
 }
 
-/* Label under button */
 .support-text {
-    color:Black ;
+    color: #333;
     font-size: 12px;
     margin-top: 6px;
     font-family: Arial, sans-serif;
 }
 
+/* ==========================================
+   TABLET RESPONSIVENESS
+========================================== */
 
-.title {
-    font-family: 'Playfair Display', serif;  /* elegant royal-style font */
-    font-size: 2.8rem;
-    text-align: center;
-    margin-top: 50px;
-    text-transform: uppercase;
-    background: linear-gradient(90deg, #b8860b, #ffd700, #ffec8b);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    letter-spacing: 3px;
-    text-shadow: 2px 2px 8px rgba(255, 215, 0, 0.4);
-    animation: goldGlow 2.5s ease-in-out infinite alternate;
+@media (max-width: 1000px) {
+
+    .login-page {
+        grid-template-columns: 0.9fr 1.1fr;
+    }
+
+    .login-visual {
+        padding: 40px;
+    }
+
+    .login-section {
+        padding: 40px 30px;
+    }
+
+    .visual-message h1 {
+        font-size: 39px;
+    }
 }
 
-/* glowing gold effect */
-@keyframes goldGlow {
-    from {
-        text-shadow: 0 0 5px #b8860b, 0 0 10px #ffd700, 0 0 15px #ffec8b;
+/* ==========================================
+   MOBILE RESPONSIVENESS
+========================================== */
+
+@media (max-width: 700px) {
+
+    .login-page {
+        display: block;
+        min-height: 100vh;
+        background: #ffffff;
     }
-    to {
-        text-shadow: 0 0 15px #ffd700, 0 0 25px #fff8dc, 0 0 35px #ffec8b;
+
+    /* Hide image on mobile */
+    .login-visual {
+        display: none;
+    }
+
+    .login-section {
+        min-height: 100vh;
+        padding: 35px 23px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .login-container {
+        max-width: 440px;
+    }
+
+    .mobile-brand {
+        display: inline-flex;
+        color: var(--primary);
+        margin-bottom: 55px;
+        font-size: 17px;
+    }
+
+    .mobile-brand .brand-icon {
+        border-color: rgba(23,52,95,0.2);
+        color: var(--gold);
+    }
+
+    .login-heading {
+        margin-bottom: 32px;
+    }
+
+    .login-heading h2 {
+        font-size: 34px;
+    }
+
+    .security-note {
+        margin-top: 38px;
+    }
+
+    .mobile-copyright {
+        display: block;
+        margin-top: 35px;
+        text-align: center;
+        font-size: 10px;
+        color: #9ba4b1;
+    }
+
+    .support-chat-wrapper {
+        bottom: 15px;
+        right: 15px;
+    }
+
+    .support-chat {
+        width: 50px;
+        height: 50px;
+        font-size: 22px;
+    }
+}
+
+/* ==========================================
+   SMALL MOBILE SCREENS
+========================================== */
+
+@media (max-width: 380px) {
+
+    .login-section {
+        padding: 30px 18px;
+    }
+
+    .mobile-brand {
+        margin-bottom: 42px;
+    }
+
+    .login-heading h2 {
+        font-size: 30px;
+    }
+
+    .login-heading p {
+        font-size: 13px;
     }
 }
