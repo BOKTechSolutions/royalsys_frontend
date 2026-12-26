@@ -45,7 +45,6 @@ const refreshActivityHistoryBtn = document.getElementById(
   "refresh-activity-history",
 );
 
-
 let revenueBreakdownChart = null;
 let financialOverviewChart = null;
 
@@ -786,8 +785,9 @@ const pageHeadings = {
     subtitle: "Manage staff accounts, roles and access.",
   },
   attendance: {
-  title: "Attendance Management",
-  subtitle: "Monitor staff check-ins, check-outs, shifts and attendance records.",
+    title: "Attendance Management",
+    subtitle:
+      "Monitor staff check-ins, check-outs, shifts and attendance records.",
   },
 
   expenses: {
@@ -1643,7 +1643,6 @@ document.addEventListener("click", (event) => {
   event.preventDefault();
 
   showDashboardPage(pageId);
-
 });
 
 // ========================================
@@ -1857,7 +1856,6 @@ async function loadDashboardStats() {
 // LOAD STAFF ACCOUNTS
 // ==========================================
 
-
 async function loadStaff() {
   const tbody = document.getElementById("staff-table-body");
 
@@ -1890,12 +1888,12 @@ async function loadStaff() {
 
     setText(
       "total-admin-count",
-      allStaff.filter((user) => user.role === "admin").length
+      allStaff.filter((user) => user.role === "admin").length,
     );
 
     setText(
       "total-regular-staff",
-      allStaff.filter((user) => user.role === "staff").length
+      allStaff.filter((user) => user.role === "staff").length,
     );
 
     // Get search and role filter values
@@ -1912,8 +1910,7 @@ async function loadStaff() {
         (user.email || "").toLowerCase().includes(searchTerm) ||
         (user.phone || "").toLowerCase().includes(searchTerm);
 
-      const matchesRole =
-        selectedRole === "all" || user.role === selectedRole;
+      const matchesRole = selectedRole === "all" || user.role === selectedRole;
 
       return matchesSearch && matchesRole;
     });
@@ -1929,7 +1926,6 @@ async function loadStaff() {
 
     tbody.innerHTML = filteredStaff
       .map((user) => {
-
         // Account status
         const isActive = user.isActive !== false;
 
@@ -1938,9 +1934,10 @@ async function loadStaff() {
           : `<span class="staff-status-badge staff-status-inactive">Inactive</span>`;
 
         // Role badge
-        const roleBadge = user.role === "admin"
-          ? `<span class="staff-role-badge staff-role-admin">Administrator</span>`
-          : `<span class="staff-role-badge staff-role-regular">Staff</span>`;
+        const roleBadge =
+          user.role === "admin"
+            ? `<span class="staff-role-badge staff-role-admin">Administrator</span>`
+            : `<span class="staff-role-badge staff-role-regular">Staff</span>`;
 
         // Activate / Deactivate button
         const statusButton = isActive
@@ -2010,7 +2007,6 @@ async function loadStaff() {
         `;
       })
       .join("");
-
   } catch (error) {
     console.error("Staff loading error:", error);
 
@@ -2021,7 +2017,6 @@ async function loadStaff() {
     `;
   }
 }
-
 
 // ========================================
 // LOAD FOOD SALES HISTORY
@@ -3816,7 +3811,6 @@ if (staffRoleFilter) {
   staffRoleFilter.addEventListener("change", loadStaff);
 }
 
-
 // ========================================
 // LOAD DETAILED TRANSACTIONS
 // ========================================
@@ -3875,7 +3869,6 @@ async function loadReportTransactions() {
     allReportTransactions = data.transactions || [];
 
     renderReportTransactions();
-
   } catch (error) {
     console.error("Transaction loading error:", error);
 
@@ -4342,8 +4335,6 @@ if (printReportsBtn) {
   printReportsBtn.addEventListener("click", printReportsAsPDF);
 }
 
-
-
 // ==========================================
 // STAFF DETAILS MODAL
 // ==========================================
@@ -4356,25 +4347,21 @@ function openStaffDetails(user) {
   document.getElementById("staff-detail-name").textContent =
     user.fullName || "-";
 
-  document.getElementById("staff-detail-email").textContent =
-    user.email || "-";
+  document.getElementById("staff-detail-email").textContent = user.email || "-";
 
-  document.getElementById("staff-detail-phone").textContent =
-    user.phone || "-";
+  document.getElementById("staff-detail-phone").textContent = user.phone || "-";
 
-  document.getElementById("staff-detail-role").textContent =
-    user.role || "-";
+  document.getElementById("staff-detail-role").textContent = user.role || "-";
 
   const createdDate = user.createdAt
     ? new Date(user.createdAt).toLocaleDateString("en-GH", {
         day: "numeric",
         month: "long",
-        year: "numeric"
+        year: "numeric",
       })
     : "-";
 
-  document.getElementById("staff-detail-date").textContent =
-    createdDate;
+  document.getElementById("staff-detail-date").textContent = createdDate;
 
   staffModal.style.display = "flex";
 }
@@ -4391,7 +4378,7 @@ if (staffTableBody) {
     const userId = viewButton.dataset.userId;
 
     const selectedStaff = allStaff.find(
-      user => String(user._id) === String(userId)
+      (user) => String(user._id) === String(userId),
     );
 
     if (selectedStaff) {
@@ -4407,10 +4394,12 @@ function closeStaffModal() {
   }
 }
 
-document.getElementById("close-staff-modal")
+document
+  .getElementById("close-staff-modal")
   ?.addEventListener("click", closeStaffModal);
 
-document.getElementById("close-staff-details")
+document
+  .getElementById("close-staff-details")
   ?.addEventListener("click", closeStaffModal);
 
 // CLOSE WHEN CLICKING OUTSIDE THE MODAL
@@ -4421,7 +4410,6 @@ if (staffModal) {
     }
   });
 }
-
 
 // ==========================================
 // OPEN EDIT STAFF MODAL
@@ -4450,7 +4438,7 @@ if (staffTableBody) {
     const userId = editButton.dataset.userId;
 
     const selectedStaff = allStaff.find(
-      user => String(user._id) === String(userId)
+      (user) => String(user._id) === String(userId),
     );
 
     if (selectedStaff) {
@@ -4466,10 +4454,12 @@ function closeEditStaffModal() {
   }
 }
 
-document.getElementById("close-edit-staff-modal")
+document
+  .getElementById("close-edit-staff-modal")
   ?.addEventListener("click", closeEditStaffModal);
 
-document.getElementById("cancel-edit-staff")
+document
+  .getElementById("cancel-edit-staff")
   ?.addEventListener("click", closeEditStaffModal);
 
 // CLOSE WHEN CLICKING OUTSIDE
@@ -4481,36 +4471,30 @@ if (editStaffModal) {
   });
 }
 
-
 // ==========================================
 // ACTIVATE / DEACTIVATE STAFF ACCOUNT
 // ==========================================
 
 if (staffTableBody) {
   staffTableBody.addEventListener("click", async (event) => {
-
-    const statusButton = event.target.closest(
-      ".staff-status-toggle-btn"
-    );
+    const statusButton = event.target.closest(".staff-status-toggle-btn");
 
     if (!statusButton) return;
 
     const userId = statusButton.dataset.userId;
-    const currentlyActive =
-      statusButton.dataset.isActive === "true";
+    const currentlyActive = statusButton.dataset.isActive === "true";
 
     const newStatus = !currentlyActive;
 
     const selectedStaff = allStaff.find(
-      user => String(user._id) === String(userId)
+      (user) => String(user._id) === String(userId),
     );
 
     if (!selectedStaff) return;
 
     // Prevent changing your own account status
     if (
-      String(selectedStaff._id) ===
-      String(localStorage.getItem("userId")) &&
+      String(selectedStaff._id) === String(localStorage.getItem("userId")) &&
       newStatus === false
     ) {
       Toastify({
@@ -4518,7 +4502,7 @@ if (staffTableBody) {
         duration: 3000,
         gravity: "top",
         position: "right",
-        backgroundColor: "#dc3545"
+        backgroundColor: "#dc3545",
       }).showToast();
 
       return;
@@ -4537,20 +4521,18 @@ if (staffTableBody) {
           method: "PATCH",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${getToken()}`
+            Authorization: `Bearer ${getToken()}`,
           },
           body: JSON.stringify({
-            isActive: newStatus
-          })
-        }
+            isActive: newStatus,
+          }),
+        },
       );
 
       const data = await response.json();
 
       if (!response.ok || !data.success) {
-        throw new Error(
-          data.message || `Unable to ${action} account.`
-        );
+        throw new Error(data.message || `Unable to ${action} account.`);
       }
 
       // Refresh staff table with updated database information
@@ -4561,9 +4543,8 @@ if (staffTableBody) {
         duration: 3000,
         gravity: "top",
         position: "right",
-        backgroundColor: "#198754"
+        backgroundColor: "#198754",
       }).showToast();
-
     } catch (error) {
       console.error("Staff status update error:", error);
 
@@ -4572,14 +4553,13 @@ if (staffTableBody) {
         duration: 4000,
         gravity: "top",
         position: "right",
-        backgroundColor: "#dc3545"
+        backgroundColor: "#dc3545",
       }).showToast();
 
       await loadStaff();
     }
   });
 }
-
 
 // ==========================================
 // SAVE EDITED STAFF INFORMATION
@@ -4604,7 +4584,7 @@ if (editStaffForm) {
         duration: 3000,
         gravity: "top",
         position: "right",
-        backgroundColor: "#dc3545"
+        backgroundColor: "#dc3545",
       }).showToast();
 
       return;
@@ -4612,7 +4592,8 @@ if (editStaffForm) {
 
     try {
       saveButton.disabled = true;
-      saveButton.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving...';
+      saveButton.innerHTML =
+        '<i class="fa-solid fa-spinner fa-spin"></i> Saving...';
 
       const response = await fetch(
         `${backendURL}/api/admin/staff/${encodeURIComponent(userId)}`,
@@ -4620,14 +4601,14 @@ if (editStaffForm) {
           method: "PUT",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${getToken()}`
+            Authorization: `Bearer ${getToken()}`,
           },
           body: JSON.stringify({
             fullName,
             email,
-            phone
-          })
-        }
+            phone,
+          }),
+        },
       );
 
       const data = await response.json();
@@ -4638,13 +4619,13 @@ if (editStaffForm) {
 
       // Update the local staff record.
       const index = allStaff.findIndex(
-        user => String(user._id) === String(userId)
+        (user) => String(user._id) === String(userId),
       );
 
       if (index !== -1) {
         allStaff[index] = {
           ...allStaff[index],
-          ...data.user
+          ...data.user,
         };
       }
 
@@ -4658,9 +4639,8 @@ if (editStaffForm) {
         duration: 3000,
         gravity: "top",
         position: "right",
-        backgroundColor: "#198754"
+        backgroundColor: "#198754",
       }).showToast();
-
     } catch (error) {
       console.error("Update staff error:", error);
 
@@ -4669,9 +4649,8 @@ if (editStaffForm) {
         duration: 4000,
         gravity: "top",
         position: "right",
-        backgroundColor: "#dc3545"
+        backgroundColor: "#dc3545",
       }).showToast();
-
     } finally {
       saveButton.disabled = false;
       saveButton.innerHTML =
@@ -4687,8 +4666,6 @@ if (refreshStaffBtn) {
     loadStaff();
   });
 }
-
-
 
 // ==========================================
 // ATTENDANCE MANAGEMENT
@@ -4721,7 +4698,7 @@ async function loadAttendanceOverview() {
         headers: {
           Authorization: `Bearer ${token}`,
         },
-      }
+      },
     );
 
     const data = await response.json();
@@ -4747,14 +4724,14 @@ async function loadAttendanceOverview() {
       return;
     }
 
-    onDutyBody.innerHTML = onDuty.map(record => `
+    onDutyBody.innerHTML = onDuty
+      .map(
+        (record) => `
       <tr>
         <td>${escapeHTML(record.staffName || "Unknown Staff")}</td>
 
         <td>
-          ${escapeHTML(
-            record.shift === "day" ? "Day Shift" : "Night Shift"
-          )}
+          ${escapeHTML(record.shift === "day" ? "Day Shift" : "Night Shift")}
         </td>
 
         <td>${escapeHTML(formatAttendanceTime(record.clockIn))}</td>
@@ -4767,8 +4744,9 @@ async function loadAttendanceOverview() {
           </span>
         </td>
       </tr>
-    `).join("");
-
+    `,
+      )
+      .join("");
   } catch (error) {
     console.error("Attendance overview error:", error);
 
@@ -4797,7 +4775,7 @@ function formatAttendanceTime(date) {
     hour: "2-digit",
     minute: "2-digit",
     hour12: true,
-    timeZone: "Africa/Accra"
+    timeZone: "Africa/Accra",
   }).format(parsedDate);
 }
 
@@ -4812,7 +4790,7 @@ function formatAttendanceDate(date) {
     day: "2-digit",
     month: "short",
     year: "numeric",
-    timeZone: "Africa/Accra"
+    timeZone: "Africa/Accra",
   }).format(parsedDate);
 }
 
@@ -4833,8 +4811,8 @@ async function loadAttendanceStaffFilter() {
     const response = await fetch(`${backendURL}/api/admin/staff`, {
       method: "GET",
       headers: {
-        Authorization: `Bearer ${token}`
-      }
+        Authorization: `Bearer ${token}`,
+      },
     });
 
     const data = await response.json();
@@ -4846,25 +4824,29 @@ async function loadAttendanceStaffFilter() {
     const currentSelection = staffFilter.value;
 
     const staff = (data.users || []).filter(
-      user => user.role === "staff" && user.isActive !== false
+      (user) =>
+        ["staff", "admin"].includes(user.role) && user.isActive !== false,
     );
 
     staffFilter.innerHTML = `
       <option value="all">All Staff</option>
-      ${staff.map(user => `
+      ${staff
+        .map(
+          (user) => `
         <option value="${escapeHTML(user._id)}">
           ${escapeHTML(user.fullName || "Unnamed Staff")}
         </option>
-      `).join("")}
+      `,
+        )
+        .join("")}
     `;
 
     if (
       currentSelection !== "all" &&
-      staff.some(user => String(user._id) === currentSelection)
+      staff.some((user) => String(user._id) === currentSelection)
     ) {
       staffFilter.value = currentSelection;
     }
-
   } catch (error) {
     console.error("Attendance staff filter error:", error);
   }
@@ -4938,9 +4920,9 @@ async function loadAttendanceRecords() {
       {
         method: "GET",
         headers: {
-          Authorization: `Bearer ${token}`
-        }
-      }
+          Authorization: `Bearer ${token}`,
+        },
+      },
     );
 
     const data = await response.json();
@@ -4951,13 +4933,14 @@ async function loadAttendanceRecords() {
 
     const records = data.records || [];
 
-    setText("attendance-average-hours",
-      Number(data.averageWorkingHours || 0).toFixed(2)
+    setText(
+      "attendance-average-hours",
+      Number(data.averageWorkingHours || 0).toFixed(2),
     );
 
     setText(
       "attendance-results-count",
-      `${data.totalRecords ?? records.length} attendance records`
+      `${data.totalRecords ?? records.length} attendance records`,
     );
 
     if (records.length === 0) {
@@ -4969,33 +4952,32 @@ async function loadAttendanceRecords() {
       return;
     }
 
-    tbody.innerHTML = records.map(record => {
-      const status = record.status || "incomplete";
+    tbody.innerHTML = records
+      .map((record) => {
+        const status = record.status || "incomplete";
 
-      const statusLabels = {
-        "on-duty": "On Duty",
-        "present": "Present",
-        "late": "Late",
-        "incomplete": "Incomplete"
-      };
+        const statusLabels = {
+          "on-duty": "On Duty",
+          present: "Present",
+          late: "Late",
+          incomplete: "Incomplete",
+        };
 
-      const statusClasses = {
-        "on-duty": "status-duty",
-        "present": "status-present",
-        "late": "status-late",
-        "incomplete": "status-incomplete"
-      };
+        const statusClasses = {
+          "on-duty": "status-duty",
+          present: "status-present",
+          late: "status-late",
+          incomplete: "status-incomplete",
+        };
 
-      return `
+        return `
         <tr>
           <td>${escapeHTML(record.staffName || "Unknown Staff")}</td>
 
           <td>${escapeHTML(formatAttendanceDate(record.workDate))}</td>
 
           <td>
-            ${escapeHTML(
-              record.shift === "day" ? "Day Shift" : "Night Shift"
-            )}
+            ${escapeHTML(record.shift === "day" ? "Day Shift" : "Night Shift")}
           </td>
 
           <td>${escapeHTML(formatAttendanceTime(record.clockIn))}</td>
@@ -5013,8 +4995,8 @@ async function loadAttendanceRecords() {
           </td>
         </tr>
       `;
-    }).join("");
-
+      })
+      .join("");
   } catch (error) {
     console.error("Attendance records error:", error);
 
@@ -5036,7 +5018,7 @@ async function initializeAttendanceManagement() {
   await Promise.all([
     loadAttendanceOverview(),
     loadAttendanceStaffFilter(),
-    loadAttendanceRecords()
+    loadAttendanceRecords(),
   ]);
 
   attendanceInitialized = true;
@@ -5047,11 +5029,11 @@ async function initializeAttendanceManagement() {
 // ==========================================
 
 const attendancePeriodFilter = document.getElementById(
-  "attendance-period-filter"
+  "attendance-period-filter",
 );
 
 const attendanceCustomDates = document.getElementById(
-  "attendance-custom-dates"
+  "attendance-custom-dates",
 );
 
 attendancePeriodFilter?.addEventListener("change", () => {
@@ -5061,12 +5043,14 @@ attendancePeriodFilter?.addEventListener("change", () => {
   }
 });
 
-document.getElementById("apply-attendance-filters")
+document
+  .getElementById("apply-attendance-filters")
   ?.addEventListener("click", async () => {
     await loadAttendanceRecords();
   });
 
-document.getElementById("refresh-attendance-btn")
+document
+  .getElementById("refresh-attendance-btn")
   ?.addEventListener("click", async () => {
     const button = document.getElementById("refresh-attendance-btn");
 
@@ -5076,7 +5060,7 @@ document.getElementById("refresh-attendance-btn")
       await Promise.all([
         loadAttendanceOverview(),
         loadAttendanceStaffFilter(),
-        loadAttendanceRecords()
+        loadAttendanceRecords(),
       ]);
     } finally {
       button.disabled = false;
@@ -5087,7 +5071,7 @@ document.getElementById("refresh-attendance-btn")
 // OPEN ATTENDANCE SECTION
 // ==========================================
 
-document.addEventListener("click", event => {
+document.addEventListener("click", (event) => {
   const link = event.target.closest('a[href="#attendance"]');
 
   if (!link) return;
