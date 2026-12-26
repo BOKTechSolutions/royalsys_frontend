@@ -59,7 +59,7 @@ signupForm.addEventListener("submit", async (e) => {
   }
 
   // Validate password length
-  if (password.length < 8) {
+  if (password.length < 6) {
     showToast("Your password must contain at least 8 characters.", "error");
     return;
   }
