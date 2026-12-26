@@ -367,9 +367,6 @@ function setupForm({ formId, endpoint, busyText, successMsg, getData }) {
   });
 }
 
-
-
-
 // ======================================
 // TOAST NOTIFICATIONS
 // ======================================
