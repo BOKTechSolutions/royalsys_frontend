@@ -1893,7 +1893,7 @@ async function loadStaff() {
       throw new Error(data.message || "Failed to load staff.");
     }
 
-    allStaff = data.users || [];
+    allStaff = data.staff || [];
 
     // Update summary cards
     setText("total-staff-count", allStaff.length);
