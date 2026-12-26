@@ -647,3 +647,20 @@ body {
         font-size: 13px;
     }
 }
+
+
+.attendance-link {
+    text-align: center;
+    margin-top: 20px;
+}
+
+.attendance-link a {
+    color: #183b60;
+    font-weight: 700;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.attendance-link a:hover {
+    color: #d5a344;
+}

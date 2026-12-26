@@ -1,0 +1,254 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Staff Attendance | Royal George Guesthouse</title>
+
+    <link rel="stylesheet" href="attendance.css">
+
+    <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+    >
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet"
+    >
+</head>
+
+<body>
+
+    <!-- Page Loading Screen -->
+    <div id="pageLoader" class="page-loader">
+        <div class="loader-content">
+            <div class="loader-spinner"></div>
+            <h3>Royal George Guesthouse</h3>
+            <p>Preparing your attendance page...</p>
+        </div>
+    </div>
+
+
+    <!-- Main Attendance Page -->
+    <main id="attendancePage" class="attendance-page">
+
+        <header class="page-header">
+            <div>
+                <h1>Attendance</h1>
+                <p>Track your work hours and daily check-ins</p>
+            </div>
+
+            <a href="/frontend/index.html" class="back-link">
+                <i class="fas fa-arrow-left"></i>
+                Back to Login
+            </a>
+        </header>
+
+
+        <!-- Clock In Section -->
+        <section class="clock-section">
+
+            <div class="section-heading">
+                <div class="heading-icon">
+                    <i class="fas fa-clock"></i>
+                </div>
+
+                <div>
+                    <h2>Clock In</h2>
+                    <p>Start your work day</p>
+                </div>
+            </div>
+
+
+            <div class="clock-card">
+
+                <div class="clock-status">
+                    <span class="status-indicator"></span>
+                    Attendance Station
+                </div>
+
+                <h3>Select Your Name</h3>
+
+                <p class="instruction">
+                    Select your name from the employee list to continue.
+                </p>
+
+                <div id="staffLoading" class="staff-loading">
+                    <div class="small-spinner"></div>
+                    <p>Loading employee list...</p>
+                </div>
+
+                <div id="staffList" class="staff-list"></div>
+
+
+                <!-- Attendance Form -->
+                <div id="attendanceForm" class="attendance-form hidden">
+
+                    <div class="selected-staff">
+                        <i class="fas fa-user-circle"></i>
+
+                        <div>
+                            <small>Selected employee</small>
+                            <strong id="selectedStaffName">Staff Name</strong>
+                        </div>
+
+                        <button type="button" id="changeStaffBtn">
+                            Change
+                        </button>
+                    </div>
+
+
+                    <div class="form-group">
+                        <label for="attendancePin">
+                            Six-Digit Attendance PIN
+                        </label>
+
+                        <input
+                            type="password"
+                            id="attendancePin"
+                            placeholder="Enter your 6-digit PIN"
+                            maxlength="6"
+                            inputmode="numeric"
+                            autocomplete="off"
+                        >
+                    </div>
+
+
+                    <div class="form-group">
+                        <label for="shift">
+                            Select Shift
+                        </label>
+
+                        <select id="shift">
+                            <option value="">Choose your shift</option>
+                            <option value="day">Day Shift (6:00 AM)</option>
+                            <option value="night">Night Shift (6:00 PM)</option>
+                        </select>
+                    </div>
+
+
+                    <div id="attendanceMessage" class="attendance-message"></div>
+
+
+                    <div class="clock-actions">
+                        <button type="button" id="clockInBtn" class="clock-in-btn">
+                            <i class="fas fa-sign-in-alt"></i>
+                            Clock In
+                        </button>
+
+                        <button type="button" id="clockOutBtn" class="clock-out-btn">
+                            <i class="fas fa-sign-out-alt"></i>
+                            Clock Out
+                        </button>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- Attendance Summary -->
+        <section class="summary-section">
+
+            <div class="summary-card">
+                <div class="summary-icon blue">
+                    <i class="fas fa-calendar-check"></i>
+                </div>
+
+                <div>
+                    <p>Days Present</p>
+                    <h2 id="daysPresent">0</h2>
+                </div>
+            </div>
+
+
+            <div class="summary-card">
+                <div class="summary-icon orange">
+                    <i class="fas fa-clock"></i>
+                </div>
+
+                <div>
+                    <p>Late Arrivals</p>
+                    <h2 id="lateArrivals">0</h2>
+                </div>
+            </div>
+
+
+            <div class="summary-card">
+                <div class="summary-icon green">
+                    <i class="fas fa-hourglass-half"></i>
+                </div>
+
+                <div>
+                    <p>Avg. Work Hrs</p>
+                    <h2 id="averageHours">0 Hrs</h2>
+                </div>
+            </div>
+
+        </section>
+
+
+        <!-- Recent Activity -->
+        <section class="activity-section">
+
+            <div class="activity-heading">
+                <div>
+                    <h2>Recent Activity</h2>
+                    <p>Your latest attendance records</p>
+                </div>
+
+                <span class="activity-label">
+                    <i class="fas fa-history"></i>
+                    Attendance History
+                </span>
+            </div>
+
+
+            <div class="table-container">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Check In</th>
+                            <th>Check Out</th>
+                            <th>Working Hours</th>
+                            <th>Day Type</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="attendanceHistory">
+                        <tr>
+                            <td colspan="6" class="empty-records">
+                                No records found
+                            </td>
+                        </tr>
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <footer class="page-footer">
+            <p>
+                &copy; <span id="currentYear"></span>
+                Royal George Guesthouse. All rights reserved.
+            </p>
+        </footer>
+
+    </main>
+
+
+    <script src="attendance.js"></script>
+
+</body>
+</html>
