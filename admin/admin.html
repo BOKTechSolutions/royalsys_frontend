@@ -116,11 +116,46 @@
         </nav>
 
         <div class="sidebar-bottom">
-          <div class="support-card">
+<!-- BOKEDGE SUPPORT -->
+<div class="support-card">
+    <button class="support-trigger" id="supportTrigger">
+        <i class="fa-solid fa-headset"></i>
+        <span>Bokedge Support</span>
+    </button>
+</div>
+
+<!-- SUPPORT POPUP -->
+<div class="support-overlay" id="supportOverlay">
+    <div class="support-popup">
+        <button class="support-close" id="supportClose">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+
+        <div class="support-icon">
             <i class="fa-solid fa-headset"></i>
-            <h4>Need assistance?</h4>
-            <p>Contact your system administrator.</p>
-          </div>
+        </div>
+
+        <h3>Bokedge Technical Support</h3>
+        <p>Need assistance? Our technical team is ready to help.</p>
+
+        <a href="mailto:YOUR_SUPPORT_EMAIL" class="support-option">
+            <i class="fa-solid fa-envelope"></i>
+            <span>Email Support</span>
+        </a>
+
+        <a href="tel:YOUR_SUPPORT_NUMBER" class="support-option">
+            <i class="fa-solid fa-phone"></i>
+            <span>Call Support</span>
+        </a>
+
+        <a href="#" class="support-option">
+            <i class="fa-solid fa-comments"></i>
+            <span>Live Chat</span>
+        </a>
+
+        <small>Powered by Bokedge Tech Solution</small>
+    </div>
+</div>
 
           <button class="logout-btn" id="logout-btn" type="button">
             <i class="fa-solid fa-right-from-bracket"></i>
@@ -1064,7 +1099,7 @@
             <div class="reports-filter-controls">
               <select id="reports-date-filter">
                 <option value="business" selected>
-                Current Business Period
+                  Current Business Period
                 </option>
                 <option value="all">All Time</option>
                 <option value="today">Today</option>

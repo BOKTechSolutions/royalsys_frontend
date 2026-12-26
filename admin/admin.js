@@ -5603,3 +5603,30 @@ document.addEventListener("click", (event) => {
     }
   }
 });
+
+
+// ===== BOKEDGE SUPPORT POPUP =====
+
+const supportTrigger = document.getElementById("supportTrigger");
+const supportOverlay = document.getElementById("supportOverlay");
+const supportClose = document.getElementById("supportClose");
+
+supportTrigger?.addEventListener("click", () => {
+    supportOverlay.classList.add("active");
+});
+
+supportClose?.addEventListener("click", () => {
+    supportOverlay.classList.remove("active");
+});
+
+supportOverlay?.addEventListener("click", (e) => {
+    if (e.target === supportOverlay) {
+        supportOverlay.classList.remove("active");
+    }
+});
+
+document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+        supportOverlay?.classList.remove("active");
+    }
+});
