@@ -367,6 +367,38 @@ function setupForm({ formId, endpoint, busyText, successMsg, getData }) {
   });
 }
 
+
+
+
+// ======================================
+// TOAST NOTIFICATIONS
+// ======================================
+function showNotification(message, type = "success") {
+  if (typeof Toastify === "undefined") {
+    console.error("Toastify library is not loaded.");
+    alert(message);
+    return;
+  }
+
+  Toastify({
+    text: message,
+    duration: 3500,
+    close: true,
+    gravity: "top",
+    position: "right",
+    stopOnFocus: true,
+    style: {
+      background: type === "error"
+        ? "#e74c3c"
+        : "#27ae60",
+      borderRadius: "8px",
+      fontSize: "14px",
+      fontWeight: "600",
+    },
+  }).showToast();
+}
+
+
 // ======================================
 // SEND FORM DATA
 // ======================================

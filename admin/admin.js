@@ -730,10 +730,21 @@ displayDate();
 // ========================================
 
 if (menuToggle && sidebar) {
+  const sidebarClose = document.getElementById("sidebar-close");
+
+  // Open sidebar
   menuToggle.addEventListener("click", () => {
-    sidebar.classList.toggle("show");
+    sidebar.classList.add("show");
   });
 
+  // Close sidebar using X button
+  if (sidebarClose) {
+    sidebarClose.addEventListener("click", () => {
+      sidebar.classList.remove("show");
+    });
+  }
+
+  // Close sidebar when clicking outside
   document.addEventListener("click", (event) => {
     if (
       window.innerWidth <= 768 &&
@@ -745,6 +756,7 @@ if (menuToggle && sidebar) {
     }
   });
 }
+
 
 // ========================================
 // DASHBOARD PAGE NAVIGATION
@@ -5088,3 +5100,506 @@ document.addEventListener("click", (event) => {
 if (window.location.hash === "#attendance") {
   initializeAttendanceManagement();
 }
+
+
+
+// ========================================
+// SETTINGS - GUESTHOUSE INFORMATION
+// ========================================
+
+document.addEventListener("click", (event) => {
+  const settingsButton = event.target.closest(".settings-open-btn");
+
+  if (!settingsButton) return;
+
+  const settingsType = settingsButton.dataset.settings;
+  const settingsContent = document.getElementById("settings-content");
+
+  if (!settingsContent) return;
+
+  if (settingsType === "guesthouse") {
+    settingsContent.hidden = false;
+
+    settingsContent.innerHTML = `
+      <div class="settings-panel-header">
+        <div>
+          <h3><i class="fa-solid fa-hotel"></i> Guesthouse Information</h3>
+          <p>Update your guesthouse business details.</p>
+        </div>
+
+        <button type="button" id="close-settings-panel" class="settings-close-btn">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="guesthouse-settings-form">
+
+        <div class="settings-form-grid">
+
+          <div class="form-group">
+            <label for="guesthouse-name">Guesthouse Name</label>
+            <input
+              type="text"
+              id="guesthouse-name"
+              placeholder="Royal George Guesthouse"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="guesthouse-phone">Contact Phone</label>
+            <input
+              type="tel"
+              id="guesthouse-phone"
+              placeholder="Enter contact number"
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="guesthouse-email">Email Address</label>
+            <input
+              type="email"
+              id="guesthouse-email"
+              placeholder="Enter business email"
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="guesthouse-website">Website</label>
+            <input
+              type="url"
+              id="guesthouse-website"
+              placeholder="https://example.com"
+            >
+          </div>
+
+          <div class="form-group full-width">
+            <label for="guesthouse-address">Physical Address</label>
+            <textarea
+              id="guesthouse-address"
+              rows="3"
+              placeholder="Enter the guesthouse address"
+            ></textarea>
+          </div>
+
+          <div class="form-group full-width">
+            <label for="guesthouse-logo">Guesthouse Logo</label>
+            <input
+              type="file"
+              id="guesthouse-logo"
+              accept="image/png,image/jpeg,image/webp"
+            >
+            <small>Accepted formats: JPG, PNG and WEBP.</small>
+          </div>
+
+        </div>
+
+        <div class="settings-form-actions">
+          <button type="button" class="secondary-btn" id="cancel-guesthouse-settings">
+            Cancel
+          </button>
+
+          <button type="submit" class="primary-btn" disabled>
+            <i class="fa-solid fa-floppy-disk"></i>
+            Save Changes
+          </button>
+        </div>
+
+        <p class="settings-notice">
+          Saving will be enabled after the guesthouse settings API is connected.
+        </p>
+
+      </form>
+    `;
+
+    settingsContent.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+  }
+  else if (settingsType === "account") {
+  settingsContent.hidden = false;
+
+  settingsContent.innerHTML = `
+    <div class="settings-panel-header">
+      <div>
+        <h3>
+          <i class="fa-solid fa-user-gear"></i>
+          Admin Account
+        </h3>
+        <p>Manage your administrator profile and personal information.</p>
+      </div>
+
+      <button
+        type="button"
+        id="close-settings-panel"
+        class="settings-close-btn"
+      >
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <div class="admin-account-settings">
+      <div class="settings-info">
+        <i class="fa-solid fa-circle-user"></i>
+        <div>
+          <h4>Administrator Profile</h4>
+          <p>Update your name, phone number, email address and profile picture.</p>
+        </div>
+      </div>
+
+      <a
+        href="../Pages/Profile/profile.html"
+        class="settings-open-btn"
+      >
+        Manage Admin Profile
+        <i class="fa-solid fa-arrow-right"></i>
+      </a>
+    </div>
+  `;
+
+  settingsContent.scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+}
+
+else if (settingsType === "security") {
+  settingsContent.hidden = false;
+
+  settingsContent.innerHTML = `
+    <div class="settings-panel-header">
+      <div>
+        <h3>
+          <i class="fa-solid fa-shield-halved"></i>
+          Security Settings
+        </h3>
+        <p>Manage your administrator password and account security.</p>
+      </div>
+
+      <button
+        type="button"
+        id="close-settings-panel"
+        class="settings-close-btn"
+      >
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <div class="security-settings-panel">
+
+      <div class="security-info">
+        <i class="fa-solid fa-lock"></i>
+        <div>
+          <h4>Change Password</h4>
+          <p>
+            Use a strong password to protect your administrator account.
+            Your current password is required.
+          </p>
+        </div>
+      </div>
+
+      <form id="admin-change-password-form">
+
+        <div class="form-group">
+          <label for="current-password">Current Password</label>
+          <input
+            type="password"
+            id="current-password"
+            placeholder="Enter your current password"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="new-password">New Password</label>
+          <input
+            type="password"
+            id="new-password"
+            placeholder="Enter your new password"
+            minlength="8"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="confirm-password">Confirm New Password</label>
+          <input
+            type="password"
+            id="confirm-password"
+            placeholder="Confirm your new password"
+            minlength="8"
+            required
+          >
+        </div>
+
+        <div class="security-form-actions">
+          <button type="reset" class="secondary-btn">
+            Clear Fields
+          </button>
+
+          <button type="submit" class="primary-btn">
+            <i class="fa-solid fa-key"></i>
+            Update Password
+          </button>
+        </div>
+
+        <p id="password-change-message" class="security-message"></p>
+
+      </form>
+    </div>
+  `;
+
+  settingsContent.scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+}
+
+else if (settingsType === "attendance") {
+  settingsContent.hidden = false;
+
+  settingsContent.innerHTML = `
+    <div class="settings-panel-header">
+      <div>
+        <h3>
+          <i class="fa-solid fa-clock"></i>
+          Attendance Configuration
+        </h3>
+        <p>Manage staff shifts and late-arrival rules.</p>
+      </div>
+
+      <button
+        type="button"
+        id="close-settings-panel"
+        class="settings-close-btn"
+      >
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <div class="attendance-settings-panel">
+
+      <div class="attendance-settings-info">
+        <i class="fa-solid fa-calendar-check"></i>
+        <div>
+          <h4>Shift Schedule</h4>
+          <p>
+            Set the official starting times for day and night shifts.
+            Times use Ghana local time (Africa/Accra).
+          </p>
+        </div>
+      </div>
+
+      <form id="attendance-settings-form">
+
+        <div class="attendance-config-grid">
+
+          <div class="attendance-config-card">
+            <div class="attendance-config-heading">
+              <i class="fa-solid fa-sun"></i>
+              <h4>Day Shift</h4>
+            </div>
+
+            <div class="form-group">
+              <label for="day-shift-start">Shift Start Time</label>
+              <input
+                type="time"
+                id="day-shift-start"
+                value="06:00"
+                required
+              >
+            </div>
+
+            <p class="attendance-config-note">
+              Current schedule: 6:00 AM
+            </p>
+          </div>
+
+          <div class="attendance-config-card">
+            <div class="attendance-config-heading">
+              <i class="fa-solid fa-moon"></i>
+              <h4>Night Shift</h4>
+            </div>
+
+            <div class="form-group">
+              <label for="night-shift-start">Shift Start Time</label>
+              <input
+                type="time"
+                id="night-shift-start"
+                value="18:00"
+                required
+              >
+            </div>
+
+            <p class="attendance-config-note">
+              Current schedule: 6:00 PM
+            </p>
+          </div>
+
+        </div>
+
+        <div class="attendance-grace-card">
+          <div class="attendance-config-heading">
+            <i class="fa-solid fa-hourglass-half"></i>
+            <h4>Late Arrival Grace Period</h4>
+          </div>
+
+          <p>
+            How many minutes after the official shift start should
+            staff be allowed before being marked late?
+          </p>
+
+          <div class="form-group">
+            <label for="attendance-grace-period">
+              Grace Period (Minutes)
+            </label>
+
+            <input
+              type="number"
+              id="attendance-grace-period"
+              min="0"
+              max="180"
+              value="30"
+              required
+            >
+          </div>
+
+          <div class="grace-example">
+            <i class="fa-solid fa-circle-info"></i>
+            <span>
+              Example: With a 30-minute grace period, a 6:00 AM
+              shift becomes late after 6:30 AM.
+            </span>
+          </div>
+        </div>
+
+        <div class="attendance-settings-actions">
+          <button
+            type="reset"
+            class="secondary-btn"
+          >
+            Reset Fields
+          </button>
+
+          <button
+            type="submit"
+            class="primary-btn"
+            disabled
+          >
+            <i class="fa-solid fa-floppy-disk"></i>
+            Save Configuration
+          </button>
+        </div>
+
+        <p class="attendance-settings-notice">
+          Saving will be enabled after the attendance configuration
+          API is connected.
+        </p>
+
+      </form>
+    </div>
+  `;
+
+  settingsContent.scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+}
+
+else if (settingsType === "preferences") {
+  settingsContent.innerHTML = `
+    <div class="settings-panel-header">
+      <div>
+        <h3>System Preferences</h3>
+        <p>Configure how information is displayed throughout the system.</p>
+      </div>
+
+      <button type="button" class="settings-close-btn" id="close-settings-panel">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <div class="system-preferences-panel">
+
+      <div class="settings-info">
+        <i class="fa-solid fa-circle-info"></i>
+        <p>
+          These preferences control the currency, timezone and date
+          format used throughout the guesthouse management system.
+        </p>
+      </div>
+
+      <form id="system-preferences-form">
+
+        <div class="preference-field">
+          <label for="system-currency">Currency</label>
+          <select id="system-currency" required>
+            <option value="GHS" selected>GHS - Ghana Cedi (₵)</option>
+            <option value="USD">USD - US Dollar ($)</option>
+            <option value="GBP">GBP - British Pound (£)</option>
+            <option value="EUR">EUR - Euro (€)</option>
+            <option value="NGN">NGN - Nigerian Naira (₦)</option>
+          </select>
+          <small>Used when displaying payments, revenue and expenses.</small>
+        </div>
+
+        <div class="preference-field">
+          <label for="system-timezone">Timezone</label>
+          <select id="system-timezone" required>
+            <option value="Africa/Accra" selected>
+              Africa/Accra (GMT)
+            </option>
+            <option value="Africa/Lagos">Africa/Lagos (WAT)</option>
+            <option value="Europe/London">Europe/London</option>
+            <option value="America/New_York">America/New_York</option>
+            <option value="Asia/Dubai">Asia/Dubai</option>
+          </select>
+          <small>Used for displaying dates and times in the system.</small>
+        </div>
+
+        <div class="preference-field">
+          <label for="system-date-format">Date Format</label>
+          <select id="system-date-format" required>
+            <option value="DD/MM/YYYY" selected>DD/MM/YYYY (26/12/2026)</option>
+            <option value="MM/DD/YYYY">MM/DD/YYYY (12/26/2026)</option>
+            <option value="YYYY-MM-DD">YYYY-MM-DD (2026-12-26)</option>
+          </select>
+          <small>Controls how dates are displayed throughout the dashboard.</small>
+        </div>
+
+        <div id="preferences-message"></div>
+
+        <div class="settings-form-actions">
+          <button type="reset" class="secondary-btn">
+            <i class="fa-solid fa-rotate-left"></i>
+            Reset Fields
+          </button>
+
+          <button type="submit" class="primary-btn" disabled>
+            <i class="fa-solid fa-save"></i>
+            Save Preferences
+          </button>
+        </div>
+
+      </form>
+    </div>
+  `;
+}
+
+});
+
+// Close settings panel
+document.addEventListener("click", (event) => {
+  if (
+    event.target.closest("#close-settings-panel") ||
+    event.target.closest("#cancel-guesthouse-settings")
+  ) {
+    const settingsContent = document.getElementById("settings-content");
+
+    if (settingsContent) {
+      settingsContent.hidden = true;
+      settingsContent.innerHTML = "";
+    }
+  }
+});

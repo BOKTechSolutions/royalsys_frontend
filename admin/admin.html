@@ -40,6 +40,7 @@
           </div>
 
           <button
+            type="button"
             class="sidebar-close"
             id="sidebar-close"
             aria-label="Close menu"
@@ -1628,7 +1629,9 @@
               </div>
 
               <div class="form-group">
-                <label for="attendance-staff-filter">Staff Member / Admin</label>
+                <label for="attendance-staff-filter"
+                  >Staff Member / Admin</label
+                >
                 <select id="attendance-staff-filter">
                   <option value="all">All Staff & Admins</option>
                 </select>
@@ -1797,6 +1800,126 @@
               </tbody>
             </table>
           </div>
+        </section>
+
+        <!-- ========================================
+     ADMIN SETTINGS
+======================================== -->
+
+        <section class="management-section page-section" id="settings">
+          <div class="section-heading">
+            <div>
+              <h2>System Settings</h2>
+              <p>
+                Manage your guesthouse information, administrator account and
+                system preferences.
+              </p>
+            </div>
+          </div>
+
+          <!-- SETTINGS OVERVIEW -->
+          <div class="settings-grid">
+            <div class="dashboard-card settings-card" id="guesthouse-settings">
+              <div class="settings-card-icon">
+                <i class="fa-solid fa-hotel"></i>
+              </div>
+              <div>
+                <h3>Guesthouse Information</h3>
+                <p>
+                  Manage your business name, contact details, address and logo.
+                </p>
+              </div>
+              <button
+                type="button"
+                class="settings-open-btn"
+                data-settings="guesthouse"
+              >
+                Manage <i class="fa-solid fa-arrow-right"></i>
+              </button>
+            </div>
+
+            <div class="dashboard-card settings-card" id="account-settings">
+              <div class="settings-card-icon">
+                <i class="fa-solid fa-user-gear"></i>
+              </div>
+              <div>
+                <h3>Admin Account</h3>
+                <p>
+                  Manage your administrator profile and personal information.
+                </p>
+              </div>
+              <button
+                type="button"
+                class="settings-open-btn"
+                data-settings="account"
+              >
+                Manage <i class="fa-solid fa-arrow-right"></i>
+              </button>
+            </div>
+
+            <div class="dashboard-card settings-card" id="security-settings">
+              <div class="settings-card-icon">
+                <i class="fa-solid fa-shield-halved"></i>
+              </div>
+              <div>
+                <h3>Security</h3>
+                <p>Change your password and manage account security.</p>
+              </div>
+              <button
+                type="button"
+                class="settings-open-btn"
+                data-settings="security"
+              >
+                Manage <i class="fa-solid fa-arrow-right"></i>
+              </button>
+            </div>
+
+            <div class="dashboard-card settings-card" id="attendance-settings">
+              <div class="settings-card-icon">
+                <i class="fa-solid fa-clock"></i>
+              </div>
+              <div>
+                <h3>Attendance Configuration</h3>
+                <p>
+                  Configure day shifts, night shifts and late-arrival grace
+                  periods.
+                </p>
+              </div>
+              <button
+                type="button"
+                class="settings-open-btn"
+                data-settings="attendance"
+              >
+                Manage <i class="fa-solid fa-arrow-right"></i>
+              </button>
+            </div>
+
+            <div class="dashboard-card settings-card" id="system-preferences">
+              <div class="settings-card-icon">
+                <i class="fa-solid fa-sliders"></i>
+              </div>
+              <div>
+                <h3>System Preferences</h3>
+                <p>
+                  Configure currency, timezone and date display preferences.
+                </p>
+              </div>
+              <button
+                type="button"
+                class="settings-open-btn"
+                data-settings="preferences"
+              >
+                Manage <i class="fa-solid fa-arrow-right"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- SETTINGS CONTENT WILL BE ADDED IN THE NEXT STEPS -->
+          <div
+            id="settings-content"
+            class="dashboard-card settings-content"
+            hidden
+          ></div>
         </section>
 
         <!-- EDIT EXPENSE MODAL -->
