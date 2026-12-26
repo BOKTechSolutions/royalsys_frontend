@@ -84,6 +84,11 @@
             <span>Staff Management</span>
           </a>
 
+          <a href="#attendance" class="menu-item">
+            <i class="fa-solid fa-calendar-check"></i>
+            <span>Attendance Management</span>
+          </a>
+
           <p class="menu-label">FINANCE</p>
 
           <a href="#expenses" class="menu-item">
@@ -413,6 +418,12 @@
                 <i class="fa-solid fa-user-group"></i>
                 <strong>Staff</strong>
                 <span>Manage employees</span>
+              </a>
+
+              <a href="#attendance" class="quick-card">
+                <i class="fa-solid fa-clock"></i>
+                <strong>Attendance</strong>
+                <span>Monitor staff attendance</span>
               </a>
             </div>
           </div>
@@ -1017,31 +1028,31 @@
           id="reports"
           class="management-section reports-management-section page-section"
         >
+          <div class="section-header">
+            <div>
+              <h2>Reports & Analytics</h2>
+              <p>
+                Monitor your guesthouse financial performance and operations.
+              </p>
+            </div>
 
-<div class="section-header">
-  <div>
-    <h2>Reports & Analytics</h2>
-    <p>Monitor your guesthouse financial performance and operations.</p>
-  </div>
+            <div class="reports-header-actions">
+              <button id="export-reports-btn" class="refresh-btn">
+                <i class="fa-solid fa-file-excel"></i>
+                Export Excel
+              </button>
 
-  <div class="reports-header-actions">
-    <button id="export-reports-btn" class="refresh-btn">
-      <i class="fa-solid fa-file-excel"></i>
-      Export Excel
-    </button>
+              <button id="print-reports-btn" class="refresh-btn">
+                <i class="fa-solid fa-file-pdf"></i>
+                Print / Save PDF
+              </button>
 
-    <button id="print-reports-btn" class="refresh-btn">
-      <i class="fa-solid fa-file-pdf"></i>
-      Print / Save PDF
-    </button>
-
-    <button id="refresh-reports-btn" class="refresh-btn">
-      <i class="fa-solid fa-rotate"></i>
-      Refresh Reports
-    </button>
-  </div>
-</div>
-
+              <button id="refresh-reports-btn" class="refresh-btn">
+                <i class="fa-solid fa-rotate"></i>
+                Refresh Reports
+              </button>
+            </div>
+          </div>
 
           <!-- DATE FILTER -->
           <div class="reports-filter-card">
@@ -1172,75 +1183,71 @@
             </div>
           </div>
 
+          <!-- DETAILED TRANSACTION REPORT -->
+          <div class="reports-transactions">
+            <div class="section-header">
+              <div>
+                <h3>Detailed Transactions</h3>
+                <p>View individual payments and expenses.</p>
+              </div>
+            </div>
 
-<!-- DETAILED TRANSACTION REPORT -->
-<div class="reports-transactions">
+            <!-- TRANSACTION SUMMARY -->
+            <div class="transaction-summary">
+              <div class="transaction-summary-card">
+                <span>Total Transactions</span>
+                <h3 id="reports-transaction-count">0</h3>
+              </div>
 
-<div class="section-header">
-  <div>
-    <h3>Detailed Transactions</h3>
-    <p>View individual payments and expenses.</p>
-  </div>
-</div>
+              <div class="transaction-summary-card">
+                <span>Total Transaction Value</span>
+                <h3 id="reports-transaction-total">GH₵0.00</h3>
+              </div>
+            </div>
 
-<!-- TRANSACTION SUMMARY -->
-<div class="transaction-summary">
-  <div class="transaction-summary-card">
-    <span>Total Transactions</span>
-    <h3 id="reports-transaction-count">0</h3>
-  </div>
+            <!-- TRANSACTION FILTERS -->
+            <div class="transaction-filters">
+              <div class="transaction-search">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input
+                  type="text"
+                  id="reports-transaction-search"
+                  placeholder="Search guest, item or description..."
+                />
+              </div>
 
-  <div class="transaction-summary-card">
-    <span>Total Transaction Value</span>
-    <h3 id="reports-transaction-total">GH₵0.00</h3>
-  </div>
-</div>
+              <div class="transaction-category">
+                <select id="reports-transaction-category">
+                  <option value="all">All Categories</option>
+                  <option value="Booking">Bookings</option>
+                  <option value="Food">Food</option>
+                  <option value="Drinks">Drinks</option>
+                  <option value="Shop">Shop</option>
+                  <option value="expense">Expenses</option>
+                </select>
+              </div>
+            </div>
 
-<!-- TRANSACTION FILTERS -->
-<div class="transaction-filters">
-  <div class="transaction-search">
-    <i class="fa-solid fa-magnifying-glass"></i>
-    <input
-      type="text"
-      id="reports-transaction-search"
-      placeholder="Search guest, item or description..."
-    >
-  </div>
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Transaction</th>
+                    <th>Category</th>
+                    <th>Description</th>
+                    <th>Amount</th>
+                  </tr>
+                </thead>
 
-  <div class="transaction-category">
-    <select id="reports-transaction-category">
-      <option value="all">All Categories</option>
-      <option value="Booking">Bookings</option>
-      <option value="Food">Food</option>
-      <option value="Drinks">Drinks</option>
-      <option value="Shop">Shop</option>
-      <option value="expense">Expenses</option>
-    </select>
-  </div>
-</div>
-
-
-  <div class="table-container">
-    <table>
-      <thead>
-        <tr>
-          <th>Date</th>
-          <th>Transaction</th>
-          <th>Category</th>
-          <th>Description</th>
-          <th>Amount</th>
-        </tr>
-      </thead>
-
-      <tbody id="reports-transactions-body">
-        <tr>
-          <td colspan="5">Transactions will appear here.</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-</div>
-
+                <tbody id="reports-transactions-body">
+                  <tr>
+                    <td colspan="5">Transactions will appear here.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
         </section>
 
         <!-- =====================================
@@ -1321,225 +1328,384 @@
           <div id="booking-pagination" class="booking-pagination"></div>
         </section>
 
-
-<!-- =====================================
+        <!-- =====================================
      STAFF MANAGEMENT
 ====================================== -->
 
-<section
-  class="staff-management page-section"
-  id="staff"
->
-  <div class="section-heading">
-    <div>
-      <h2>Staff Management</h2>
-      <p>View and manage Royal George Guesthouse staff accounts.</p>
-    </div>
+        <section class="staff-management page-section" id="staff">
+          <div class="section-heading">
+            <div>
+              <h2>Staff Management</h2>
+              <p>View and manage Royal George Guesthouse staff accounts.</p>
+            </div>
 
-    <button class="primary-btn" id="refresh-staff-btn" type="button">
-      <i class="fa-solid fa-rotate"></i>
-      Refresh Staff
-    </button>
-  </div>
+            <button class="primary-btn" id="refresh-staff-btn" type="button">
+              <i class="fa-solid fa-rotate"></i>
+              Refresh Staff
+            </button>
+          </div>
 
-  <!-- STAFF SUMMARY -->
-  <div class="dashboard-stats">
-    <div class="dashboard-card">
-      <h4>Total Staff</h4>
-      <h2 id="total-staff-count">0</h2>
-    </div>
+          <!-- STAFF SUMMARY -->
+          <div class="dashboard-stats">
+            <div class="dashboard-card">
+              <h4>Total Staff</h4>
+              <h2 id="total-staff-count">0</h2>
+            </div>
 
-    <div class="dashboard-card">
-      <h4>Administrators</h4>
-      <h2 id="total-admin-count">0</h2>
-    </div>
+            <div class="dashboard-card">
+              <h4>Administrators</h4>
+              <h2 id="total-admin-count">0</h2>
+            </div>
 
-    <div class="dashboard-card">
-      <h4>Staff Accounts</h4>
-      <h2 id="total-regular-staff">0</h2>
-    </div>
-  </div>
+            <div class="dashboard-card">
+              <h4>Staff Accounts</h4>
+              <h2 id="total-regular-staff">0</h2>
+            </div>
+          </div>
 
-  <!-- STAFF TABLE -->
-  <div class="dashboard-card">
-    <div class="card-header">
-      <div>
-        <h3>Registered Staff</h3>
-        <p>Manage employees and their account information.</p>
-      </div>
-    </div>
+          <!-- STAFF TABLE -->
+          <div class="dashboard-card">
+            <div class="card-header">
+              <div>
+                <h3>Registered Staff</h3>
+                <p>Manage employees and their account information.</p>
+              </div>
+            </div>
 
-    <div class="booking-tools">
-      <div class="search-box">
-        <i class="fa-solid fa-search"></i>
-        <input
-          type="search"
-          id="staff-search"
-          placeholder="Search staff by name or email..."
-          autocomplete="off"
-        />
-      </div>
+            <div class="booking-tools">
+              <div class="search-box">
+                <i class="fa-solid fa-search"></i>
+                <input
+                  type="search"
+                  id="staff-search"
+                  placeholder="Search staff by name or email..."
+                  autocomplete="off"
+                />
+              </div>
 
-      <select id="staff-role-filter" aria-label="Filter staff by role">
-        <option value="all">All Roles</option>
-        <option value="admin">Administrators</option>
-        <option value="staff">Staff</option>
-      </select>
-    </div>
+              <select id="staff-role-filter" aria-label="Filter staff by role">
+                <option value="all">All Roles</option>
+                <option value="admin">Administrators</option>
+                <option value="staff">Staff</option>
+              </select>
+            </div>
 
-    <div class="table-wrapper">
-      <table>
-        <thead>
-          <tr>
-            <th>Full Name</th>
-            <th>Email</th>
-            <th>Phone</th>
-            <th>Role</th>
-            <th>Status</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Full Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
 
-        <tbody id="staff-table-body">
-          <tr>
-            <td colspan="6" class="empty-state">
-              Staff records will appear here.
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-</section>
+                <tbody id="staff-table-body">
+                  <tr>
+                    <td colspan="6" class="empty-state">
+                      Staff records will appear here.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
 
-<!-- ==========================================
+        <!-- ==========================================
      STAFF DETAILS MODAL
 ========================================== -->
 
-<div class="staff-modal-overlay" id="staff-modal">
+        <div class="staff-modal-overlay" id="staff-modal">
+          <div class="staff-modal">
+            <div class="staff-modal-header">
+              <div>
+                <h3>Staff Details</h3>
+                <p>View employee account information.</p>
+              </div>
 
-  <div class="staff-modal">
+              <button type="button" id="close-staff-modal">
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+            </div>
 
-    <div class="staff-modal-header">
-      <div>
-        <h3>Staff Details</h3>
-        <p>View employee account information.</p>
-      </div>
+            <div class="staff-details-content">
+              <div class="staff-detail-item">
+                <span>Full Name</span>
+                <strong id="staff-detail-name">-</strong>
+              </div>
 
-      <button type="button" id="close-staff-modal">
-        <i class="fa-solid fa-xmark"></i>
-      </button>
-    </div>
+              <div class="staff-detail-item">
+                <span>Email Address</span>
+                <strong id="staff-detail-email">-</strong>
+              </div>
 
-    <div class="staff-details-content">
+              <div class="staff-detail-item">
+                <span>Phone Number</span>
+                <strong id="staff-detail-phone">-</strong>
+              </div>
 
-      <div class="staff-detail-item">
-        <span>Full Name</span>
-        <strong id="staff-detail-name">-</strong>
-      </div>
+              <div class="staff-detail-item">
+                <span>Account Role</span>
+                <strong id="staff-detail-role">-</strong>
+              </div>
 
-      <div class="staff-detail-item">
-        <span>Email Address</span>
-        <strong id="staff-detail-email">-</strong>
-      </div>
+              <div class="staff-detail-item">
+                <span>Account Created</span>
+                <strong id="staff-detail-date">-</strong>
+              </div>
+            </div>
 
-      <div class="staff-detail-item">
-        <span>Phone Number</span>
-        <strong id="staff-detail-phone">-</strong>
-      </div>
-
-      <div class="staff-detail-item">
-        <span>Account Role</span>
-        <strong id="staff-detail-role">-</strong>
-      </div>
-
-      <div class="staff-detail-item">
-        <span>Account Created</span>
-        <strong id="staff-detail-date">-</strong>
-      </div>
-
-    </div>
-
-    <div class="staff-modal-actions">
-      <button type="button" id="close-staff-details">
-        Close
-      </button>
-    </div>
-
-  </div>
-</div>
-<!-- ==========================================
+            <div class="staff-modal-actions">
+              <button type="button" id="close-staff-details">Close</button>
+            </div>
+          </div>
+        </div>
+        <!-- ==========================================
      EDIT STAFF MODAL
 ========================================== -->
 
-<div class="staff-modal-overlay" id="edit-staff-modal">
+        <div class="staff-modal-overlay" id="edit-staff-modal">
+          <div class="staff-modal">
+            <div class="staff-modal-header">
+              <div>
+                <h3>Edit Staff Information</h3>
+                <p>Update the employee's account details.</p>
+              </div>
 
-  <div class="staff-modal">
+              <button type="button" id="close-edit-staff-modal">
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+            </div>
 
-    <div class="staff-modal-header">
-      <div>
-        <h3>Edit Staff Information</h3>
-        <p>Update the employee's account details.</p>
-      </div>
+            <form id="edit-staff-form">
+              <input type="hidden" id="edit-staff-id" />
 
-      <button type="button" id="close-edit-staff-modal">
-        <i class="fa-solid fa-xmark"></i>
-      </button>
-    </div>
+              <div class="form-group">
+                <label for="edit-staff-name">Full Name</label>
+                <input
+                  type="text"
+                  id="edit-staff-name"
+                  required
+                  maxlength="100"
+                  placeholder="Enter full name"
+                />
+              </div>
 
-    <form id="edit-staff-form">
+              <div class="form-group">
+                <label for="edit-staff-email">Email Address</label>
+                <input
+                  type="email"
+                  id="edit-staff-email"
+                  required
+                  maxlength="150"
+                  placeholder="Enter email address"
+                />
+              </div>
 
-      <input type="hidden" id="edit-staff-id">
+              <div class="form-group">
+                <label for="edit-staff-phone">Phone Number</label>
+                <input
+                  type="tel"
+                  id="edit-staff-phone"
+                  maxlength="30"
+                  placeholder="Enter phone number"
+                />
+              </div>
 
-      <div class="form-group">
-        <label for="edit-staff-name">Full Name</label>
-        <input
-          type="text"
-          id="edit-staff-name"
-          required
-          maxlength="100"
-          placeholder="Enter full name"
-        >
-      </div>
+              <div class="staff-modal-actions">
+                <button type="button" id="cancel-edit-staff">Cancel</button>
 
-      <div class="form-group">
-        <label for="edit-staff-email">Email Address</label>
-        <input
-          type="email"
-          id="edit-staff-email"
-          required
-          maxlength="150"
-          placeholder="Enter email address"
-        >
-      </div>
+                <button type="submit" id="save-edit-staff">
+                  <i class="fa-solid fa-floppy-disk"></i>
+                  Save Changes
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
 
-      <div class="form-group">
-        <label for="edit-staff-phone">Phone Number</label>
-        <input
-          type="tel"
-          id="edit-staff-phone"
-          maxlength="30"
-          placeholder="Enter phone number"
-        >
-      </div>
+        <!-- ATTENDANCE MANAGEMENT -->
+        <section id="attendance" class="management-section page-section">
+          <div class="section-header attendance-section-header">
+            <div class="attendance-heading">
+              <h2>Attendance Management</h2>
+              <p>
+                Monitor staff check-ins, check-outs, shifts and attendance
+                records.
+              </p>
+            </div>
 
-      <div class="staff-modal-actions">
-        <button type="button" id="cancel-edit-staff">
-          Cancel
-        </button>
+            <button class="btn btn-primary" id="refresh-attendance-btn">
+              <i class="fas fa-sync-alt"></i> Refresh
+            </button>
+          </div>
 
-        <button type="submit" id="save-edit-staff">
-          <i class="fa-solid fa-floppy-disk"></i>
-          Save Changes
-        </button>
-      </div>
+          <!-- ATTENDANCE SUMMARY -->
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-icon"><i class="fas fa-users"></i></div>
+              <div>
+                <h3 id="attendance-active-count">0</h3>
+                <p>Active Staff</p>
+              </div>
+            </div>
 
-    </form>
+            <div class="stat-card">
+              <div class="stat-icon"><i class="fas fa-user-check"></i></div>
+              <div>
+                <h3 id="attendance-present-count">0</h3>
+                <p>Present Today</p>
+              </div>
+            </div>
 
-  </div>
+            <div class="stat-card">
+              <div class="stat-icon"><i class="fas fa-clock"></i></div>
+              <div>
+                <h3 id="attendance-late-count">0</h3>
+                <p>Late Arrivals</p>
+              </div>
+            </div>
 
-</div>
+            <div class="stat-card">
+              <div class="stat-icon"><i class="fas fa-business-time"></i></div>
+              <div>
+                <h3 id="attendance-average-hours">0.00</h3>
+                <p>Average Working Hours</p>
+              </div>
+            </div>
+          </div>
 
+          <!-- STAFF CURRENTLY ON DUTY -->
+          <div class="content-card">
+            <div class="card-header">
+              <h3>Staff Currently On Duty</h3>
+            </div>
+
+            <div class="table-responsive">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Staff Name</th>
+                    <th>Shift</th>
+                    <th>Clock In</th>
+                    <th>Work Date</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+
+                <tbody id="attendance-on-duty-body">
+                  <tr>
+                    <td colspan="5">Loading attendance information...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- ATTENDANCE FILTERS -->
+          <div class="content-card">
+            <div class="card-header">
+              <h3>Attendance Records</h3>
+            </div>
+
+            <div class="filters-grid">
+              <div class="form-group">
+                <label for="attendance-period-filter">Period</label>
+                <select id="attendance-period-filter">
+                  <option value="today">Today</option>
+                  <option value="yesterday">Yesterday</option>
+                  <option value="week">This Week</option>
+                  <option value="last-week">Last Week</option>
+                  <option value="month">This Month</option>
+                  <option value="last-month">Last Month</option>
+                  <option value="custom">Custom Date Range</option>
+                  <option value="all">All Records</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="attendance-staff-filter">Staff Member</label>
+                <select id="attendance-staff-filter">
+                  <option value="all">All Staff</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="attendance-shift-filter">Shift</label>
+                <select id="attendance-shift-filter">
+                  <option value="all">All Shifts</option>
+                  <option value="day">Day Shift</option>
+                  <option value="night">Night Shift</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="attendance-status-filter">Status</label>
+                <select id="attendance-status-filter">
+                  <option value="all">All Statuses</option>
+                  <option value="on-duty">On Duty</option>
+                  <option value="present">Present</option>
+                  <option value="late">Late</option>
+                  <option value="incomplete">Incomplete</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- CUSTOM DATE RANGE -->
+            <div
+              id="attendance-custom-dates"
+              class="filters-grid"
+              style="display: none"
+            >
+              <div class="form-group">
+                <label for="attendance-date-from">From</label>
+                <input type="date" id="attendance-date-from" />
+              </div>
+
+              <div class="form-group">
+                <label for="attendance-date-to">To</label>
+                <input type="date" id="attendance-date-to" />
+              </div>
+            </div>
+
+            <div class="filter-actions">
+              <button class="btn btn-primary" id="apply-attendance-filters">
+                <i class="fas fa-filter"></i> Apply Filters
+              </button>
+            </div>
+
+            <!-- RECORDS TABLE -->
+            <div class="table-responsive">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Staff Name</th>
+                    <th>Date</th>
+                    <th>Shift</th>
+                    <th>Clock In</th>
+                    <th>Clock Out</th>
+                    <th>Working Hours</th>
+                    <th>Late Minutes</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+
+                <tbody id="attendance-records-body">
+                  <tr>
+                    <td colspan="8">Attendance records will appear here.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <p id="attendance-results-count">0 attendance records</p>
+          </div>
+        </section>
+        <!-- END ATTENDANCE MANAGEMENT -->
 
         <!-- ==========================================
      EXPENSE MANAGEMENT
@@ -1633,92 +1799,77 @@
           </div>
         </section>
 
+        <!-- EDIT EXPENSE MODAL -->
+        <div class="expense-modal-overlay" id="edit-expense-modal">
+          <div class="expense-modal">
+            <div class="expense-modal-header">
+              <div>
+                <h3>Edit Expense</h3>
+                <p>Update the recorded expense details.</p>
+              </div>
 
-<!-- EDIT EXPENSE MODAL -->
-<div class="expense-modal-overlay" id="edit-expense-modal">
+              <button type="button" id="close-expense-modal">
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+            </div>
 
-  <div class="expense-modal">
+            <form id="edit-expense-form">
+              <input type="hidden" id="edit-expense-id" />
 
-    <div class="expense-modal-header">
-      <div>
-        <h3>Edit Expense</h3>
-        <p>Update the recorded expense details.</p>
-      </div>
+              <div class="form-group">
+                <label for="edit-expense-name">Expense Name</label>
+                <input type="text" id="edit-expense-name" required />
+              </div>
 
-      <button type="button" id="close-expense-modal">
-        <i class="fa-solid fa-xmark"></i>
-      </button>
-    </div>
+              <div class="form-group">
+                <label for="edit-expense-category">Category</label>
+                <select id="edit-expense-category" required>
+                  <option value="Utilities">Utilities</option>
+                  <option value="Salaries">Salaries</option>
+                  <option value="Maintenance">Maintenance</option>
+                  <option value="Supplies">Supplies</option>
+                  <option value="Food Purchases">Food Purchases</option>
+                  <option value="Transportation">Transportation</option>
+                  <option value="Internet">Internet</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
 
-    <form id="edit-expense-form">
+              <div class="form-group">
+                <label for="edit-expense-amount">Amount (GH₵)</label>
+                <input
+                  type="number"
+                  id="edit-expense-amount"
+                  min="0.01"
+                  step="0.01"
+                  required
+                />
+              </div>
 
-      <input type="hidden" id="edit-expense-id">
+              <div class="form-group">
+                <label for="edit-expense-payment">Payment Method</label>
+                <select id="edit-expense-payment" required>
+                  <option value="Cash">Cash</option>
+                  <option value="Mobile Money">Mobile Money</option>
+                </select>
+              </div>
 
-      <div class="form-group">
-        <label for="edit-expense-name">Expense Name</label>
-        <input
-          type="text"
-          id="edit-expense-name"
-          required
-        >
-      </div>
+              <div class="form-group">
+                <label for="edit-expense-description">Description</label>
+                <textarea id="edit-expense-description" rows="3"></textarea>
+              </div>
 
-      <div class="form-group">
-        <label for="edit-expense-category">Category</label>
-        <select id="edit-expense-category" required>
-          <option value="Utilities">Utilities</option>
-          <option value="Salaries">Salaries</option>
-          <option value="Maintenance">Maintenance</option>
-          <option value="Supplies">Supplies</option>
-          <option value="Food Purchases">Food Purchases</option>
-          <option value="Transportation">Transportation</option>
-          <option value="Internet">Internet</option>
-          <option value="Other">Other</option>
-        </select>
-      </div>
+              <div class="expense-modal-actions">
+                <button type="button" id="cancel-expense-edit">Cancel</button>
 
-      <div class="form-group">
-        <label for="edit-expense-amount">Amount (GH₵)</label>
-        <input
-          type="number"
-          id="edit-expense-amount"
-          min="0.01"
-          step="0.01"
-          required
-        >
-      </div>
-
-      <div class="form-group">
-        <label for="edit-expense-payment">Payment Method</label>
-        <select id="edit-expense-payment" required>
-          <option value="Cash">Cash</option>
-          <option value="Mobile Money">Mobile Money</option>
-        </select>
-      </div>
-
-      <div class="form-group">
-        <label for="edit-expense-description">Description</label>
-        <textarea
-          id="edit-expense-description"
-          rows="3"
-        ></textarea>
-      </div>
-
-      <div class="expense-modal-actions">
-        <button type="button" id="cancel-expense-edit">
-          Cancel
-        </button>
-
-        <button type="submit" id="save-expense-edit">
-          <i class="fa-solid fa-floppy-disk"></i>
-          Save Changes
-        </button>
-      </div>
-
-    </form>
-  </div>
-</div>
-
+                <button type="submit" id="save-expense-edit">
+                  <i class="fa-solid fa-floppy-disk"></i>
+                  Save Changes
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
 
         <!-- FOOTER -->
 
@@ -1769,11 +1920,10 @@
     </script>
 
     <!-- DASHBOARD JAVASCRIPT -->
-     <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
-     <!-- Chart.js -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>   
+    <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <script src="admin.js"></script>
-    
   </body>
 </html>

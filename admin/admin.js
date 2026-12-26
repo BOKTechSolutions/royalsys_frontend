@@ -785,6 +785,10 @@ const pageHeadings = {
     title: "Staff Management",
     subtitle: "Manage staff accounts, roles and access.",
   },
+  attendance: {
+  title: "Attendance Management",
+  subtitle: "Monitor staff check-ins, check-outs, shifts and attendance records.",
+  },
 
   expenses: {
     title: "Expenses Management",
@@ -4682,4 +4686,421 @@ if (refreshStaffBtn) {
   refreshStaffBtn.addEventListener("click", () => {
     loadStaff();
   });
+}
+
+
+
+// ==========================================
+// ATTENDANCE MANAGEMENT
+// ==========================================
+
+let attendanceInitialized = false;
+
+// ==========================================
+// LOAD ATTENDANCE OVERVIEW
+// ==========================================
+
+async function loadAttendanceOverview() {
+  const token = getToken();
+
+  if (!token) return;
+
+  const onDutyBody = document.getElementById("attendance-on-duty-body");
+
+  if (onDutyBody) {
+    onDutyBody.innerHTML = `
+      <tr><td colspan="5">Loading staff attendance...</td></tr>
+    `;
+  }
+
+  try {
+    const response = await fetch(
+      `${backendURL}/api/admin/attendance/overview`,
+      {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(data.message || "Unable to load attendance overview.");
+    }
+
+    setText("attendance-active-count", data.activeStaff ?? 0);
+    setText("attendance-present-count", data.presentToday ?? 0);
+    setText("attendance-late-count", data.lateToday ?? 0);
+
+    const onDuty = data.onDuty || [];
+
+    if (!onDutyBody) return;
+
+    if (onDuty.length === 0) {
+      onDutyBody.innerHTML = `
+        <tr>
+          <td colspan="5">No staff are currently on duty.</td>
+        </tr>
+      `;
+      return;
+    }
+
+    onDutyBody.innerHTML = onDuty.map(record => `
+      <tr>
+        <td>${escapeHTML(record.staffName || "Unknown Staff")}</td>
+
+        <td>
+          ${escapeHTML(
+            record.shift === "day" ? "Day Shift" : "Night Shift"
+          )}
+        </td>
+
+        <td>${escapeHTML(formatAttendanceTime(record.clockIn))}</td>
+
+        <td>${escapeHTML(record.workDate || "-")}</td>
+
+        <td>
+          <span class="attendance-status status-duty">
+            On Duty
+          </span>
+        </td>
+      </tr>
+    `).join("");
+
+  } catch (error) {
+    console.error("Attendance overview error:", error);
+
+    if (onDutyBody) {
+      onDutyBody.innerHTML = `
+        <tr>
+          <td colspan="5">Unable to load staff currently on duty.</td>
+        </tr>
+      `;
+    }
+  }
+}
+
+// ==========================================
+// ATTENDANCE DATE AND TIME FORMATTING
+// ==========================================
+
+function formatAttendanceTime(date) {
+  if (!date) return "--";
+
+  const parsedDate = new Date(date);
+
+  if (Number.isNaN(parsedDate.getTime())) return "--";
+
+  return new Intl.DateTimeFormat("en-GH", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true,
+    timeZone: "Africa/Accra"
+  }).format(parsedDate);
+}
+
+function formatAttendanceDate(date) {
+  if (!date) return "--";
+
+  const parsedDate = new Date(`${date}T12:00:00`);
+
+  if (Number.isNaN(parsedDate.getTime())) return date;
+
+  return new Intl.DateTimeFormat("en-GH", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    timeZone: "Africa/Accra"
+  }).format(parsedDate);
+}
+
+// ==========================================
+// LOAD STAFF INTO ATTENDANCE FILTER
+// ==========================================
+
+async function loadAttendanceStaffFilter() {
+  const staffFilter = document.getElementById("attendance-staff-filter");
+
+  if (!staffFilter) return;
+
+  const token = getToken();
+
+  if (!token) return;
+
+  try {
+    const response = await fetch(`${backendURL}/api/admin/staff`, {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(data.message || "Unable to load staff.");
+    }
+
+    const currentSelection = staffFilter.value;
+
+    const staff = (data.users || []).filter(
+      user => user.role === "staff" && user.isActive !== false
+    );
+
+    staffFilter.innerHTML = `
+      <option value="all">All Staff</option>
+      ${staff.map(user => `
+        <option value="${escapeHTML(user._id)}">
+          ${escapeHTML(user.fullName || "Unnamed Staff")}
+        </option>
+      `).join("")}
+    `;
+
+    if (
+      currentSelection !== "all" &&
+      staff.some(user => String(user._id) === currentSelection)
+    ) {
+      staffFilter.value = currentSelection;
+    }
+
+  } catch (error) {
+    console.error("Attendance staff filter error:", error);
+  }
+}
+
+// ==========================================
+// LOAD ATTENDANCE RECORDS
+// ==========================================
+
+async function loadAttendanceRecords() {
+  const tbody = document.getElementById("attendance-records-body");
+
+  if (!tbody) return;
+
+  const token = getToken();
+
+  if (!token) {
+    tbody.innerHTML = `
+      <tr><td colspan="8">Please log in again.</td></tr>
+    `;
+    return;
+  }
+
+  tbody.innerHTML = `
+    <tr><td colspan="8">Loading attendance records...</td></tr>
+  `;
+
+  try {
+    const period =
+      document.getElementById("attendance-period-filter")?.value || "today";
+
+    const staffId =
+      document.getElementById("attendance-staff-filter")?.value || "all";
+
+    const shift =
+      document.getElementById("attendance-shift-filter")?.value || "all";
+
+    const status =
+      document.getElementById("attendance-status-filter")?.value || "all";
+
+    const params = new URLSearchParams({ period });
+
+    if (staffId !== "all") params.set("staffId", staffId);
+    if (shift !== "all") params.set("shift", shift);
+    if (status !== "all") params.set("status", status);
+
+    if (period === "custom") {
+      const from = document.getElementById("attendance-date-from")?.value;
+      const to = document.getElementById("attendance-date-to")?.value;
+
+      if (!from || !to) {
+        tbody.innerHTML = `
+          <tr><td colspan="8">Please select both custom dates.</td></tr>
+        `;
+        return;
+      }
+
+      if (from > to) {
+        tbody.innerHTML = `
+          <tr><td colspan="8">The start date cannot be later than the end date.</td></tr>
+        `;
+        return;
+      }
+
+      params.set("from", from);
+      params.set("to", to);
+    }
+
+    const response = await fetch(
+      `${backendURL}/api/admin/attendance?${params.toString()}`,
+      {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(data.message || "Unable to load attendance records.");
+    }
+
+    const records = data.records || [];
+
+    setText("attendance-average-hours",
+      Number(data.averageWorkingHours || 0).toFixed(2)
+    );
+
+    setText(
+      "attendance-results-count",
+      `${data.totalRecords ?? records.length} attendance records`
+    );
+
+    if (records.length === 0) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="8">No attendance records found for these filters.</td>
+        </tr>
+      `;
+      return;
+    }
+
+    tbody.innerHTML = records.map(record => {
+      const status = record.status || "incomplete";
+
+      const statusLabels = {
+        "on-duty": "On Duty",
+        "present": "Present",
+        "late": "Late",
+        "incomplete": "Incomplete"
+      };
+
+      const statusClasses = {
+        "on-duty": "status-duty",
+        "present": "status-present",
+        "late": "status-late",
+        "incomplete": "status-incomplete"
+      };
+
+      return `
+        <tr>
+          <td>${escapeHTML(record.staffName || "Unknown Staff")}</td>
+
+          <td>${escapeHTML(formatAttendanceDate(record.workDate))}</td>
+
+          <td>
+            ${escapeHTML(
+              record.shift === "day" ? "Day Shift" : "Night Shift"
+            )}
+          </td>
+
+          <td>${escapeHTML(formatAttendanceTime(record.clockIn))}</td>
+
+          <td>${escapeHTML(formatAttendanceTime(record.clockOut))}</td>
+
+          <td>${Number(record.workingHours || 0).toFixed(2)} hrs</td>
+
+          <td>${Number(record.lateMinutes || 0)}</td>
+
+          <td>
+            <span class="attendance-status ${statusClasses[status] || "status-incomplete"}">
+              ${escapeHTML(statusLabels[status] || status)}
+            </span>
+          </td>
+        </tr>
+      `;
+    }).join("");
+
+  } catch (error) {
+    console.error("Attendance records error:", error);
+
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="8">Unable to load attendance records. Please try again.</td>
+      </tr>
+    `;
+  }
+}
+
+// ==========================================
+// INITIALIZE ATTENDANCE MANAGEMENT
+// ==========================================
+
+async function initializeAttendanceManagement() {
+  if (!document.getElementById("attendance")) return;
+
+  await Promise.all([
+    loadAttendanceOverview(),
+    loadAttendanceStaffFilter(),
+    loadAttendanceRecords()
+  ]);
+
+  attendanceInitialized = true;
+}
+
+// ==========================================
+// ATTENDANCE FILTER CONTROLS
+// ==========================================
+
+const attendancePeriodFilter = document.getElementById(
+  "attendance-period-filter"
+);
+
+const attendanceCustomDates = document.getElementById(
+  "attendance-custom-dates"
+);
+
+attendancePeriodFilter?.addEventListener("change", () => {
+  if (attendanceCustomDates) {
+    attendanceCustomDates.style.display =
+      attendancePeriodFilter.value === "custom" ? "grid" : "none";
+  }
+});
+
+document.getElementById("apply-attendance-filters")
+  ?.addEventListener("click", async () => {
+    await loadAttendanceRecords();
+  });
+
+document.getElementById("refresh-attendance-btn")
+  ?.addEventListener("click", async () => {
+    const button = document.getElementById("refresh-attendance-btn");
+
+    button.disabled = true;
+
+    try {
+      await Promise.all([
+        loadAttendanceOverview(),
+        loadAttendanceStaffFilter(),
+        loadAttendanceRecords()
+      ]);
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+// ==========================================
+// OPEN ATTENDANCE SECTION
+// ==========================================
+
+document.addEventListener("click", event => {
+  const link = event.target.closest('a[href="#attendance"]');
+
+  if (!link) return;
+
+  setTimeout(() => {
+    initializeAttendanceManagement();
+  }, 100);
+});
+
+// ==========================================
+// DIRECT ATTENDANCE PAGE LOAD
+// ==========================================
+
+if (window.location.hash === "#attendance") {
+  initializeAttendanceManagement();
 }
