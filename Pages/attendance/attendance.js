@@ -1,9 +1,16 @@
-
 const backendURL = "https://rg-backend-iinternal.onrender.com";
+
+// How long details stay on screen before the station resets
+const RESET_AFTER_SUBMIT_MS = 30000;  // no activity after clock in / clock out
+const RESET_WHEN_IDLE_MS = 180000;    // no activity while viewing (3 minutes)
 
 // Selected employee
 let selectedStaff = null;
 let staffRecords = [];
+
+let historyRequest = 0;    // changes whenever older history replies must be ignored
+let isSubmitting = false;  // true while clocking in or out
+let resetTimer = null;
 
 // HTML elements
 const pageLoader = document.getElementById("pageLoader");
@@ -17,10 +24,14 @@ const shiftSelect = document.getElementById("shift");
 
 const clockInBtn = document.getElementById("clockInBtn");
 const clockOutBtn = document.getElementById("clockOutBtn");
+const changeStaffBtn = document.getElementById("changeStaffBtn");
 
 const attendanceMessage = document.getElementById("attendanceMessage");
 
+const toggleHistoryBtn = document.getElementById("toggleHistoryBtn");
+const historyDescription = document.getElementById("historyDescription");
 
+let showAllHistory = false;
 // ==========================================
 // PAGE INITIALIZATION
 // ==========================================
@@ -28,14 +39,18 @@ const attendanceMessage = document.getElementById("attendanceMessage");
 document.getElementById("currentYear").textContent =
     new Date().getFullYear();
 
-document.addEventListener("DOMContentLoaded", () => {
-    // Wait 10 seconds before displaying the attendance page
-    setTimeout(async () => {
-        pageLoader.style.display = "none";
-        attendancePage.style.display = "block";
+document.addEventListener("DOMContentLoaded", async () => {
+    const slowNotice = setTimeout(() => {
+        pageLoader.querySelector("p").textContent =
+            "The server is taking a while to respond. Please wait...";
+    }, 8000);
 
-        await loadStaff();
-    }, 3000);
+    // Keep the loading screen until the staff list has arrived (or failed)
+    await loadStaff();
+
+    clearTimeout(slowNotice);
+    pageLoader.style.display = "none";
+    attendancePage.style.display = "block";
 });
 
 
@@ -48,10 +63,7 @@ async function loadStaff() {
     staffList.innerHTML = "";
 
     try {
-        const response = await fetch(
-            `${backendURL}/api/attendance/staff`
-        );
-
+        const response = await fetch(`${backendURL}/api/attendance/staff`);
         const data = await response.json();
 
         if (!response.ok || !data.success) {
@@ -62,9 +74,7 @@ async function loadStaff() {
 
         if (!data.staff || data.staff.length === 0) {
             staffList.innerHTML = `
-                <p class="empty-records">
-                    No active staff members found.
-                </p>
+                <p class="empty-records">No active staff members found.</p>
             `;
             return;
         }
@@ -85,12 +95,8 @@ async function loadStaff() {
         staffLoading.style.display = "none";
 
         staffList.innerHTML = `
-            <p class="attendance-message error">
-                ${escapeHTML(error.message)}
-            </p>
-            <button type="button" onclick="loadStaff()">
-                Try Again
-            </button>
+            <p class="attendance-message error">${escapeHTML(error.message)}</p>
+            <button type="button" onclick="loadStaff()">Try Again</button>
         `;
 
         console.error("Staff loading error:", error);
@@ -99,22 +105,20 @@ async function loadStaff() {
 
 
 // ==========================================
-// SELECT STAFF
+// SELECT / CHANGE STAFF
 // ==========================================
 
 staffList.addEventListener("click", event => {
     const card = event.target.closest(".staff-card");
 
-    if (!card) return;
+    if (!card || isSubmitting) return;
+
+    resetStation();
 
     selectedStaff = {
         id: card.dataset.staffId,
         name: card.dataset.staffName
     };
-
-    document.querySelectorAll(".staff-card").forEach(item => {
-        item.classList.remove("selected");
-    });
 
     card.classList.add("selected");
 
@@ -123,28 +127,30 @@ staffList.addEventListener("click", event => {
 
     attendanceForm.classList.remove("hidden");
 
-    attendancePin.value = "";
-    shiftSelect.value = "";
-
-    clearMessage();
-    resetHistory();
-
     attendanceForm.scrollIntoView({
         behavior: "smooth",
         block: "nearest"
     });
 });
 
+changeStaffBtn.addEventListener("click", () => {
+    if (!isSubmitting) resetStation();
+});
+
 
 // ==========================================
-// CHANGE SELECTED STAFF
+// RESET THE SHARED STATION
 // ==========================================
 
-document.getElementById("changeStaffBtn").addEventListener("click", () => {
+function resetStation() {
+    clearTimeout(resetTimer);
+    resetTimer = null;
+    historyRequest++;
     selectedStaff = null;
 
     attendanceForm.classList.add("hidden");
     attendancePin.value = "";
+    shiftSelect.value = "";
 
     clearMessage();
     resetHistory();
@@ -152,6 +158,18 @@ document.getElementById("changeStaffBtn").addEventListener("click", () => {
     document.querySelectorAll(".staff-card").forEach(card => {
         card.classList.remove("selected");
     });
+}
+
+function scheduleReset(delay) {
+    clearTimeout(resetTimer);
+    resetTimer = setTimeout(resetStation, delay);
+}
+
+// Anyone still using the screen gets the full idle time again
+["pointerdown", "pointermove", "keydown", "scroll", "touchstart"].forEach(type => {
+    document.addEventListener(type, () => {
+        if (resetTimer && !isSubmitting) scheduleReset(RESET_WHEN_IDLE_MS);
+    }, { capture: true, passive: true });
 });
 
 
@@ -159,31 +177,23 @@ document.getElementById("changeStaffBtn").addEventListener("click", () => {
 // LOAD PERSONAL ATTENDANCE HISTORY
 // ==========================================
 
-async function loadMyHistory() {
-    if (!selectedStaff) return;
-
-    const pin = attendancePin.value.trim();
-
-    if (!/^\d{6}$/.test(pin)) {
-        return;
-    }
+async function loadMyHistory(staff, pin, showErrors = true) {
+    const requestNumber = ++historyRequest;
 
     try {
         const response = await fetch(
             `${backendURL}/api/attendance/my-history`,
             {
                 method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    staffId: selectedStaff.id,
-                    pin
-                })
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ staffId: staff.id, pin })
             }
         );
 
         const data = await response.json();
+
+        // Someone else was selected, or a newer request started
+        if (requestNumber !== historyRequest) return;
 
         if (!response.ok || !data.success) {
             throw new Error(data.message || "Unable to load history.");
@@ -194,14 +204,65 @@ async function loadMyHistory() {
         updateSummary(data.summary);
         displayHistory(staffRecords);
 
+        // showErrors is true only when the person is just viewing history
+        if (showErrors) {
+            clearMessage();
+            scheduleReset(RESET_WHEN_IDLE_MS);
+        }
+
     } catch (error) {
+        if (requestNumber !== historyRequest) return;
+
         console.error("Attendance history error:", error);
+
+        if (showErrors) {
+            resetHistory();
+            showMessage(error.message, "error");
+        }
     }
+}
+
+function resetHistory() {
+    staffRecords = [];
+    showAllHistory = false;
+
+    document.getElementById("attendanceHistory").innerHTML = `
+        <tr>
+            <td colspan="6" class="empty-records">
+                No records found
+            </td>
+        </tr>
+    `;
+
+    toggleHistoryBtn.hidden = true;
+
+    toggleHistoryBtn.innerHTML =
+        'View All History <i class="fas fa-chevron-down"></i>';
+
+    historyDescription.textContent =
+        "Your 5 most recent attendance records";
+
+    updateSummary();
 }
 
 
 // Load history when the staff member finishes entering their PIN
-attendancePin.addEventListener("blur", loadMyHistory);
+attendancePin.addEventListener("blur", () => {
+    const pin = attendancePin.value.trim();
+
+    if (selectedStaff && !isSubmitting && /^\d{6}$/.test(pin)) {
+        loadMyHistory(selectedStaff, pin);
+    }
+});
+
+// Hide old details as soon as the PIN is edited
+attendancePin.addEventListener("input", () => {
+    clearTimeout(resetTimer);
+    resetTimer = null;
+    historyRequest++;
+    clearMessage();
+    resetHistory();
+});
 
 
 // ==========================================
@@ -232,28 +293,25 @@ function displayHistory(records) {
         return;
     }
 
-    history.innerHTML = records.map(record => `
+    const visibleRecords = showAllHistory
+        ? records
+        : records.slice(0, 5);
+
+    history.innerHTML = visibleRecords.map(record => `
         <tr>
             <td>${escapeHTML(formatDate(record.workDate))}</td>
-
             <td>${escapeHTML(formatTime(record.clockIn))}</td>
-
             <td>
                 ${record.clockOut
                     ? escapeHTML(formatTime(record.clockOut))
                     : "Not clocked out"}
             </td>
-
             <td>
                 ${record.clockOut
                     ? `${Number(record.workingHours || 0).toFixed(2)} Hrs`
                     : "In progress"}
             </td>
-
-            <td>
-                ${record.shift === "day" ? "Day Shift" : "Night Shift"}
-            </td>
-
+            <td>${record.shift === "day" ? "Day Shift" : "Night Shift"}</td>
             <td>
                 <span class="attendance-status ${getStatusClass(record.status)}">
                     ${escapeHTML(formatStatus(record.status))}
@@ -261,31 +319,42 @@ function displayHistory(records) {
             </td>
         </tr>
     `).join("");
+
+    // Show the toggle only when there are more than five records.
+    toggleHistoryBtn.hidden = records.length <= 5;
+
+    if (showAllHistory) {
+        toggleHistoryBtn.innerHTML =
+            'Show Recent <i class="fas fa-chevron-up"></i>';
+
+        historyDescription.textContent =
+            `Showing all ${records.length} attendance records`;
+    } else {
+        toggleHistoryBtn.innerHTML =
+            'View All History <i class="fas fa-chevron-down"></i>';
+
+        historyDescription.textContent =
+            records.length > 5
+                ? `Showing 5 of ${records.length} attendance records`
+                : `${records.length} attendance records`;
+    }
 }
 
-
-function resetHistory() {
-    document.getElementById("attendanceHistory").innerHTML = `
-        <tr>
-            <td colspan="6" class="empty-records">
-                No records found
-            </td>
-        </tr>
-    `;
-
-    updateSummary({
-        daysPresent: 0,
-        lateArrivals: 0,
-        averageHours: 0
-    });
-}
-
-
 // ==========================================
-// CLOCK IN
+// CLOCK IN / CLOCK OUT
 // ==========================================
 
-clockInBtn.addEventListener("click", async () => {
+clockInBtn.addEventListener("click", () => {
+    handleClock("/api/attendance/clock-in", clockInBtn, true);
+});
+
+clockOutBtn.addEventListener("click", () => {
+    handleClock("/api/attendance/clock-out", clockOutBtn, false);
+});
+
+function handleClock(endpoint, button, needsShift) {
+    if (isSubmitting) return;
+
     if (!selectedStaff) {
         showMessage("Please select your name.", "error");
         return;
@@ -299,72 +368,45 @@ clockInBtn.addEventListener("click", async () => {
         return;
     }
 
-    if (!shift) {
+    if (needsShift && !shift) {
         showMessage("Please select your shift.", "error");
         return;
     }
 
-    await submitAttendance(
-        "/api/attendance/clock-in",
-        {
-            staffId: selectedStaff.id,
-            pin,
-            shift
-        },
-        clockInBtn,
-        "Clock In"
-    );
-});
+    const body = { staffId: selectedStaff.id, pin };
+    if (needsShift) body.shift = shift;
 
-
-// ==========================================
-// CLOCK OUT
-// ==========================================
-
-clockOutBtn.addEventListener("click", async () => {
-    if (!selectedStaff) {
-        showMessage("Please select your name.", "error");
-        return;
-    }
-
-    const pin = attendancePin.value.trim();
-
-    if (!/^\d{6}$/.test(pin)) {
-        showMessage("Enter your six-digit attendance PIN.", "error");
-        return;
-    }
-
-    await submitAttendance(
-        "/api/attendance/clock-out",
-        {
-            staffId: selectedStaff.id,
-            pin
-        },
-        clockOutBtn,
-        "Clock Out"
-    );
-});
+    submitAttendance(endpoint, body, button);
+}
 
 
 // ==========================================
 // SUBMIT ATTENDANCE
 // ==========================================
 
-async function submitAttendance(endpoint, body, button, originalText) {
-    button.disabled = true;
-    button.innerHTML = `
-        <i class="fas fa-spinner fa-spin"></i>
-        Processing...
-    `;
+function setBusy(busy) {
+    isSubmitting = busy;
 
+    [clockInBtn, clockOutBtn, changeStaffBtn, attendancePin, shiftSelect]
+        .forEach(element => element.disabled = busy);
+}
+
+async function submitAttendance(endpoint, body, button) {
+    const staff = selectedStaff;
+    const originalHTML = button.innerHTML;
+
+    clearTimeout(resetTimer);
+    resetTimer = null;
+    historyRequest++;  // ignore the history request started by the PIN blur
+    setBusy(true);
     clearMessage();
+
+    button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
 
     try {
         const response = await fetch(`${backendURL}${endpoint}`, {
             method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify(body)
         });
 
@@ -375,19 +417,19 @@ async function submitAttendance(endpoint, body, button, originalText) {
         }
 
         showMessage(data.message, "success");
+        attendancePin.value = "";
 
-        // Refresh the employee's attendance history
-        await loadMyHistory();
+        await loadMyHistory(staff, body.pin, false);
+
+        scheduleReset(RESET_AFTER_SUBMIT_MS);
 
     } catch (error) {
         showMessage(error.message, "error");
+        scheduleReset(RESET_WHEN_IDLE_MS);
 
     } finally {
-        button.disabled = false;
-
-        button.innerHTML = originalText === "Clock In"
-            ? '<i class="fas fa-sign-in-alt"></i> Clock In'
-            : '<i class="fas fa-sign-out-alt"></i> Clock Out';
+        setBusy(false);
+        button.innerHTML = originalHTML;
     }
 }
 
@@ -433,6 +475,31 @@ function formatTime(dateString) {
     }).format(new Date(dateString));
 }
 
+
+function updateLiveClock() {
+    const now = new Date();
+
+    document.getElementById("liveTime").textContent =
+        new Intl.DateTimeFormat("en-GH", {
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+            hour12: true,
+            timeZone: "Africa/Accra"
+        }).format(now);
+
+    document.getElementById("liveDate").textContent =
+        new Intl.DateTimeFormat("en-GH", {
+            weekday: "long",
+            day: "2-digit",
+            month: "long",
+            year: "numeric",
+            timeZone: "Africa/Accra"
+        }).format(now);
+}
+
+updateLiveClock();
+setInterval(updateLiveClock, 1000);
 
 // ==========================================
 // STATUS FORMATTING

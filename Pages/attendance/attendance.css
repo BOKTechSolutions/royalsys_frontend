@@ -604,3 +604,234 @@ td {
     background: #fff0f0;
     color: #c0392b;
 }
+
+
+/* HEADER AND LIVE CLOCK */
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+}
+
+.live-clock {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    padding: 10px 15px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+}
+
+.live-clock span {
+    color: var(--primary-dark);
+    font-size: 20px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+.live-clock small {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+/* COMPACT PAGE SPACING */
+
+.attendance-page {
+    max-width: 1150px;
+    padding-top: 30px;
+}
+
+.page-header {
+    margin-bottom: 25px;
+}
+
+.clock-section {
+    margin-bottom: 22px;
+}
+
+.clock-card {
+    padding: 24px;
+}
+
+.summary-section {
+    gap: 15px;
+    margin: 22px 0;
+}
+
+.summary-card {
+    padding: 18px;
+}
+
+.activity-section {
+    padding: 22px;
+}
+
+/* ACTIVITY CONTROLS */
+
+.activity-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.history-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 9px 14px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: #fff;
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.history-toggle-btn:hover {
+    background: #edf3fa;
+    border-color: var(--primary);
+}
+
+.history-toggle-btn[hidden] {
+    display: none;
+}
+
+/* TABLE IMPROVEMENTS */
+
+.table-container {
+    max-height: 500px;
+    overflow: auto;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+
+table {
+    min-width: 750px;
+}
+
+thead {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+}
+
+th {
+    padding: 13px 15px;
+}
+
+td {
+    padding: 14px 15px;
+}
+
+tbody tr:hover {
+    background: #f8fafc;
+}
+
+/* BUTTON AND INPUT IMPROVEMENTS */
+
+button {
+    transition: 0.2s ease;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+    outline: 3px solid rgba(24, 59, 96, 0.2);
+    outline-offset: 2px;
+}
+
+/* TABLET */
+
+@media (max-width: 850px) {
+    .header-right {
+        gap: 12px;
+    }
+
+    .live-clock span {
+        font-size: 17px;
+    }
+
+    .activity-controls {
+        flex-wrap: wrap;
+    }
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+    .attendance-page {
+        padding: 20px 13px;
+    }
+
+    .page-header {
+        gap: 15px;
+    }
+
+    .header-right {
+        width: 100%;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .live-clock {
+        align-items: flex-start;
+        padding: 9px 11px;
+    }
+
+    .live-clock span {
+        font-size: 16px;
+    }
+
+    .live-clock small {
+        font-size: 10px;
+    }
+
+    .clock-card {
+        padding: 17px;
+    }
+
+    .staff-list {
+        grid-template-columns: 1fr;
+    }
+
+    .summary-section {
+        grid-template-columns: 1fr;
+    }
+
+    .summary-card {
+        padding: 15px;
+    }
+
+    .activity-section {
+        padding: 15px;
+    }
+
+    .activity-heading {
+        gap: 13px;
+    }
+
+    .activity-controls {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .activity-label {
+        font-size: 11px;
+    }
+
+    .history-toggle-btn {
+        padding: 9px 10px;
+        font-size: 11px;
+    }
+
+    .table-container {
+        max-height: 400px;
+    }
+}
